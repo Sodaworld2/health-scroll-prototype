@@ -229,6 +229,8 @@
   .ob-art { display: block; height: auto; }
   .ob-art.icon { border-radius: 22%; }
   .still-lot { position: absolute; pointer-events: none; z-index: 2; } .still-lot svg { display: block; }
+  img.lot-on { opacity: 0 !important; }   /* the Lottie on top shows it; the img stays tappable */
+  .ob-ages .still-lot { transition: opacity .25s ease; }
   .ob-ages { position: relative; aspect-ratio: 282 / 360; }
   .ob-ages img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
   .ob-ages.grow { animation: ageGrow .35s ease-out; }
@@ -2489,19 +2491,20 @@ function sysAlert(title, text, ok, next, onNo = next) {         // looks like th
   phone.appendChild(bg);
 }
 // ---- Lottie animations for the onboarding (made in LottieFiles Creator, files in img/lottie, player = lib/lottie_light.min.js) ----
-const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512], reps: [512, 512], clock: [512, 512], cake: [512, 512] };
+const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512], apps: [512, 512], goal: [512, 512], limit: [512, 512], reps: [512, 512], clock: [512, 512], cake: [512, 512] };
 // ---- moving Capi pictures (2026-12-16): every img/capi/NAME.webp with a img/lottie/still/NAME.json gets that Lottie laid exactly
 // over it and looping. Made in LottieFiles Creator from the same picture: 600x600 scene, picture 400 px on its long side, feet at (300, 540).
-const STILL_LOT = new Set(["alarm", "art", "confused", "hello", "ex-burpees", "ex-highknees", "ex-jumpingjacks", "ex-jumpsquats", "ex-lunges", "ex-plank", "ex-pushups", "ex-shadowboxing", "ex-situps", "ex-squats", "friends", "homework", "king", "phonedown", "reading", "report", "streak", "think", "timesup", "trophy"]);
+const STILL_LOT = new Set(["age0", "age1", "age2", "age3", "age4", "age5", "alarm", "art", "confused", "hello", "ex-burpees", "ex-highknees", "ex-jumpingjacks", "ex-jumpsquats", "ex-lunges", "ex-plank", "ex-pushups", "ex-shadowboxing", "ex-situps", "ex-squats", "friends", "homework", "king", "phonedown", "reading", "report", "streak", "think", "timesup", "trophy"]);
 const stillAnims = new Set();
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
-  const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z-]+)\.webp/)?.[1];
+  const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z0-9-]+)\.webp/)?.[1];
   if (!n || !STILL_LOT.has(n)) return;
   if (!img.complete || !img.naturalWidth) { img.addEventListener('load', () => stillLot(img), { once: true }); return; }
   img._lot = 1;
   const par = img.parentElement; if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
   const box = document.createElement('div'); box.className = 'still-lot'; img.after(box);
+  if (img.style.opacity !== '') box.style.opacity = img.style.opacity;   // ob-age stages fade in and out
   const place = () => {
     const cs = getComputedStyle(img), px = (p) => parseFloat(cs[p]) || 0, nw = img.naturalWidth, nh = img.naturalHeight;
     const cw = img.clientWidth - px('paddingLeft') - px('paddingRight'), ch = img.clientHeight - px('paddingTop') - px('paddingBottom');
@@ -2514,8 +2517,15 @@ function stillLot(img) {
   place(); new ResizeObserver(place).observe(img);
   const anim = lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: true, path: `img/lottie/still/${n}.json?v=${window.BUILD || ''}`, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
   anim._box = box; stillAnims.add(anim);
-  anim.addEventListener('DOMLoaded', () => { place(); img.style.visibility = 'hidden'; });
-  anim.addEventListener('data_failed', () => { box.remove(); stillAnims.delete(anim); });
+  // each loop has a trick after it (frames hsLoop..end): tap capi to see it, then he goes back to his loop
+  let Lp = 0;
+  anim.addEventListener('DOMLoaded', () => { place(); img.classList.add('lot-on'); Lp = anim.animationData.hsLoop || 0; if (Lp) anim.playSegments([0, Lp], true); });
+  anim.addEventListener('data_failed', () => { box.remove(); stillAnims.delete(anim); img.classList.remove('lot-on'); });
+  const ages = img.closest('.ob-ages');
+  (ages || img).addEventListener('click', () => {
+    if (!Lp || (ages && box.style.opacity !== '1')) return;
+    anim.playSegments([[Lp, anim.animationData.op - 1], [0, Lp]], true);
+  });
 }
 new MutationObserver((muts) => {
   stillAnims.forEach((a) => { if (!a._box.isConnected) { a.destroy(); stillAnims.delete(a); } });
@@ -2526,7 +2536,7 @@ const AGE_AT = [6, 8, 13, 20, 35, 60];
 function agePic(box, v) {
   const i = Math.max(0, AGE_AT.findLastIndex((a) => a <= v));
   if (box._i === i) return; const first = box._i == null; box._i = i;
-  [...box.children].forEach((im, j) => { im.style.opacity = j === i ? 1 : 0; });
+  [...box.querySelectorAll(':scope > img')].forEach((im, j) => { im.style.opacity = j === i ? 1 : 0; if (im.nextElementSibling?.classList.contains('still-lot')) im.nextElementSibling.style.opacity = j === i ? 1 : 0; });
   if (!first) { box.classList.remove('grow'); void box.offsetWidth; box.classList.add('grow'); }
 }
 const lotHTML = (name, w, extra = '') => `<div class="ob-art ob-lot" data-lot="${name}" ${extra} style="width:${w * k}px;aspect-ratio:${LOT_SIZE[name][0]} / ${LOT_SIZE[name][1]}"></div>`;
@@ -2592,7 +2602,7 @@ function buildOnboard(screen, id) {
   const V = {
     'ob-hi': [art('capi/hello.webp', 150) + lotHTML('typing', 104, 'data-say'), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
     'ob-hours': [lotHTML('clock', 150), 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
-    'ob-apps': [head(120), 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
+    'ob-apps': [lotHTML('apps', 150), 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
     'ob-age': [`<div class="ob-art ob-ages" style="width:${141 * k}px">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="img/capi/age${i}.webp" alt="">`).join('')}</div>`, 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
     'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
@@ -2602,8 +2612,8 @@ function buildOnboard(screen, id) {
     'ob-after': ['', 'With Health Scroll', '', `<div class="ob-list">${lotHTML('graph', 300)}<p class="ob-p ob-graph-note">tap the graph to watch it again</p>
       ${savedH >= 24 ? `<div class="ob-card"><span>that's</span><b>${savedTxt}</b><span>of your life back every year to get healthy and jacked 💪</span></div>`
         : `<div class="ob-card"><span>nice!</span><b>no extra time</b><span>you'll earn every minute by moving, so you still get healthy and jacked 💪</span></div>`}</div>`, "let's do it"],
-    'ob-goal': [head(110), 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
-    'ob-limit': [art('ob/planner.webp', 110, 'icon'), 'Grown-up: set a coin limit', 'the most coins activities can earn each day. after that they still count for streaks.', wheelHTML('ob-limit'), 'set limit'],
+    'ob-goal': [lotHTML('goal', 150), 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
+    'ob-limit': [lotHTML('limit', 150), 'Grown-up: set a coin limit', 'the most coins activities can earn each day. after that they still count for streaks.', wheelHTML('ob-limit'), 'set limit'],
     'ob-screentime': [lotHTML('jail', 270), 'Let Capi lock your apps', `when your time runs out, capi locks ${appsTxt} until you earn more. we never see what you do in them.`, '', 'allow screen time'],
     'ob-camera': [lotHTML('reps', 220), 'Let Capi count your reps', 'the camera counts your push ups and checks your side quest photos. nothing gets saved.', '', 'allow camera'],
     'ob-notify': [lotHTML('bell', 230), 'Can Capi remind you?', 'a little nudge when your time is low or your streak is about to end.', '', 'yes please'],
@@ -6382,7 +6392,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216223353';
+window.BUILD = '20261216230131';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
