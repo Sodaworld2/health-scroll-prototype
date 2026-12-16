@@ -2480,7 +2480,7 @@ function sysAlert(title, text, ok, next, onNo = next) {         // looks like th
   phone.appendChild(bg);
 }
 // ---- Lottie animations for the onboarding (made in LottieFiles Creator, files in img/lottie, player = lib/lottie_light.min.js) ----
-const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512] };
+const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512], reps: [512, 512], clock: [512, 512], cake: [512, 512] };
 const lotHTML = (name, w, extra = '') => `<div class="ob-art ob-lot" data-lot="${name}" ${extra} style="width:${w * k}px;aspect-ratio:${LOT_SIZE[name][0]} / ${LOT_SIZE[name][1]}"></div>`;
 const LOTS = [];
 function lotGC() { for (let i = LOTS.length - 1; i >= 0; i--) if (!LOTS[i].wrapper?.isConnected) { LOTS[i].destroy(); LOTS.splice(i, 1); } }
@@ -2543,10 +2543,10 @@ function buildOnboard(screen, id) {
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}>${html}</button>`;
   const V = {
     'ob-hi': [art('ob/wave.webp', 175) + lotHTML('typing', 104, 'data-say'), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
-    'ob-hours': [art('ob/time.webp', 112), 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
+    'ob-hours': [lotHTML('clock', 150), 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [head(120), 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
-    'ob-age': [art('ob/ages.webp', 270), 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
+    'ob-age': [lotHTML('cake', 180), 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
     'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
         <div class="ob-card"><span>you spend</span><b>${yearHrs} hours</b><span>every year on your phone</span></div>
         <div class="ob-card"><span>if you keep this up, that's about</span><b>${lifeTxt}</b><span>of your life on your phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of your time awake!</span></div></div>`, "let's fix it"],
@@ -2557,7 +2557,7 @@ function buildOnboard(screen, id) {
     'ob-goal': [head(110), 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
     'ob-limit': [art('ob/planner.webp', 110, 'icon'), 'Grown-up: set a coin limit', 'the most coins activities can earn each day. after that they still count for streaks.', wheelHTML('ob-limit'), 'set limit'],
     'ob-screentime': [lotHTML('jail', 270), 'Let Capi lock your apps', `when your time runs out, capi locks ${appsTxt} until you earn more. we never see what you do in them.`, '', 'allow screen time'],
-    'ob-camera': [art('ob/pushup.webp', 170, 'icon'), 'Let Capi count your reps', 'the camera counts your push ups and checks your side quest photos. nothing gets saved.', '', 'allow camera'],
+    'ob-camera': [lotHTML('reps', 220), 'Let Capi count your reps', 'the camera counts your push ups and checks your side quest photos. nothing gets saved.', '', 'allow camera'],
     'ob-notify': [lotHTML('bell', 230), 'Can Capi remind you?', 'a little nudge when your time is low or your streak is about to end.', '', 'yes please'],
     'ob-commit': [lotHTML('flame', 230), 'Ready to take back your time?', 'hold the button to start your streak', lotHTML('hold', 250), 'hold'],
     'ob-gift': [lotHTML('coin', 290), "You're all set!", "here's <b>10 free minutes</b> to start. go earn the rest!", '', "let's go"],
@@ -6333,7 +6333,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216220212';
+window.BUILD = '20261216221020';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
