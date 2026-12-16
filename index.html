@@ -226,6 +226,10 @@
   .ob-mid { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14px * var(--k)); padding-block: calc(12px * var(--k)); }
   .ob-art { display: block; height: auto; }
   .ob-art.icon { border-radius: 22%; }
+  .ob-ages { position: relative; aspect-ratio: 282 / 360; }
+  .ob-ages img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
+  .ob-ages.grow { animation: ageGrow .35s ease-out; }
+  @keyframes ageGrow { 0% { transform: scale(1); } 40% { transform: scale(1.08, .94); } 70% { transform: scale(.97, 1.04); } 100% { transform: scale(1); } }
   /* Lottie animations (img/lottie): a box that keeps the animation's shape */
   .ob-lot { display: block; max-width: 100%; flex: 0 0 auto; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: none; }
   .ob-lot svg { display: block; }
@@ -513,6 +517,8 @@
     box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); padding: calc(8px * var(--k)) calc(6px * var(--k)) calc(10px * var(--k)); font: inherit; color: #1C2024; cursor: pointer; text-align: center; }
   .ex-card:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
   .ex-card .exf { width: 78%; height: auto; background: #EEF3E6; border-radius: calc(12px * var(--k)); }
+  .ex-card .exc { width: 86%; aspect-ratio: 1; object-fit: contain; background: #EEF3E6; border-radius: calc(12px * var(--k)); padding: calc(6px * var(--k)); box-sizing: border-box; }
+  .streak .fire img.capi-art, .timesup .sad img.capi-art { height: calc(118px * var(--k)); width: auto; filter: none; }
   .ex-card b { font: 700 calc(17px * var(--k)) Fredoka, Inter, sans-serif; text-transform: capitalize; }
   .ex-card span { font-size: calc(12.5px * var(--k)); font-weight: 600; color: #4b5446; }
   .ex-card .ex-lv { color: #30A46C; letter-spacing: .03em; } .ex-card .ex-earn { color: #9a6b00; }
@@ -2481,6 +2487,14 @@ function sysAlert(title, text, ok, next, onNo = next) {         // looks like th
 }
 // ---- Lottie animations for the onboarding (made in LottieFiles Creator, files in img/lottie, player = lib/lottie_light.min.js) ----
 const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512], reps: [512, 512], clock: [512, 512], cake: [512, 512] };
+// ob-age: capi grows up as you scroll: baby, kid, teen, young, dad, grandpa (a quick fade + bounce at each birthday step)
+const AGE_AT = [6, 8, 13, 20, 35, 60];
+function agePic(box, v) {
+  const i = Math.max(0, AGE_AT.findLastIndex((a) => a <= v));
+  if (box._i === i) return; const first = box._i == null; box._i = i;
+  [...box.children].forEach((im, j) => { im.style.opacity = j === i ? 1 : 0; });
+  if (!first) { box.classList.remove('grow'); void box.offsetWidth; box.classList.add('grow'); }
+}
 const lotHTML = (name, w, extra = '') => `<div class="ob-art ob-lot" data-lot="${name}" ${extra} style="width:${w * k}px;aspect-ratio:${LOT_SIZE[name][0]} / ${LOT_SIZE[name][1]}"></div>`;
 const LOTS = [];
 function lotGC() { for (let i = LOTS.length - 1; i >= 0; i--) if (!LOTS[i].wrapper?.isConnected) { LOTS[i].destroy(); LOTS.splice(i, 1); } }
@@ -2546,7 +2560,7 @@ function buildOnboard(screen, id) {
     'ob-hours': [lotHTML('clock', 150), 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [head(120), 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
-    'ob-age': [lotHTML('cake', 180), 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
+    'ob-age': [`<div class="ob-art ob-ages" style="width:${141 * k}px">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="img/capi/age${i}.webp" alt="">`).join('')}</div>`, 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
     'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
         <div class="ob-card"><span>you spend</span><b>${yearHrs} hours</b><span>every year on your phone</span></div>
         <div class="ob-card"><span>if you keep this up, that's about</span><b>${lifeTxt}</b><span>of your life on your phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of your time awake!</span></div></div>`, "let's fix it"],
@@ -2592,12 +2606,13 @@ function buildOnboard(screen, id) {
   if (wh) {
     const W = WHEELS[id], V = wheelVals(W);
     if (ob[W.key] == null || !V.includes(ob[W.key])) ob[W.key] = V.includes(W.def) ? W.def : V.at(-1);
-    const items = [...wh.children], vb = wrap.querySelector('.ob-vibe'), rowH = () => items[0].offsetHeight;
+    const items = [...wh.children], vb = wrap.querySelector('.ob-vibe'), rowH = () => items[0].offsetHeight, ages = wrap.querySelector('.ob-ages');
     const show = (idx) => {
       idx = Math.max(0, Math.min(V.length - 1, idx)); ob[W.key] = V[idx];
       items.forEach((el, j) => el.classList.toggle('on', j === idx));
       wh.setAttribute('aria-valuenow', V[idx]); wh.setAttribute('aria-valuetext', W.fmt(V[idx]));
       vb.innerHTML = W.note(V[idx]);
+      if (ages) agePic(ages, V[idx]);
       return idx;
     };
     const snapTo = (idx, smooth) => { idx = show(idx); wh.scrollTo({ top: idx * rowH(), behavior: smooth ? 'smooth' : 'auto' }); };
@@ -2706,7 +2721,7 @@ function buildStreak(screen) {
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>streak</h1>
     <div class="set-card hero">
-      <div class="fire">${FLAME}<img src="img/outfits/${equipped}.webp" alt=""></div>
+      <div class="fire"><img class="capi-art" src="img/capi/streak.webp" alt="capi with the streak flame"></div>
       <div class="big">${n}</div>
       <div class="lbl">${n === 1 ? 'day' : 'day'} streak</div>
       <div class="msg">${doneToday ? 'you kept it going today' : n ? 'do 1 activity today to keep it' : 'do 1 activity to start your streak'}</div>
@@ -2838,7 +2853,7 @@ function buildTimesUp(screen) {
   wrap.innerHTML = `
     <h1>time's up!</h1>
     <div class="set-card hero">
-      <div class="sad">${RAIN}<img src="img/outfits/${equipped}.webp" alt="sad capi"></div>
+      <div class="sad"><img class="capi-art" src="img/capi/timesup.webp" alt="sad capi"></div>
       <div class="big">${left > 0 ? minsText().replace(' remaining', '') : '0:00'}</div>
       <div class="lbl">remaining</div>
       <div class="msg">${left > 0 ? 'nice, you got time back!' : 'capi locked your apps until you earn more time'}</div>
@@ -3288,7 +3303,7 @@ function buildExPick(screen) {
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
     <div class="ex-grid">${EX_ORDER.map((n) => { const [emo, lv] = EX_INFO[n];
-      return `<button type="button" class="ex-card" data-ex="${n}">${exFigure(n)}<b>${n}</b>
+      return `<button type="button" class="ex-card" data-ex="${n}"><img class="exc" src="img/capi/ex-${n.replace(/ /g, '')}.webp" alt=""><b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
         <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : n === 'shadow boxing' ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
         <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join('')}</div>`;
@@ -6333,7 +6348,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216221020';
+window.BUILD = '20261216222012';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
