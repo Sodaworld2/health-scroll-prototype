@@ -1414,7 +1414,7 @@ const S = {
   p09: { input: [15, 260, 290, 42, 'email', 17, 'email'], taps: [[14, 324, 292, 42, 'submitEmail'], [8, 430, 304, 60, 'withGoogle'], [8, 517, 304, 60, 'withApple']] },
   p04: { input: [27, 368, 266, 44, 'password', 24, 'password'], taps: [[11, 446, 299, 54, 'submitPassword']] },
   p10: { input: [12, 368, 295, 45, 'password', 24, 'password'], taps: [[11, 446, 299, 54, 'submitPassword']] },
-  p07: { taps: [[14, 485, 298, 76, 'ob-hi']] },
+  p07: { taps: [[14, 485, 298, 76, 'ob-who']] },
   p11: { taps: [[14, 485, 298, 76, 'home']] },
   // home + hub
   // home scrolls: Side quests / Exersize / Read sit under the time bar (tapping Capi or the bar scrolls down to them)
@@ -1425,7 +1425,7 @@ const S = {
     [16, 607, 290, 64, 'p31'], [16, 685, 290, 66, 'p19'], [16, 765, 290, 64, 'readset'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [[16, 124, 290, 64, 'p31'], [16, 202, 290, 66, 'p19'], [16, 282, 290, 64, 'readset'], ...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -2460,7 +2460,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -2483,7 +2483,9 @@ const wheelHTML = (id) => { const w = WHEELS[id], vals = wheelVals(w); return `<
   <div class="ob-wheel" tabindex="0" role="slider" aria-label="${w.label}" aria-valuemin="${vals[0]}" aria-valuemax="${vals.at(-1)}">${vals.map((v) => `<div class="wi">${w.fmt(v)}</div>`).join('')}</div></div>
   <div class="ob-vibe"></div>`; };
 const vibe = (m) => m <= 45 ? 'chill' : m <= 105 ? 'regular' : m <= 225 ? 'serious' : 'hardcore';   // user's call: more scroll time = more hardcore
-const ob = { hours: null, apps: [], daily: null, other: '', age: null, limit: null };
+// who is setting up: kid alone, grown-up alone, grown-up for their kid, or kid with their grown-up
+const WHO = [["I'm a kid", 'kid'], ["I'm a grown-up", 'adult'], ['Grown-up setting up for my kid', 'parent'], ['Kid setting up with my grown-up', 'kidwith']];
+const ob = { who: null, hours: null, apps: [], daily: null, other: '', age: null, limit: null };
 function sysAlert(title, text, ok, next, onNo = next) {         // looks like the iPhone's own permission pop-up
   const bg = document.createElement('div'); bg.className = 'modal-bg sys';
   bg.innerHTML = `<div class="sysbox" role="alertdialog"><b>${title}</b><p>${text}</p><div class="sysbtns"><button type="button">Don't Allow</button><button type="button" class="ok">${ok}</button></div></div>`;
@@ -2598,13 +2600,15 @@ function buildOnboard(screen, id) {
     lifeYrs = hrs / 24 * Math.max(5, 80 - age), lifeTxt = lifeYrs < 1 ? `${Math.max(1, Math.round(lifeYrs * 12))} months` : `${Math.round(lifeYrs * 2) / 2} years`, goalH = (ob.daily ?? 60) / 60, afterHrs = r10(goalH * 365), savedH = Math.max(0, hrs - goalH) * 365,
     savedTxt = savedH >= 24 * 14 ? `${Math.round(savedH / 24 / 7)} weeks` : `${Math.round(savedH / 24)} day${Math.round(savedH / 24) === 1 ? '' : 's'}`, barPct = Math.min(100, Math.max(6, Math.round(goalH / hrs * 100))),
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
+  const forKid = ob.who === 'parent';
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}>${html}</button>`;
   const V = {
+    'ob-who': [art('capi/friends.webp', 150), 'Who is setting up?', 'so capi knows who he is talking to', `<div class="ob-list">${WHO.map(([t, w]) => opt(ob.who === w, `data-who="${w}"`, t)).join('')}</div>`, 'continue', ob.who == null],
     'ob-hi': [art('capi/hello.webp', 150) + lotHTML('typing', 104, 'data-say'), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
-    'ob-hours': [lotHTML('clock', 150), 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
-    'ob-apps': [lotHTML('apps', 150), 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
+    'ob-hours': [lotHTML('clock', 150), forKid ? 'How long is your kid on their phone each day?' : 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
+    'ob-apps': [lotHTML('apps', 150), forKid ? "Which apps eat your kid's time?" : 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
-    'ob-age': [`<div class="ob-art ob-ages" style="width:${141 * k}px">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="img/capi/age${i}.webp" alt="">`).join('')}</div>`, 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
+    'ob-age': [`<div class="ob-art ob-ages" style="width:${141 * k}px">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="img/capi/age${i}.webp" alt="">`).join('')}</div>`, forKid ? 'How old is your kid?' : 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
     'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
         <div class="ob-card"><span>you spend</span><b>${yearHrs} hours</b><span>every year on your phone</span></div>
         <div class="ob-card"><span>if you keep this up, that's about</span><b>${lifeTxt}</b><span>of your life on your phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of your time awake!</span></div></div>`, "let's fix it"],
@@ -2612,7 +2616,7 @@ function buildOnboard(screen, id) {
     'ob-after': ['', 'With Health Scroll', '', `<div class="ob-list">${lotHTML('graph', 300)}<p class="ob-p ob-graph-note">tap the graph to watch it again</p>
       ${savedH >= 24 ? `<div class="ob-card"><span>that's</span><b>${savedTxt}</b><span>of your life back every year to get healthy and jacked 💪</span></div>`
         : `<div class="ob-card"><span>nice!</span><b>no extra time</b><span>you'll earn every minute by moving, so you still get healthy and jacked 💪</span></div>`}</div>`, "let's do it"],
-    'ob-goal': [lotHTML('goal', 150), 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
+    'ob-goal': [lotHTML('goal', 150), forKid ? 'How much scroll time a day for your kid?' : 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
     'ob-limit': [lotHTML('limit', 150), 'Grown-up: set a coin limit', 'the most coins activities can earn each day. after that they still count for streaks.', wheelHTML('ob-limit'), 'set limit'],
     'ob-screentime': [lotHTML('jail', 270), 'Let Capi lock your apps', `when your time runs out, capi locks ${appsTxt} until you earn more. we never see what you do in them.`, '', 'allow screen time'],
     'ob-camera': [lotHTML('reps', 220), 'Let Capi count your reps', 'the camera counts your push ups and checks your side quest photos. nothing gets saved.', '', 'allow camera'],
@@ -2645,6 +2649,7 @@ function buildOnboard(screen, id) {
   requestAnimationFrame(fitOb);
   const ro = new ResizeObserver(() => requestAnimationFrame(fitOb)); wrap.querySelectorAll(':scope > *').forEach((el) => ro.observe(el));   // pictures + fonts arrive late
   wrap.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { ob.hours = +b.dataset.h; render(0); });
+  wrap.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { ob.who = b.dataset.who; render(0); });
   wrap.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => { const a = b.dataset.app; ob.apps = ob.apps.includes(a) ? ob.apps.filter((x) => x !== a) : [...ob.apps, a]; render(0); });
   const wh = wrap.querySelector('.ob-wheel');
   if (wh) {
@@ -6392,7 +6397,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216230131';
+window.BUILD = '20261216230627';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
