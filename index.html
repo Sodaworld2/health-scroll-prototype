@@ -226,6 +226,13 @@
   .ob-mid { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14px * var(--k)); padding-block: calc(12px * var(--k)); }
   .ob-art { display: block; height: auto; }
   .ob-art.icon { border-radius: 22%; }
+  /* Lottie animations (img/lottie): a box that keeps the animation's shape */
+  .ob-lot { display: block; max-width: 100%; flex: 0 0 auto; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .ob-lot svg { display: block; }
+  .ob-lot[data-lot="graph"], .ob-lot[data-lot="jail"], .ob-lot[data-lot="bell"], .ob-lot[data-lot="hold"] { cursor: pointer; }
+  .ob-graph-note { margin: calc(-6px * var(--k)) 0 0; font-size: calc(13px * var(--k)); opacity: .7; }
+  .ob-typing .ob-title, .ob-typing .ob-p { visibility: hidden; }
+  [data-id="ob-commit"] .ob-go { visibility: hidden; }
   .ob-lock svg { width: calc(130px * var(--k)); height: auto; display: block; }
   .ob-title { margin: 0; text-align: center; font: 700 calc(28px * var(--k))/1.15 Inter, -apple-system, sans-serif; color: #1F2A2E; text-wrap: balance; }
   .ob-p { margin: 0; text-align: center; font: 600 calc(16px * var(--k))/1.4 Inter, -apple-system, sans-serif; color: #1F2A2E; text-wrap: pretty; max-width: 92%; }
@@ -1493,7 +1500,7 @@ const S = {
     [16, 607, 290, 64, 'p31'], [16, 685, 290, 66, 'p19'], [16, 765, 290, 64, 'readset'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [[16, 124, 290, 64, 'p31'], [16, 202, 290, 66, 'p19'], [16, 282, 290, 64, 'readset'], ...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -2528,7 +2535,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-gift'];
+const OB = ['ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -2558,6 +2565,56 @@ function sysAlert(title, text, ok, next, onNo = next) {         // looks like th
   bg.querySelectorAll('button').forEach((b) => b.onclick = () => { bg.remove(); (b.classList.contains('ok') ? next : onNo)(); });
   phone.appendChild(bg);
 }
+// ---- Lottie animations for the onboarding (made in LottieFiles Creator, files in img/lottie, player = lib/lottie_light.min.js) ----
+const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512] };
+const lotHTML = (name, w, extra = '') => `<div class="ob-art ob-lot" data-lot="${name}" ${extra} style="width:${w * k}px;aspect-ratio:${LOT_SIZE[name][0]} / ${LOT_SIZE[name][1]}"></div>`;
+const LOTS = [];
+function lotGC() { for (let i = LOTS.length - 1; i >= 0; i--) if (!LOTS[i].wrapper?.isConnected) { LOTS[i].destroy(); LOTS.splice(i, 1); } }
+setInterval(lotGC, 2000);   // a screen that's gone stops its animations
+function startLot(el, opts = {}) {
+  if (!el) return;
+  let tries = 0;
+  const go = () => {
+    if (!el.isConnected || !window.lottie) { if (++tries < 60) setTimeout(go, tries < 3 ? 0 : 120); return; }   // the screen is added a moment later; the player loads at the end of the page
+    const a = lottie.loadAnimation({ container: el, renderer: 'svg', loop: opts.loop ?? true, autoplay: opts.autoplay ?? true,
+      path: `img/lottie/${el.dataset.lot}.json?v=${window.BUILD || ''}`, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+    LOTS.push(a);
+    if (opts.ready) a.addEventListener('DOMLoaded', () => opts.ready(a));
+  };
+  go();
+}
+// the interactive ones: what happens on tap / hold (frames match the segments made in Creator)
+function wireLots(wrap, next) {
+  lotGC();
+  wrap.querySelectorAll('.ob-lot').forEach((el) => {
+    const n = el.dataset.lot;
+    if (n === 'graph') startLot(el, { loop: false, autoplay: false, ready: (a) => {      // grows to 3 weeks, then to 6 months; tap = again
+      let t = 0; const play = () => { clearTimeout(t); a.playSegments([0, 50], true); t = setTimeout(() => el.isConnected && a.playSegments([50, 119], true), 2000); };
+      play(); el.onclick = play; } });
+    else if (n === 'jail') startLot(el, { loop: false, autoplay: false, ready: (a) => {    // bars slam down; tap = the lock rattles
+      a.playSegments([0, 58], true); el.onclick = () => a.playSegments([58, 89], true); } });
+    else if (n === 'bell') startLot(el, { loop: false, autoplay: false, ready: (a) => {    // wobbles; rings by itself once, tap = ring again
+      const idle = () => { a.loop = true; a.playSegments([0, 30], true); };
+      const ring = () => { a.loop = false; a.playSegments([30, 101], true); };
+      a.addEventListener('complete', idle); idle(); setTimeout(() => el.isConnected && ring(), 700); el.onclick = ring; } });
+    else if (n === 'hold') startLot(el, { loop: false, autoplay: false, ready: (a) => {   // hold to fill the ring (1.6 s); let go = it runs back down
+      let p = 0, holding = false, done = false, last = 0, raf = 0;
+      const tick = (t) => {
+        const dt = Math.min(64, t - (last || t)); last = t;
+        p = Math.max(0, Math.min(60, p + (holding ? 1 : -1.6) * dt * 60 / 1600));
+        a.goToAndStop(p, true);
+        if (p >= 60 && !done) { done = true; navigator.vibrate?.(30); a.playSegments([60, 89], true); setTimeout(() => el.isConnected && next(), 1300); return; }
+        if (holding || p > 0) raf = requestAnimationFrame(tick); else last = 0;
+      };
+      const down = (e) => { if (done) return; e.preventDefault(); holding = true; cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(tick); };
+      const up = () => { holding = false; };
+      el.addEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => el.addEventListener(ev, up));
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      a.goToAndStop(0, true); } });
+    else if (n === 'typing') startLot(el, { loop: true });
+    else startLot(el, { loop: true });                                             // coin, flame, how, hourglass just loop
+  });
+}
 function buildOnboard(screen, id) {
   const i = OB.indexOf(id), next = () => go(OB[i + 1]);
   const wrap = document.createElement('div');
@@ -2571,33 +2628,25 @@ function buildOnboard(screen, id) {
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}>${html}</button>`;
   const V = {
-    'ob-hi': [art('ob/wave.webp', 175), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
+    'ob-hi': [art('ob/wave.webp', 175) + lotHTML('typing', 104, 'data-say'), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
     'ob-hours': [art('ob/time.webp', 112), 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [head(120), 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
     'ob-age': [art('ob/ages.webp', 270), 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
-    'ob-reveal': [head(100), "Here's the truth", '', `<div class="ob-list">
+    'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
         <div class="ob-card"><span>you spend</span><b>${yearHrs} hours</b><span>every year on your phone</span></div>
         <div class="ob-card"><span>if you keep this up, that's about</span><b>${lifeTxt}</b><span>of your life on your phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of your time awake!</span></div></div>`, "let's fix it"],
-    'ob-how': ['', 'How it works', '', `<div class="ob-list">
-        <div class="ob-row"><img src="img/ob/barbell.webp" alt=""><span>do a workout, read or a side quest</span></div>
-        <div class="ob-row"><img src="img/coin.webp" alt="" class="coin"><span>earn coins</span></div>
-        <div class="ob-row"><img src="img/stall.webp" alt=""><span>buy scroll time in the market</span></div></div>`, 'got it'],
-    'ob-after': ['', 'With Health Scroll', '', `<div class="ob-list"><div class="ob-card ob-after">
-        <div class="ob-bars">
-          <div class="ob-col"><b>${yearHrs}<small>hrs</small></b><i class="before" style="height:calc(150px * var(--k))"></i><span>now</span></div>
-          ${savedH > 0 ? `<div class="ob-save">−${r10(savedH)}<small>hrs</small></div>` : ''}
-          <div class="ob-col"><b>${afterHrs}<small>hrs</small></b><i class="after" style="height:calc(${1.5 * barPct}px * var(--k))"></i><span>with capi</span></div>
-        </div>
-        <span>a year on your phone</span></div>
+    'ob-how': ['', 'How it works', 'do a workout, read or a side quest to earn coins. spend them on scroll time in the market.', lotHTML('how', 350), 'got it'],
+    'ob-after': ['', 'With Health Scroll', '', `<div class="ob-list">${lotHTML('graph', 300)}<p class="ob-p ob-graph-note">tap the graph to watch it again</p>
       ${savedH >= 24 ? `<div class="ob-card"><span>that's</span><b>${savedTxt}</b><span>of your life back every year to get healthy and jacked 💪</span></div>`
         : `<div class="ob-card"><span>nice!</span><b>no extra time</b><span>you'll earn every minute by moving, so you still get healthy and jacked 💪</span></div>`}</div>`, "let's do it"],
     'ob-goal': [head(110), 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
     'ob-limit': [art('ob/planner.webp', 110, 'icon'), 'Grown-up: set a coin limit', 'the most coins activities can earn each day. after that they still count for streaks.', wheelHTML('ob-limit'), 'set limit'],
-    'ob-screentime': [`<div class="ob-lock">${LOCK_SVG}</div>`, 'Let Capi lock your apps', `when your time runs out, capi locks ${appsTxt} until you earn more. we never see what you do in them.`, '', 'allow screen time'],
+    'ob-screentime': [lotHTML('jail', 270), 'Let Capi lock your apps', `when your time runs out, capi locks ${appsTxt} until you earn more. we never see what you do in them.`, '', 'allow screen time'],
     'ob-camera': [art('ob/pushup.webp', 170, 'icon'), 'Let Capi count your reps', 'the camera counts your push ups and checks your side quest photos. nothing gets saved.', '', 'allow camera'],
-    'ob-notify': [art('ob/planner.webp', 170, 'icon'), 'Can Capi remind you?', 'a little nudge when your time is low or your streak is about to end.', '', 'yes please'],
-    'ob-gift': [art('ob/cheer.webp', 215), "You're all set!", "here's <b>10 free minutes</b> to start. go earn the rest!", '', "let's go"],
+    'ob-notify': [lotHTML('bell', 230), 'Can Capi remind you?', 'a little nudge when your time is low or your streak is about to end.', '', 'yes please'],
+    'ob-commit': [lotHTML('flame', 230), 'Ready to take back your time?', 'hold the button to start your streak', lotHTML('hold', 250), 'hold'],
+    'ob-gift': [lotHTML('coin', 290), "You're all set!", "here's <b>10 free minutes</b> to start. go earn the rest!", '', "let's go"],
   }[id];
   const [top, title, text, body, cta, locked] = V;
   wrap.innerHTML = `
@@ -2606,6 +2655,9 @@ function buildOnboard(screen, id) {
     <div class="ob-mid">${top}<h2 class="ob-title">${title}</h2>${text ? `<p class="ob-p">${text}</p>` : ''}${body}</div>
     <div class="ob-foot"><button type="button" class="ob-btn ob-go"${locked ? ' disabled' : ''}>${cta}</button>${id === 'ob-notify' ? '<button type="button" class="ob-skip">not now</button>' : ''}</div>`;
   wrap.querySelector('.set-back')?.addEventListener('click', back);
+  wireLots(wrap, () => wrap.querySelector('.ob-go')?.click());
+  const say = wrap.querySelector('[data-say]');   // hi screen: capi "types" first, then says hi
+  if (say) { wrap.classList.add('ob-typing'); setTimeout(() => { say.remove(); wrap.classList.remove('ob-typing'); }, 1500); }
   // short phones (SE) or the "other app" box: if the page is taller than the screen, shrink it a little (same look) so the button always shows
   const k0 = k; let fk = 1;
   const fitOb = () => {
@@ -6437,8 +6489,8 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216121224';
-['pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
+window.BUILD = '20261216200425';
+['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
     v = v.trim();
