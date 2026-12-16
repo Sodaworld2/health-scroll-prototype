@@ -200,6 +200,8 @@
   .pu-head { display: flex; align-items: center; justify-content: space-between; margin-top: calc(14px * var(--k)); }
   .set .pu-head h1 { margin: 0; text-align: left; }
   .pu-head img { width: calc(84px * var(--k)); display: block; }
+  .set-back ~ .pu-head { padding-left: calc(50px * var(--k)); gap: calc(8px * var(--k)); }   /* clear the back button */
+  .set-back ~ .pu-head h1 { font-size: calc(34px * var(--k)); }
   .set-card.home-link { grid-template-columns: 1fr auto; align-items: center; text-align: left; font: inherit; color: #1C2024; cursor: pointer; padding: calc(14px * var(--k)) calc(14px * var(--k)) calc(14px * var(--k)) calc(18px * var(--k)); }
   .set-card.home-link:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
   .hl-txt { display: grid; gap: calc(3px * var(--k)); }
@@ -2945,7 +2947,7 @@ function buildReport(screen, id) {
   wrap.style.setProperty('--k', k);
   wrap.innerHTML = `
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>${weekly ? 'weekly report' : 'all-time'}</h1>
+    <div class="pu-head"><h1>${weekly ? 'weekly report' : 'all-time'}</h1><img src="img/capi/report.webp" alt=""></div>
     <p class="rp-sub">${weekly ? 'the last 7 days' : 'everything since day 1'}</p>
     <div class="rp-grid">${cards.map(([v, l, hint, to]) => `<${to ? `button type="button" data-to="${to}"` : 'div'} class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}</${to ? 'button' : 'div'}>`).join('')}</div>
     ${exSection(weekly ? 'weekly' : 'alltime')}
@@ -2965,7 +2967,7 @@ function buildToday(screen) {
   wrap.className = 'set report'; wrap.style.setProperty('--k', k);
   wrap.innerHTML = `
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>today</h1>
+    <div class="pu-head"><h1>today</h1><img src="img/capi/report.webp" alt=""></div>
     <p class="rp-sub">${nameDay}${streakDays() ? ` · 🔥 ${pl(streakDays(), 'day', 'days')} in a row` : ''}</p>
     <div class="rp-grid">${cards.map(([v, l, hint]) => `<div class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}</div>`).join('')}</div>
     ${exSection('today')}
@@ -3869,7 +3871,7 @@ function downFinish(early) {
 function buildDownSet(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>phone down</h1>
+    <div class="pu-head"><h1>phone down</h1><img src="img/capi/phonedown.webp" alt=""></div>
     <div class="set-card"><div class="lbl">how long?</div><div style="display:flex;align-items:center;gap:calc(10px * var(--k))"><input class="read-in down-mins" type="number" inputmode="numeric" min="5" max="240" value="${down.mins}" style="width:calc(110px * var(--k));text-align:center;font-size:calc(22px * var(--k));margin-top:calc(8px * var(--k))"><b style="font-size:calc(18px * var(--k));margin-top:calc(8px * var(--k))">mins</b></div></div>
     <div class="set-card"><div class="lbl">how it works</div><p style="margin:calc(6px * var(--k)) 0 0;font-weight:600;line-height:1.5">📵 put your phone face down<br>⏳ capi counts while it stays down (pick it up and it pauses)<br>🪙 1 coin every ${DOWN_PER_COIN} mins. don't leave the app or lock the phone</p></div>
     <button type="button" class="set-card cta go">start</button>`;
@@ -3884,7 +3886,7 @@ function buildDownTime(screen) {
   if (!down.leftMs) { stack = [HOME, 'p23', 'downset']; render(0); return; }
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<h1>phone down 📵</h1>
-    <div class="set-card qdone"><img src="img/ob/time.webp" alt=""><b class="down-clock" style="font-size:calc(54px * var(--k));font-variant-numeric:tabular-nums;cursor:pointer"></b><span class="down-state" style="color:#1C2024"></span></div>
+    <div class="set-card qdone"><img src="img/capi/phonedown.webp" alt=""><b class="down-clock" style="font-size:calc(54px * var(--k));font-variant-numeric:tabular-nums;cursor:pointer"></b><span class="down-state" style="color:#1C2024"></span></div>
     <p class="read-note">capi keeps the screen on so he can watch. don't lock the phone or leave the app</p>
     <button type="button" class="read-note down-quit" style="all:unset;cursor:pointer;color:#FDF2DE;text-align:center;font-weight:600;font-size:calc(13px * var(--k));text-decoration:underline">stop now</button>`;
   const num = wrap.querySelector('.down-clock'), state = wrap.querySelector('.down-state'); let shown = false, taps = [];
@@ -3915,7 +3917,7 @@ document.addEventListener('visibilitychange', () => {
 function buildDownDone(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<h1>phone down done!</h1>
-    <div class="set-card qdone"><img src="img/ob/cheer.webp" alt=""><b>${down.did || 0} mins off your phone</b><span>+${lastReward} coins</span></div>
+    <div class="set-card qdone"><img src="img/capi/trophy.webp" alt=""><b>${down.did || 0} mins off your phone</b><span>+${lastReward} coins</span></div>
     <button type="button" class="set-card cta go">home</button>`;
   wrap.querySelector('.cta').onclick = () => go('home');
   if (lastReward) setTimeout(() => sfx('coin'), 300);
@@ -3925,7 +3927,7 @@ function buildHwSet(screen) {
   hw.end = 0;
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>homework</h1>
+    <div class="pu-head"><h1>homework</h1><img src="img/capi/homework.webp" alt=""></div>
     <div class="set-card"><div class="lbl">how long will you work?</div><div style="display:flex;align-items:center;gap:calc(10px * var(--k))"><input class="read-in hw-mins" type="number" inputmode="numeric" min="1" max="240" value="${hw.mins}" style="width:calc(110px * var(--k));text-align:center;font-size:calc(22px * var(--k));margin-top:calc(8px * var(--k))"><b style="font-size:calc(18px * var(--k));margin-top:calc(8px * var(--k))">mins</b></div></div>
     <p class="read-note">capi stays quiet while you work. leave the app and the timer starts over. at the end, photo your homework</p>
     <button type="button" class="set-card cta go">start</button>`;
@@ -3977,7 +3979,7 @@ function buildArtSet(screen) {
   art.end = 0; art.phase = 'before'; art.before = null;
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>art time</h1>
+    <div class="pu-head"><h1>art time</h1><img src="img/capi/art.webp" alt=""></div>
     <div class="set-card"><div class="lbl">how long will you draw?</div><div style="display:flex;align-items:center;gap:calc(10px * var(--k))"><input class="read-in art-mins" type="number" inputmode="numeric" min="1" max="240" value="${art.mins}" style="width:calc(110px * var(--k));text-align:center;font-size:calc(22px * var(--k));margin-top:calc(8px * var(--k))"><b style="font-size:calc(18px * var(--k));margin-top:calc(8px * var(--k))">mins</b></div></div>
     <div class="set-card"><div class="lbl">how it works</div><p style="margin:calc(6px * var(--k)) 0 0;font-weight:600;line-height:1.5">📸 photo your blank page<br>✏️ draw till the timer ends (leave the app and it starts over)<br>📸 photo your drawing, get your coins</p></div>
     <button type="button" class="set-card cta go">photo my blank page</button>`;
@@ -4136,7 +4138,7 @@ function buildForgot(screen) {
   const sent = window.resetSent;
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>${sent ? 'check your email' : 'forgot password?'}</h1>
-    <img class="fp-capi" src="img/ob/${sent ? 'cheer' : 'head'}.webp" alt="">
+    <img class="fp-capi" src="img/capi/${sent ? 'trophy' : 'confused'}.webp" alt="">
     <p class="fp-txt">${sent ? `we sent a reset link to <b>${(window.resetTo || vals.email || 'your email').replace(/</g, '&lt;')}</b>. tap it to make a new password.` : "no worries! type your email and capi will send you a link to make a new one."}</p>
     ${sent ? '' : `<input class="set-card fp-in" type="email" placeholder="email" autocomplete="email" value="${(vals.email || '').replace(/"/g, '&quot;')}">`}
     <button type="button" class="set-card cta go">${sent ? 'back to log in' : 'send reset link'}</button>`;
@@ -4206,7 +4208,7 @@ function buildReadSet(screen) {
   const books = Object.keys(wallet.books || {}).slice(-3).reverse();
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>reading</h1>
+    <div class="pu-head"><h1>reading</h1><img src="img/capi/reading.webp" alt=""></div>
     <div class="set-card"><div class="lbl">what are you reading?</div><input class="read-in" type="text" maxlength="60" placeholder="e.g. wonder" value="${esc(reading.book)}" autocomplete="off">
       ${books.length ? `<div class="chips" style="margin-top:calc(10px * var(--k))">${books.map((b) => `<button type="button" class="chip" data-book="${esc(b)}">${esc(b)}</button>`).join('')}</div>` : ''}</div>
     <div class="set-card"><div class="lbl">how long?</div><div class="chips">${READ_MINS.map((m) => `<button type="button" class="chip${reading.mins === m ? ' on' : ''}" data-m="${m}">${m} mins</button>`).join('')}</div></div>
@@ -4280,7 +4282,7 @@ function buildQuiz(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   const QS = quizQs();
   if (quiz.i >= QS.length) {
-    wrap.innerHTML = `<h1>quiz done!</h1><div class="set-card qdone"><img src="img/ob/${quiz.right >= 2 ? 'cheer' : 'reading'}.webp" alt=""><b>${quiz.right} / ${QS.length} ${QS[0].length > 1 ? 'right' : 'answered'}</b><span>+${quiz.right * 2} bonus coins</span></div>
+    wrap.innerHTML = `<h1>quiz done!</h1><div class="set-card qdone"><img src="img/capi/${quiz.right >= 2 ? 'trophy' : 'think'}.webp" alt=""><b>${quiz.right} / ${QS.length} ${QS[0].length > 1 ? 'right' : 'answered'}</b><span>+${quiz.right * 2} bonus coins</span></div>
       <button type="button" class="set-card cta go">get my coins</button>`;
     wrap.querySelector('.cta').onclick = () => { window.quizBonus = quiz.right * 2; window.readMinsDone = reading.done || 10; wallet.stats.quizRight = (wallet.stats.quizRight || 0) + quiz.right; wallet.stats.quizTotal = (wallet.stats.quizTotal || 0) + QS.length; saveWallet(); quiz = { i: 0, right: 0 }; go('p34'); };
   } else {
@@ -4354,7 +4356,7 @@ function buildPro(screen) {
   const plan = planOf(), T = PLANS[proTier], money = (n) => 'R' + Math.round(n).toLocaleString('en-ZA');
   const hasPlan = plan === 'premium' || plan === proTier;
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="close"><svg viewBox="0 0 40 40"><path d="M11 11 L29 29 M29 11 L11 29" stroke="#1C2024" stroke-width="5.5" stroke-linecap="round"/></svg></button>
-    <div class="pro-hero">${proTier === 'premium' ? `<span class="crown dia">${DIAMOND_SVG}</span>` : `<svg class="crown" viewBox="0 0 60 36"><path d="M4 32 L8 8 L20 20 L30 2 L40 20 L52 8 L56 32Z" fill="#F5C443" stroke="#1C2024" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="22" r="4" fill="#E5484D"/></svg>`}<img src="img/ob/cheer.webp" alt=""></div>
+    <div class="pro-hero">${proTier === 'premium' ? `<span class="crown dia">${DIAMOND_SVG}</span>` : ''}<img src="${proTier === 'premium' ? 'img/ob/cheer.webp' : 'img/capi/king.webp'}" alt=""></div>
     <h1>health scroll ${T.name}</h1>
     <div class="tiers">${['pro', 'premium'].map((t) => `<button type="button" class="tier${t === proTier ? ' on' : ''} ${t}" data-t="${t}">${PLANS[t].icon} ${t}</button>`).join('')}</div>
     <p class="pro-sub">earning time is always free. plans are just extras.</p>
@@ -4388,7 +4390,7 @@ function buildFriends(screen) {
   const me = { n: 'you', o: equipped, s: streakDays(), m: weekStats().boughtMins, me: true };   // this week, same as the weekly report
   const rows = [...wallet.friends, me].sort((a, b) => b.m - a.m);
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>friends</h1>
+    <div class="pu-head"><h1>friends</h1><img src="img/capi/friends.webp" alt=""></div>
     <div class="set-card fcode"><div><div class="lbl">your friend code</div><b>${wallet.code}</b></div><button type="button" class="chip on fcopy">copy</button></div>
     <div class="set-card fadd"><input type="text" placeholder="friend's code" maxlength="9" autocapitalize="characters"><button type="button" class="chip on">add</button></div>
     <div class="set-card"><div class="lbl">this week · mins earned</div>
@@ -4424,7 +4426,7 @@ function buildNotify(screen) {
   const off = !st.notifications, offMsg = 'notifications are off · turn them on in settings';   // the notifications switch in settings mutes every reminder
   const wrap = document.createElement('div'); wrap.className = 'set notify';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>reminders</h1>
+    <div class="pu-head"><h1>reminders</h1><img src="img/capi/alarm.webp" alt=""></div>
     ${off ? `<p class="off-note">${offMsg}</p>` : ''}
     ${NOTES.map(([key, text]) => `<div class="set-card nrow"><div class="npre"><img src="${iconSrc()}" alt=""><div><b>${NOTE_NAMES[key]}</b><span>"${text}"</span></div></div><button type="button" class="tog${st.notes[key] && !off ? ' on' : ''}${off ? ' dis' : ''}" data-n="${key}" aria-pressed="${st.notes[key] && !off}"${off ? ' aria-disabled="true"' : ''} aria-label="${NOTE_NAMES[key]}"><i></i></button></div>`).join('')}
     <div class="set-card"><div class="lbl">quiet times</div><div class="chips"><button type="button" class="chip${st.quiet.school ? ' on' : ''}" data-q="school">school 8am–3pm</button><button type="button" class="chip${st.quiet.night ? ' on' : ''}" data-q="night">night 9pm–7am</button></div></div>
@@ -6348,7 +6350,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216222012';
+window.BUILD = '20261216222504';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
