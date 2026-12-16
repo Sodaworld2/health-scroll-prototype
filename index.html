@@ -228,6 +228,7 @@
   .ob-mid { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14px * var(--k)); padding-block: calc(12px * var(--k)); }
   .ob-art { display: block; height: auto; }
   .ob-art.icon { border-radius: 22%; }
+  .still-lot { position: absolute; pointer-events: none; z-index: 2; } .still-lot svg { display: block; }
   .ob-ages { position: relative; aspect-ratio: 282 / 360; }
   .ob-ages img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
   .ob-ages.grow { animation: ageGrow .35s ease-out; }
@@ -2489,6 +2490,37 @@ function sysAlert(title, text, ok, next, onNo = next) {         // looks like th
 }
 // ---- Lottie animations for the onboarding (made in LottieFiles Creator, files in img/lottie, player = lib/lottie_light.min.js) ----
 const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512], reps: [512, 512], clock: [512, 512], cake: [512, 512] };
+// ---- moving Capi pictures (2026-12-16): every img/capi/NAME.webp with a img/lottie/still/NAME.json gets that Lottie laid exactly
+// over it and looping. Made in LottieFiles Creator from the same picture: 600x600 scene, picture 400 px on its long side, feet at (300, 540).
+const STILL_LOT = new Set(["alarm", "art", "confused", "hello", "ex-burpees", "ex-highknees", "ex-jumpingjacks", "ex-jumpsquats", "ex-lunges", "ex-plank", "ex-pushups", "ex-shadowboxing", "ex-situps", "ex-squats", "friends", "homework", "king", "phonedown", "reading", "report", "streak", "think", "timesup", "trophy"]);
+const stillAnims = new Set();
+function stillLot(img) {
+  if (img._lot || !window.lottie) return;
+  const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z-]+)\.webp/)?.[1];
+  if (!n || !STILL_LOT.has(n)) return;
+  if (!img.complete || !img.naturalWidth) { img.addEventListener('load', () => stillLot(img), { once: true }); return; }
+  img._lot = 1;
+  const par = img.parentElement; if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+  const box = document.createElement('div'); box.className = 'still-lot'; img.after(box);
+  const place = () => {
+    const cs = getComputedStyle(img), px = (p) => parseFloat(cs[p]) || 0, nw = img.naturalWidth, nh = img.naturalHeight;
+    const cw = img.clientWidth - px('paddingLeft') - px('paddingRight'), ch = img.clientHeight - px('paddingTop') - px('paddingBottom');
+    if (cw <= 0 || ch <= 0) return;
+    const f = Math.min(cw / nw, ch / nh), dw = nw * f, dh = nh * f;                       // object-fit: contain, or just the picture
+    const x0 = img.offsetLeft + px('borderLeftWidth') + px('paddingLeft') + (cw - dw) / 2, y0 = img.offsetTop + px('borderTopWidth') + px('paddingTop') + (ch - dh) / 2;
+    const q = dw / (400 * nw / Math.max(nw, nh));
+    Object.assign(box.style, { width: 600 * q + 'px', height: 600 * q + 'px', left: x0 + dw / 2 - 300 * q + 'px', top: y0 + dh - 540 * q + 'px' });
+  };
+  place(); new ResizeObserver(place).observe(img);
+  const anim = lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: true, path: `img/lottie/still/${n}.json?v=${window.BUILD || ''}`, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+  anim._box = box; stillAnims.add(anim);
+  anim.addEventListener('DOMLoaded', () => { place(); img.style.visibility = 'hidden'; });
+  anim.addEventListener('data_failed', () => { box.remove(); stillAnims.delete(anim); });
+}
+new MutationObserver((muts) => {
+  stillAnims.forEach((a) => { if (!a._box.isConnected) { a.destroy(); stillAnims.delete(a); } });
+  for (const m of muts) for (const el of m.addedNodes) if (el.nodeType === 1) (el.matches('img[src*="img/capi/"]') ? [el] : el.querySelectorAll('img[src*="img/capi/"]')).forEach(stillLot);
+}).observe(document.body, { childList: true, subtree: true });
 // ob-age: capi grows up as you scroll: baby, kid, teen, young, dad, grandpa (a quick fade + bounce at each birthday step)
 const AGE_AT = [6, 8, 13, 20, 35, 60];
 function agePic(box, v) {
@@ -2558,7 +2590,7 @@ function buildOnboard(screen, id) {
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}>${html}</button>`;
   const V = {
-    'ob-hi': [art('ob/wave.webp', 175) + lotHTML('typing', 104, 'data-say'), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
+    'ob-hi': [art('capi/hello.webp', 150) + lotHTML('typing', 104, 'data-say'), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
     'ob-hours': [lotHTML('clock', 150), 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [head(120), 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
@@ -3501,7 +3533,7 @@ function tutTick() {
     const say = typeof st.say === 'function' ? st.say() : st.say, btn = typeof st.btn === 'function' ? st.btn() : st.btn;
     layer.innerHTML = `<div class="tut-top"><span>tutorial ${tut + 1}/${TUT.length - 1}</span><button type="button" class="tut-skip">skip</button></div>
       ${onScreen ? `<div class="tut-ring" hidden></div><div class="tut-arrow" hidden><svg viewBox="0 0 40 46"><path d="M13 2 H27 V22 H37 L20 43 L3 22 H13 Z" fill="#FFD23F" stroke="#1C2024" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
-      <div class="tut-say"><img src="img/ob/wave.webp" alt=""><p>${say}</p>${btn ? `<button type="button" class="mbtn go">${btn}</button>` : ''}</div>`
+      <div class="tut-say"><img src="img/capi/hello.webp" alt=""><p>${say}</p>${btn ? `<button type="button" class="mbtn go">${btn}</button>` : ''}</div>`
       : `<div class="tut-say"><img src="img/ob/time.webp" alt=""><p>go back to finish the tutorial</p><button type="button" class="mbtn go">take me there</button></div>`}`;
     layer.querySelector('.tut-skip').onclick = () => endTutorial(false);
     const b = layer.querySelector('.tut-say .mbtn');
@@ -6350,7 +6382,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216222504';
+window.BUILD = '20261216223353';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
