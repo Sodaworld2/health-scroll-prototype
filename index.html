@@ -6043,7 +6043,7 @@ function render(dir) {
     // REAL steps in the iPhone app (2026-12-12): the phone's step counter (Motion & Fitness, same data as Apple Fitness),
     // counted live from when the walk starts. Anywhere else (Safari, older app builds): tap the screen to test.
     clearInterval(window.walkPoll);
-    const STEP_X = 3;                                              // (2026-12-16) every real step counts as 3 (Apple Fitness still gets the real walk)
+    const STEP_X = 1;                                              // 1 real step = 1 step (the user tried ×3 on 2026-12-16 and asked for 1:1)
     let target = 0, climbT = 0;
     const climb = () => { if (climbT) return; climbT = setInterval(() => {
       if (!c.isConnected || n >= target) { clearInterval(climbT); climbT = 0; return; }
@@ -6058,8 +6058,7 @@ function render(dir) {
         if (stack[stack.length - 1] !== 'p38') { clearInterval(window.walkPoll); stCall('walkStop'); return; }
         stCall('walkSteps').then((q) => {
           if (q.denied) { clearInterval(window.walkPoll); toast('turn on Motion & Fitness: iPhone Settings → Health Scroll 👟'); return; }
-          // each real step counts as 3. iOS reports steps in batches every few seconds, so count up 3 at a time
-          // (one real step per tick) instead of jumping by 9 or 12 at once
+          // iOS reports steps in batches every few seconds, so count up one step per tick instead of jumping
           if (q.ok && q.steps * STEP_X > target) { target = q.steps * STEP_X; window.stepsDone = target; climb(); }
         });
       }, 1000);
@@ -6438,7 +6437,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216121142';
+window.BUILD = '20261216121224';
 ['pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
