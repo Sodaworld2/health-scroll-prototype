@@ -755,6 +755,11 @@
   .fdots { display: flex; gap: calc(3px * var(--k)); } .fdots i { width: calc(12px * var(--k)); height: calc(12px * var(--k)); border-radius: 50%; border: 1.2px solid #1C2024; }
   .fp b { font: 700 calc(15px * var(--k)) Fredoka, Inter, sans-serif; } .fp small { font-weight: 700; color: #5B6355; font-size: calc(12px * var(--k)); } .fp small.using { color: #30A46C; }
   .fp .price { display: flex; align-items: center; gap: calc(3px * var(--k)); font-size: calc(13px * var(--k)); } .fp .price img { width: calc(15px * var(--k)); }
+  .fill { overflow: hidden; }
+  .fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.38) 48%, transparent 66%);
+    transform: translateX(-120%); animation: fillshine 3.4s ease-in-out infinite; }   /* a slow shine across the time bar (2026-12-16) */
+  @keyframes fillshine { 0%, 35% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+  @media (prefers-reduced-motion: reduce) { .fill::after { animation: none; } }
   .fill.low-hit { animation: lowhit .9s cubic-bezier(.36, .07, .19, .97) both; }
   @keyframes lowhit { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px) scaleY(1.12); } 40%, 60% { transform: translateX(7px) scaleY(1.12); } }
   .fp.pro-fill { background: linear-gradient(160deg, #fff 60%, #FFF4CC); } .fp .pro-tag { color: #1C2024; background: #F5C443; border: 1.5px solid #1C2024; border-radius: 999px; padding: 0 calc(7px * var(--k)); }
@@ -1873,16 +1878,34 @@ async function stSync() {
       wallet.mins = Math.floor(Math.max(0, wallet.mins - (sent - r.remaining)) + 1e-9);
       ST.synced = wallet.mins; ST.at = Date.now(); ST.apps = r.apps; ST.locked = !!r.locked; saveWallet();
       const id0 = stack[stack.length - 1];
-      if (!r.used && wallet.mins !== before && !EARNING.includes(id0)) render(0);   // redraw only if the bar changed
+      const slid = wallet.mins !== before && slideBar(before);                    // on home: roll down through the seconds
+      if (!r.used && wallet.mins !== before && !slid && !EARNING.includes(id0)) render(0);   // redraw only if the bar changed
       if (r.used > 0) {
         toast(`you used ${r.used} min in your locked apps`);
         const id = stack[stack.length - 1];
-        if (wallet.mins <= 0) timesUp(); else if (!EARNING.includes(id)) render(0);
+        if (wallet.mins <= 0) timesUp(); else if (!EARNING.includes(id) && !slid) render(0);
       }
     } else if (was) render(0);
   } else if (r.error !== 'unavailable') ST.err = r.error || 'error';
   stStatus();
   if (ST.again) { ST.again = false; stSync(); }
+}
+// the home bar slides from the old time to the new one and the clock rolls down through the seconds (no 30 → 29 jump)
+function slideBar(from) {
+  const t = phone.querySelector('.live.mins'), f = phone.querySelector('.fill');
+  if (!t || !f || stack[stack.length - 1] !== HOME) return false;
+  const to = wallet.mins, t0 = performance.now(), dur = Math.min(2500, 700 + Math.abs(from - to) * 300);
+  f.style.transition = 'none';
+  const step = (now) => {
+    if (!t.isConnected) return;
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3), m = from + (to - from) * e;
+    const secs = Math.max(0, Math.ceil(m * 60 - 1e-6)), w = Math.min(1, m / tank()) * 258.3;
+    t.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} remaining`;
+    f.style.width = w * k + 'px'; f.style.borderRadius = Math.min(12, w / 2) * k + 'px'; f.hidden = w < 0.5; f.style.background = fillColor();
+    if (p < 1) requestAnimationFrame(step); else { f.style.transition = ''; lowCheck(); }
+  };
+  requestAnimationFrame(step);
+  return true;
 }
 let stTimer = 0;
 const stNudge = () => {
@@ -2194,7 +2217,11 @@ function track(id) {
   }
   c.forEach((k) => logIt(k, k === 'readMins' ? c[1] : 1));
   if (c.length || id === 'p37') wallet.hp = Math.min(4, (wallet.hp ?? 4) + 1);   // any activity heals a heart
-  if (id === 'p37') { const st = window.stepsDone || 0; logIt('steps', st); wallet.stats.steps = (wallet.stats.steps || 0) + st; }
+  if (id === 'p37') { const st = window.stepsDone || 0; logIt('steps', st); wallet.stats.steps = (wallet.stats.steps || 0) + st;
+    if (stHas()) stCall('walkSave').then((r) => {                                  // the walk → a Walking workout in Apple Fitness / Health
+      if (r.ok) setTimeout(() => toast('walk saved to Apple Fitness ✓'), 1600);
+      else if (r.error === 'denied') setTimeout(() => toast('to save walks: Health app → Sharing → Apps → Health Scroll → turn on Workouts'), 1600);
+    }); }
   if (c[0] === 'readMins') wallet.stats.readMins += c[1]; else c.forEach((k) => { wallet.stats[k] += 1; });
   if (!wallet.stats.days.includes(today())) wallet.stats.days.push(today());
 }
@@ -6401,7 +6428,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261215081651';
+window.BUILD = '20261216103145';
 ['pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
