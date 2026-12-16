@@ -1488,13 +1488,13 @@ const S = {
   // home scrolls: Side quests / Exersize / Read sit under the time bar (tapping Capi or the bar scrolls down to them)
   // 2026-12-15: the earn buttons are built icon cards (what each earns; 'Exercise' spelt right) over the drawn ones,
   // plus a one-tap row: your last exercise again, read, market
-  p08: { img: 'home', h: 1012, btns: [[16, 607, 290, 64, 'Side quests', 'p31', EARN_IC.quest], [16, 685, 290, 66, 'Exercise', 'p19', EARN_IC.ex], [16, 765, 290, 64, 'Read', 'readset', EARN_IC.read],
-    [16, 845, 290, 64, 'Walk', 'walk', EARN_IC.walk]], quick: 928, tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
+  // 2026-12-16: back to the drawn Side quests / Exercise / Read buttons (the emoji icon cards were for HS Food, not here)
+  p08: { img: 'home', h: 1012, btns: [[16, 845, 290, 64, 'Walk', 'walk']], quick: 928, tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'],
+    [16, 607, 290, 64, 'p31'], [16, 685, 290, 66, 'p19'], [16, 765, 290, 64, 'readset'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
   ...Object.fromEntries(['ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
-  p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31', EARN_IC.quest], [16, 202, 290, 66, 'Exercise', 'p19', EARN_IC.ex], [16, 282, 290, 64, 'Read', 'readset', EARN_IC.read],
-    [16, 360, 290, 64, 'Walk', 'walk', EARN_IC.walk], [16, 438, 290, 64, 'Phone down', 'downset', EARN_IC.down]], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
+  p23: { btns: [[16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [[16, 124, 290, 64, 'p31'], [16, 202, 290, 66, 'p19'], [16, 282, 290, 64, 'readset'], ...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
   p38: { walk: true, btns: [[16, 606, 288, 62, 'end walk', 'p37']], taps: [] },   // live step counter + end walk
@@ -3392,10 +3392,10 @@ function buildExPick(screen) {
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
     <div class="ex-grid">${EX_ORDER.map((n) => { const [emo, lv] = EX_INFO[n];
-      return `<button type="button" class="ex-card" data-ex="${n}">${exFigure(n)}<b>${emo} ${n}</b>
+      return `<button type="button" class="ex-card" data-ex="${n}">${exFigure(n)}<b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
         <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : n === 'shadow boxing' ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
-        <span class="ex-best">🏆 best: ${exBest(n)}</span></button>`; }).join('')}</div>`;
+        <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join('')}</div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap'); exHowTo(screen, b.dataset.ex); });
   screen.appendChild(wrap);
@@ -5972,7 +5972,7 @@ function render(dir) {
     const last = (() => { try { return localStorage.getItem('hs-last-ex'); } catch (e) { return null; } })() || 'push ups';
     const q = document.createElement('div'); q.className = 'quick-row';
     Object.assign(q.style, { left: 16 * k + 'px', top: s.quick * k + 'px', width: 290 * k + 'px' });
-    q.innerHTML = `<button type="button" data-q="ex">▶<b>${last} again</b></button><button type="button" data-q="read">📖<b>read</b></button><button type="button" data-q="shop">🛒<b>market</b></button>`;
+    q.innerHTML = `<button type="button" data-q="ex"><b>${last} again</b></button><button type="button" data-q="read"><b>read</b></button><button type="button" data-q="shop"><b>market</b></button>`;
     q.querySelector('[data-q=ex]').onclick = () => { window.exercise = last; go('p26'); };
     q.querySelector('[data-q=read]').onclick = () => go('readset');
     q.querySelector('[data-q=shop]').onclick = () => go('shop');
@@ -6433,7 +6433,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216110529';
+window.BUILD = '20261216110922';
 ['pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
