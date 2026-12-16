@@ -1843,7 +1843,8 @@ const DEALS = { 5: { price: 25, stock: 17 }, 10: { price: 50, stock: 10 }, 30: {
 const tank = () => wallet.settings?.daily || 60;                    // the bar holds your daily scroll time (settings)
 const FILL_RATE = 5;                                                 // coins a minute, same as the minute deals
 const fillNeed = () => Math.max(0, Math.floor(tank() - wallet.mins));   // whole mins missing (buying tops it right up)
-const fillPrice = () => fillNeed() * FILL_RATE;
+const fillCan = () => Math.min(fillNeed(), Math.floor(wallet.coins / FILL_RATE));   // (2026-12-16) not enough for a full bar? as many mins as your coins buy
+const fillPrice = () => (fillCan() || fillNeed()) * FILL_RATE;
 const START_WALLET = () => ({ coins: 10000, mins: 10, stock: Object.fromEntries(Object.entries(DEALS).map(([m, d]) => [m, d.stock])) });
 let wallet = START_WALLET();
 try { wallet = { ...wallet, ...JSON.parse(localStorage.getItem('hs-wallet') || '{}') }; } catch (e) {}
@@ -2016,7 +2017,7 @@ function buy(mins, el) {
 function askBuy(kind, key, el) {
   const isFill = kind === 'fill', isMins = kind === 'mins', isLook = kind === 'look', isMatch = kind === 'match', [lk, lkey] = isLook ? key.split(':') : [];
   const price = isFill ? fillPrice() : isMins ? DEALS[key].price : isLook ? priceOf(lk, lkey) : isMatch ? matchInfo().cost : POWERUPS[key].price;
-  const name = isFill ? `${fmtMins(fillNeed())} (a full bar)` : isMins ? `${key} mins` : isLook ? `the ${lookName(lk, lkey)}` : isMatch ? `${matchWho()}'s home` : POWERUPS[key].name;
+  const name = isFill ? (fillCan() && fillCan() < fillNeed() ? `${fmtMins(fillCan())} (all your coins can buy)` : `${fmtMins(fillNeed())} (a full bar)`) : isMins ? `${key} mins` : isLook ? `the ${lookName(lk, lkey)}` : isMatch ? `${matchWho()}'s home` : POWERUPS[key].name;
   const shake = () => { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); };
   if (isMins) restock();
   if (isMins && tooBig(key)) { buy(key, el); return; }                                // buy() explains the bar is too small
@@ -2046,9 +2047,10 @@ function askBuy(kind, key, el) {
     close();
     if (short > 0) { go('p23'); return; }
     if (isFill) {
-      const need = fillNeed(); sfx('buy'); wallet.coins -= price; wallet.mins = tank(); wallet.stats.boughtMins += need; logIt('boughtMins', need);
+      const need = fillNeed(), got = fillCan() || need, full = got >= need; sfx('buy'); wallet.coins -= got * FILL_RATE;
+      wallet.mins = full ? tank() : Math.min(tank(), wallet.mins + got); wallet.stats.boughtMins += got; logIt('boughtMins', got);
       saveWallet(); render(0); phone.querySelector('.coins')?.classList.add('pop');
-      toast(`bar filled! +${fmtMins(need)} 🎉`); return;
+      toast(full ? `bar filled! +${fmtMins(got)} 🎉` : `+${fmtMins(got)} for your coins 🎉`); return;
     }
     if (isLook) {
       sfx('buy'); wallet.coins -= price; (wallet.owned[lk] ||= []).push(lkey); saveWallet();
@@ -2687,7 +2689,7 @@ function buildShop(screen) {
     ${(() => { const need = fillNeed(), pct = Math.min(100, wallet.mins / tank() * 100);
       return `<button type="button" class="set-card fillbuy${need ? '' : ' full'}"><span class="fb-top"><b>fill my bar</b>${need ? price(fillPrice()) : '<span class="fb-full">full ✓</span>'}</span>
         <span class="fb-bar"><i style="width:${pct}%;background:${fillColor()}"></i>${need ? `<em style="left:${pct}%"></em>` : ''}</span>
-        <span class="fb-sub">${need ? `+${fmtMins(need)} to fill it up · ${FILL_RATE} coins a min` : `your bar holds ${fmtMins(tank())} and it's full`}</span></button>`; })()}
+        <span class="fb-sub">${need ? (fillCan() && fillCan() < need ? `+${fmtMins(fillCan())} with your coins · a full bar is ${need * FILL_RATE}` : `+${fmtMins(need)} to fill it up · ${FILL_RATE} coins a min`) : `your bar holds ${fmtMins(tank())} and it's full`}</span></button>`; })()}
     ${Object.entries(DEALS).map(([m, d]) => { const left = wallet.stock[m], big = tooBig(m);
       return `<button type="button" class="set-card deal${left > 0 && !big ? '' : ' out'}" data-mins="${m}"><span class="info"><span class="name">buy ${m} mins</span><span class="sub">${big ? tooBigText() : left > 0 ? left + ' in stock' : 'sold out'}</span></span>${price(d.price)}</button>`; }).join('')}
     <div class="pu-head"><h1>power ups</h1><img src="img/powercapi.webp" alt=""></div>
@@ -6431,7 +6433,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216104317';
+window.BUILD = '20261216110529';
 ['pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
