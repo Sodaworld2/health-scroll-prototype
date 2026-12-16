@@ -1469,7 +1469,8 @@
 // 320-wide units. target: a screen id, 'home', or null (button presses but goes nowhere yet).
 // 'any' = the whole screen is the tap zone (reward screens, timers).
 const W = 320, H = 690;
-const EARN_IC = { quest: ['🗺️', 'quick photo quests'], ex: ['💪', 'capi counts · 1 rep = 1 coin'], read: ['📖', '1 minute = 1 coin'], walk: ['👟', 'steps earn coins'], down: ['🌙', 'phone down = coins'] };
+const EX_COINS = 3;   // coins for each rep / punch / 10 secs of plank (2026-12-16: was 1)
+const EARN_IC = { quest: ['🗺️', 'quick photo quests'], ex: ['💪', 'capi counts · 1 rep = 3 coins'], read: ['📖', '1 minute = 1 coin'], walk: ['👟', 'steps earn coins'], down: ['🌙', 'phone down = coins'] };
 const HOME = 'p08';
 const TABS = (y) => [[14, y, 80, 85, 'p08'], [110, y, 82, 85, 'shop'], [205, y, 80, 85, 'stats']];
 const EXERCISES = ['push ups', 'plank', 'squats', 'sit ups', 'jump squats', 'burpees'];
@@ -2208,7 +2209,7 @@ function track(id) {
   // 0 reps / 0 seconds / 0 steps counts for nothing: no stats, no heart, no streak
   const zero = id === 'p22' ? !(window.repsDone >= (timed() ? 10 : 1)) : id === 'p37' && !(window.stepsDone > 0);
   if (id === 'p22') window.lastDid = [window.repsDone || 0, timed()];
-  if (zero) { setTimeout(() => toast(id === 'p37' ? 'walk at least 1 step to count 👟' : timed() ? 'hold the plank at least 10 seconds to earn a coin 💪' : 'do at least 1 rep to count 💪'), 450); return; }
+  if (zero) { setTimeout(() => toast(id === 'p37' ? 'walk at least 1 step to count 👟' : timed() ? 'hold the plank at least 10 seconds to earn coins 💪' : 'do at least 1 rep to count 💪'), 450); return; }
   if (id === 'p22') {
     const r = window.repsDone || 0;
     wallet.stats.bestBy = wallet.stats.bestBy || {}; if (window.exercise) wallet.stats.bestBy[window.exercise] = Math.max(wallet.stats.bestBy[window.exercise] || 0, r);   // the picker's 'best'
@@ -2299,6 +2300,7 @@ function earn(id) {
   // you get as many coins as you did: 1 per rep, 1 per min read, 1 per step (side quests stay 10)
   let amount = id === 'p22' ? (window.repsDone ?? BASE_REWARD) : id === 'p34' ? (window.readMinsDone ?? DONE_AMOUNT.p34) : id === 'p43' ? (window.artMinsDone ?? BASE_REWARD) : id === 'p29' ? (window.hwMinsDone ?? BASE_REWARD) : id === 'downdone' ? (window.downCoins ?? 0) : id === 'p37' ? (window.stepsDone ?? DONE_AMOUNT.p37) : (DONE_AMOUNT[id] ?? BASE_REWARD);
   if (id === 'p22' && timed()) amount = Math.floor(amount / 10);    // plank: every 10 secs = 1 coin (30 secs = 3 coins)
+  if (id === 'p22') amount *= EX_COINS;                               // (2026-12-16) exercises pay 3×: 1 rep = 3 coins, 10 secs of plank = 3
   if (id === 'p37') amount = amount > 0 ? Math.max(1, Math.floor(amount / 100)) : 0;            // walk: 100 steps = 1 coin
   if (id === 'p34') amount += window.quizBonus || 0;                                            // reading: + the quiz bonus, so the screen shows it too
   const extra = homeMatched() ? Math.round(amount * 0.1) : 0; amount += extra;                   // matched home: +10%, only when it adds a coin
@@ -3386,11 +3388,11 @@ function exBest(name) { const b = (wallet.stats.bestBy || {})[name]; return b ? 
 function buildExPick(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set expick';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 1 coin</p>
+    <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
     <div class="ex-grid">${EX_ORDER.map((n) => { const [emo, lv] = EX_INFO[n];
       return `<button type="button" class="ex-card" data-ex="${n}">${exFigure(n)}<b>${emo} ${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
-        <span class="ex-earn">${n === 'plank' ? '1 sec = 1 coin' : n === 'shadow boxing' ? '1 punch = 1 coin' : '1 rep = 1 coin'}</span>
+        <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : n === 'shadow boxing' ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
         <span class="ex-best">🏆 best: ${exBest(n)}</span></button>`; }).join('')}</div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap'); exHowTo(screen, b.dataset.ex); });
@@ -3530,7 +3532,7 @@ const TUT = [
   { on: 'p19', rect: () => { const b = document.querySelector('.ex-howto .ex-go') || document.querySelector('.ex-card'); if (!b) return null; const r = b.getBoundingClientRect(), o = b.closest('.screen').getBoundingClientRect(); return [(r.left - o.left) / k, (r.top - o.top) / k, r.width / k, r.height / k]; },
     say: () => document.querySelector('.ex-howto') ? 'tap start!' : 'start with push ups', next: 'p26' },
   { on: 'p26', sayAbove: '.hub-btn', rect: () => (window.repsDone || 0) >= 3 ? [16, 598, 288, 62] : null, say: () => (window.repsDone || 0) >= 3 ? 'nice! now tap done' : `do 3 push ups (${window.repsDone || 0}/3)`, next: 'p22' },
-  { on: 'p22', sayAbove: '.live.reward', say: 'you earned coins! 1 rep = 1 coin. tap to go home', next: 'p08' },
+  { on: 'p22', sayAbove: '.live.reward', say: 'you earned coins! 1 rep = 3 coins. tap to go home', next: 'p08' },
   { on: 'p08', sel: '.tabbar .tb:nth-of-type(2) .tb-ic', say: 'now spend your coins. tap the market', next: 'shop' },
   { on: 'shop', sel: '[data-mins="5"]', say: () => tutNoBuy() || 'buy 5 mins of scroll time', btn: () => tutNoBuy() && 'got it', done: () => wallet.stats.boughtMins > tutBought },
   { on: '*', end: true },
@@ -6429,7 +6431,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216103720';
+window.BUILD = '20261216104317';
 ['pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
