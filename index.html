@@ -5997,13 +5997,12 @@ function render(dir) {
       borderWidth: Math.max(1.5, 1.2 * k) + 'px', borderRadius: 14 * k + 'px', boxShadow: `0 ${4 * k}px 0 var(--glow, #236225)` });
     const sec = timed();
     const unit = () => sec ? 'sec' : window.exercise === 'shadow boxing' ? 'punches' : 'reps';
-    let goal = sec ? 45 : window.exercise === 'shadow boxing' ? 20 : 10;      // reach it and the next goal appears (+10 / +20)
-    const show = () => { if (!sec && n >= goal + (window.exercise === 'shadow boxing' ? 20 : 10) / 2) goal += window.exercise === 'shadow boxing' ? 20 : 10;
-      c.classList.toggle('full', n >= goal);
-      c.innerHTML = `<b>${n}</b><span>/ ${goal} ${unit()}</span><i>+${n} ${n === 1 ? 'coin' : 'coins'}</i>`; };
+    // 2026-12-16: no goal ("/ 10" felt like a limit): just how many you've done and the coins so far
+    const show = () => { const cn = (sec ? Math.floor(n / 10) : n) * EX_COINS;
+      c.innerHTML = `<b>${n}</b><span>${unit()}</span><i>+${cn} ${cn === 1 ? 'coin' : 'coins'}</i>`; };
     show(); content.appendChild(c);
     window.repsDone = 0;
-    const GOAL = 45, ring = sec ? document.createElement('div') : null;
+    const GOAL = 45, ring = null;   // (the plank's 45 s goal ring is gone too: no limits, 2026-12-16)
     if (ring) { ring.className = 'plank-ring'; Object.assign(ring.style, { right: 14 * k + 'px', top: 24 * k + 'px', width: 70 * k + 'px' }); content.appendChild(ring); }
     const drawRing = () => { if (!ring) return; const f = Math.min(1, n / GOAL), C = 2 * Math.PI * 26;
       ring.innerHTML = `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#1C2024" stroke-width="2"/><circle cx="32" cy="32" r="26" fill="none" stroke="#E6EAE0" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="${f >= 1 ? '#F5C443' : '#30A46C'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C * f} ${C}"/></svg><b>${f >= 1 ? 'goal!' : `${Math.max(0, GOAL - n)}s<br>left`}</b>`; };
@@ -6433,7 +6432,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216110922';
+window.BUILD = '20261216112728';
 ['pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
