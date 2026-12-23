@@ -2347,7 +2347,7 @@ function earn(id) {
   if (id === 'p22' && timed()) amount = Math.floor(amount / 10);    // plank: every 10 secs = 1 coin (30 secs = 3 coins)
   if (id === 'p22') amount *= EX_COINS;                               // (2026-12-16) exercises pay 3×: 1 rep = 3 coins, 10 secs of plank = 3
   if (id === 'p37') amount = amount > 0 ? Math.max(1, Math.floor(amount / 100)) : 0;            // walk: 100 steps = 1 coin
-  if (id === 'p34') amount += window.quizBonus || 0;                                            // reading: + the quiz bonus, so the screen shows it too
+  if (id === 'p34') { amount += window.quizBonus || 0; window.lastQuiz = window.quizBonus || 0; }                                           // reading: + the quiz bonus, so the screen shows it too
   const extra = homeMatched() ? Math.round(amount * 0.1) : 0; amount += extra;                   // matched home: +10%, only when it adds a coin
   if (!amount || tut != null) b = null;                                                          // nothing earned, or the tutorial: don't use up a double/triple boost
   if (extra) setTimeout(() => toast('matched home bonus: +10% coins ✨'), 1400);
@@ -6436,13 +6436,14 @@ function render(dir) {
     Object.assign(im.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px' });
     content.appendChild(im);
   }
-  if (id === 'p22') {   // 2026-12-23: workout done: LottieFiles sparkles round "You Got N Coins", and a trophy Capi badge for a new record
+  if (id === 'p22' || id === 'p34') {   // 2026-12-23: workout / reading done: LottieFiles sparkles round "You Got N Coins", and a trophy Capi badge for a new record
     const rw = content.querySelector('.live.reward');
     // (a sibling, not inside it: the count-up rewrites the text; .no-trim: the page trim ignores both)
     if (rw) { const sp = document.createElement('div'); sp.className = 'ob-lot rw-spark no-trim'; sp.dataset.lot = 'sparkles';
       Object.assign(sp.style, { left: rw.style.left, top: parseFloat(rw.style.top) - 30 * k + 'px', width: 300 * k + 'px', height: 100 * k + 'px' }); rw.after(sp); startLot(sp); }
-    if (window.newRecord) { const nr = document.createElement('div'); nr.className = 'new-rec no-trim'; nr.style.top = 170 * k + 'px';
-      nr.innerHTML = '<img src="img/capi/trophy.webp" alt=""><b>new record!</b>'; content.appendChild(nr); }
+    const badge = id === 'p22' ? window.newRecord && ['trophy', 'new record!', 170] : window.lastQuiz > 0 && ['think', `+${window.lastQuiz} quiz bonus!`, 158];
+    if (badge) { const nr = document.createElement('div'); nr.className = 'new-rec no-trim'; nr.style.top = badge[2] * k + 'px';
+      nr.innerHTML = `<img src="img/capi/${badge[0]}.webp" alt=""><b>${badge[1]}</b>`; content.appendChild(nr); }
   }
   (RW_ICONS[id] || []).forEach(([x, y, w, pic, h]) => {
     const im = document.createElement('img');
@@ -6616,7 +6617,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223175319';
+window.BUILD = '20261223175507';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
