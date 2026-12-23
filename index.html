@@ -106,6 +106,13 @@
   .set img.rd-capi, img.rd-capi { display: block; width: calc(130px * var(--k)) !important; max-width: 45%; height: auto !important; flex: none; align-self: center; margin: calc(22px * var(--k)) auto 0; cursor: pointer; }
   .quiz .qdone .dd-spark { width: 50%; } .quiz .qdone .dd-spark img { width: 100%; display: block; }
   .dt-glass { width: calc(64px * var(--k)); height: calc(64px * var(--k)); margin: calc(-4px * var(--k)) 0 calc(-8px * var(--k)); pointer-events: none; }
+  .bq-lot { width: calc(110px * var(--k)); height: calc(110px * var(--k)); margin: calc(-6px * var(--k)) auto; pointer-events: none; }
+  .buyq img.bq-capi { display: block; width: calc(100px * var(--k)) !important; max-width: 40%; height: auto !important; margin: 2px auto 6px; filter: none; }
+  .buy-pop { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: 70; background: #fff; border: 1.5px solid #1C2024; border-radius: calc(18px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 var(--glow, #236225); padding: calc(8px * var(--k)) calc(22px * var(--k)) calc(14px * var(--k)); display: grid; justify-items: center; animation: bpIn .25s cubic-bezier(.3, 1.6, .5, 1); }
+  .buy-pop.bye { opacity: 0; transition: opacity .3s; } .buy-pop b { font: 700 calc(22px * var(--k)) Fredoka, sans-serif; color: #1C2024; white-space: nowrap; }
+  .bp-stage { position: relative; width: calc(120px * var(--k)); height: calc(120px * var(--k)); } .bp-main, .bp-spark { position: absolute; inset: 0; pointer-events: none; } .bp-spark { inset: -20%; }
+  @keyframes bpIn { from { scale: .6; opacity: 0; } }
+  .box-stage { position: relative; } .box-spark { position: absolute; inset: -25%; pointer-events: none; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -1982,6 +1989,16 @@ function buy(mins, el) {
   saveWallet(); render(0);
   phone.querySelector('.coins')?.classList.add('pop');
   toast(`+${mins} mins (${minsLeft()} mins now)`);
+  buyPop(`+${mins} mins!`);
+}
+// 2026-12-23: a quick "you got it" pop after buying: the LottieFiles 10 MIN coin + sparkles, gone after 1.8 s (tap = gone now)
+function buyPop(title, lot = 'coin') {
+  phone.querySelector('.buy-pop')?.remove();
+  const p = document.createElement('div'); p.className = 'buy-pop'; p.style.setProperty('--k', k);
+  p.innerHTML = `<div class="bp-stage"><div class="ob-lot bp-main" data-lot="${lot}"></div><div class="ob-lot bp-spark" data-lot="sparkles"></div></div><b>${title}</b>`;
+  phone.appendChild(p); p.querySelectorAll('.ob-lot').forEach((el) => startLot(el));
+  p.onclick = () => p.remove();
+  setTimeout(() => { p.classList.add('bye'); setTimeout(() => p.remove(), 300); }, 1800);
 }
 // market: "buy this?" confirm, or "not enough coins" (tank full / sold out still just shake + toast)
 function askBuy(kind, key, el) {
@@ -1999,17 +2016,19 @@ function askBuy(kind, key, el) {
   const short = price - wallet.coins;
   bg.innerHTML = short > 0 ? `<div class="modal buyq" role="dialog" aria-label="not enough coins">
       <h2>not enough coins</h2>
-      <div class="bigcoin">${coin}</div>
+      <img class="bq-capi" src="img/capi/confused.webp" alt="">
       <p class="how">you need ${short} more coins</p>
       <p class="left">for ${name}. do a workout, read or a side quest to earn some!</p>
       <button class="mbtn go" type="button">earn coins</button>
       <button class="mbtn ghost" type="button">ok</button>
     </div>` : `<div class="modal buyq" role="dialog" aria-label="buy ${name}">
       <h2>buy ${name}?</h2>
+      ${isMins || isFill ? '<div class="ob-lot bq-lot" data-lot="coin"></div>' : '<img class="bq-capi" src="img/capi/shop-power.webp" alt="">'}
       <div class="pricetag">${coin}<span>${price}</span></div>
       <p class="left">you have ${fmtCoins(wallet.coins)} coins, ${fmtCoins(wallet.coins - price)} after</p>
       <div class="mrow"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn go" type="button">buy</button></div>
     </div>`;
+  bg.querySelectorAll('.bq-lot').forEach((el) => startLot(el));   // 2026-12-23: the spinning 10 MIN coin
   const close = () => bg.remove();
   bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
   bg.querySelector('.ghost').onclick = close;
@@ -2020,7 +2039,7 @@ function askBuy(kind, key, el) {
       const need = fillNeed(), got = fillCan() || need, full = got >= need; sfx('buy'); wallet.coins -= got * FILL_RATE;
       wallet.mins = full ? tank() : Math.min(tank(), wallet.mins + got); wallet.stats.boughtMins += got; logIt('boughtMins', got);
       saveWallet(); render(0); phone.querySelector('.coins')?.classList.add('pop');
-      toast(full ? `bar filled! +${fmtMins(got)} 🎉` : `+${fmtMins(got)} for your coins 🎉`); return;
+      toast(full ? `bar filled! +${fmtMins(got)} 🎉` : `+${fmtMins(got)} for your coins 🎉`); buyPop(full ? 'bar filled!' : `+${fmtMins(got)}!`); return;
     }
     if (isLook) {
       sfx('buy'); wallet.coins -= price; (wallet.owned[lk] ||= []).push(lkey); saveWallet();
@@ -2067,7 +2086,7 @@ function buyPowerup(key, el) {
   } else msg = give(key);
   saveWallet(); render(0);
   phone.querySelector('.coins')?.classList.add('pop');
-  toast(msg);
+  toast(msg); buyPop(key === 'freeze' ? 'freeze saved!' : 'power up on!', key === 'freeze' ? 'hourglass' : 'coin');
 }
 // ---- achievements: 8 sets of 3 medals, each counting one thing you do ----
 const MEDALS = [{"name": "new player", "stat": "streak", "goal": 3, "card": [10.0, 129.7, 84.3, 71.3], "sign": [52.5, 184.1, 27.5, 9.5], "reward": 25, "circle": [52.5, 165.5, 30.5], "img": "m00"}, {"name": "the grinder", "stat": "streak", "goal": 7, "card": [111.3, 131.0, 84.3, 71.0], "sign": [154.7, 185.8, 28.5, 9.8], "reward": 50, "circle": [154.7, 166.5, 31.7], "img": "m01"}, {"name": "streak beast", "stat": "streak", "goal": 14, "card": [211.0, 131.0, 84.3, 71.3], "sign": [252.7, 185.6, 28.2, 9.7], "reward": 100, "circle": [252.7, 166.5, 31.3], "img": "m02"}, {"name": "big back", "stat": "workouts", "goal": 25, "card": [12.0, 222.7, 84.3, 71.3], "sign": [54.7, 276.8, 27.0, 9.3], "reward": 25, "circle": [54.7, 258.5, 30.0], "img": "m03"}, {"name": "big boii", "stat": "workouts", "goal": 50, "card": [110.7, 224.3, 84.3, 71.3], "sign": [152.7, 279.1, 27.9, 9.6], "reward": 50, "circle": [152.7, 260.2, 31.0], "img": "m04"}, {"name": "gym bro", "stat": "workouts", "goal": 100, "card": [213.0, 225.0, 84.3, 71.0], "sign": [255.3, 279.2, 28.5, 9.8], "reward": 100, "circle": [255.3, 259.8, 31.7], "img": "m05"}, {"name": "look ma im reading", "stat": "readMins", "goal": 30, "card": [9.0, 316.7, 84.7, 71.3], "sign": [50.7, 371.9, 28.8, 9.9], "reward": 25, "circle": [50.7, 352.3, 32.0], "img": "m06"}, {"name": "reading arc", "stat": "readMins", "goal": 60, "card": [110.0, 318.0, 84.3, 71.0], "sign": [152.0, 372.2, 27.9, 9.6], "reward": 50, "circle": [152.0, 353.3, 31.0], "img": "m07"}, {"name": "nerd", "stat": "readMins", "goal": 120, "card": [209.7, 318.0, 84.3, 71.0], "sign": [251.3, 371.7, 27.9, 9.6], "reward": 100, "circle": [251.3, 352.8, 31.0], "img": "m08"}, {"name": "npc behavior", "stat": "sideQuests", "goal": 10, "card": [9.0, 408.3, 84.3, 71.0], "sign": [50.8, 462.9, 27.2, 9.4], "reward": 25, "circle": [50.8, 444.5, 30.2], "img": "m09"}, {"name": "certified side quester", "stat": "sideQuests", "goal": 20, "card": [110.0, 409.3, 84.3, 71.3], "sign": [152.8, 465.7, 27.2, 9.4], "reward": 50, "circle": [152.8, 447.3, 30.2], "img": "m10"}, {"name": "main character energy", "stat": "sideQuests", "goal": 40, "card": [209.7, 409.7, 84.3, 70.7], "sign": [252.3, 464.8, 28.5, 9.8], "reward": 100, "circle": [252.3, 445.5, 31.7], "img": "m11"}, {"name": "brother eww", "stat": "outfits", "goal": 3, "card": [6.0, 503.3, 84.3, 71.0], "sign": [49.2, 556.5, 26.8, 9.2], "reward": 25, "circle": [49.2, 536.8, 29.8], "img": "m12"}, {"name": "cool i guess", "stat": "outfits", "goal": 7, "card": [107.3, 504.3, 84.0, 71.0], "sign": [150.7, 558.9, 26.4, 9.1], "reward": 50, "circle": [150.7, 541.0, 29.3], "img": "m13"}, {"name": "the skin goblin", "stat": "outfits", "goal": 17, "card": [206.7, 504.7, 84.3, 71.0], "sign": [249.0, 558.4, 27.9, 9.6], "reward": 100, "circle": [249.0, 539.5, 31.0], "img": "m14"}, {"name": "tutorial survivor", "stat": "grass", "goal": 5, "card": [9.7, 620.3, 84.3, 71.0], "sign": [51.8, 674.6, 27.8, 9.6], "reward": 25, "circle": [51.8, 655.8, 30.8], "img": "m15"}, {"name": "touching levels", "stat": "grass", "goal": 15, "card": [111.0, 621.3, 84.3, 71.3], "sign": [155.0, 674.9, 27.9, 9.6], "reward": 50, "circle": [155.0, 656.0, 31.0], "img": "m16"}, {"name": "touch grass", "stat": "grass", "goal": 45, "card": [210.7, 621.7, 84.3, 71.0], "sign": [252.7, 674.5, 27.3, 9.4], "reward": 100, "circle": [252.7, 656.0, 30.3], "img": "m17"}, {"name": "just a chill guy", "stat": "friends", "goal": 5, "card": [10.0, 719.7, 84.3, 71.3], "sign": [50.2, 772.8, 26.0, 8.9], "reward": 25, "circle": [50.2, 755.2, 28.8], "img": "m18"}, {"name": "bff", "stat": "friends", "goal": 10, "card": [111.3, 721.0, 84.3, 71.0], "sign": [150.5, 774.0, 26.8, 9.2], "reward": 50, "circle": [150.5, 755.8, 29.8], "img": "m19"}, {"name": "we share one braincell", "stat": "friends", "goal": 25, "card": [211.0, 721.0, 84.3, 71.3], "sign": [251.3, 773.8, 27.3, 9.4], "reward": 100, "circle": [251.3, 755.3, 30.3], "img": "m20"}, {"name": "mom said no", "stat": "boughtMins", "goal": 30, "card": [5.7, 813.3, 84.3, 71.0], "sign": [50.2, 867.1, 27.2, 9.4], "reward": 25, "circle": [50.2, 848.7, 30.2], "img": "m21"}, {"name": "shopkeeper knows me", "stat": "boughtMins", "goal": 120, "card": [106.7, 814.3, 84.3, 71.3], "sign": [149.2, 868.7, 26.8, 9.2], "reward": 50, "circle": [149.2, 850.5, 29.8], "img": "m22"}, {"name": "i am the economy", "stat": "boughtMins", "goal": 300, "card": [206.3, 814.7, 84.3, 71.0], "sign": [249.2, 865.5, 27.6, 9.5], "reward": 100, "circle": [249.2, 846.8, 30.7], "img": "m23"}];
@@ -3929,7 +3948,7 @@ function streakModal(kind, was, day, fine) {
 }
 function askBuyShort(price) {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
-  bg.innerHTML = `<div class="modal buyq"><h2>not enough coins</h2><div class="bigcoin"><img src="img/coin.webp" alt=""></div><p class="how">you need ${price - wallet.coins} more coins</p>
+  bg.innerHTML = `<div class="modal buyq"><h2>not enough coins</h2><img class="bq-capi" src="img/capi/confused.webp" alt=""><p class="how">you need ${price - wallet.coins} more coins</p>
     <button class="mbtn go" type="button">earn coins</button><button class="mbtn ghost" type="button">ok</button></div>`;
   bg.querySelector('.ghost').onclick = () => bg.remove();
   bg.querySelector('.go').onclick = () => { bg.remove(); go('p23'); };
@@ -5467,6 +5486,7 @@ function openBox() {
         const f = document.createElement('i'); f.className = 'confetti'; const a = (ci * 6 + j) / 30 * Math.PI * 2, d = 90 + Math.random() * 70;
         Object.assign(f.style, { left: '50%', top: '40%', background: c }); f.style.setProperty('--x', Math.cos(a) * d * k + 'px'); f.style.setProperty('--y', (Math.sin(a) * d - 20) * k + 'px');
         f.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg'); f.style.setProperty('--d', (300 + Math.random() * 200) + 'ms'); bg.querySelector('.modal').appendChild(f); } });
+      { const sp = document.createElement('div'); sp.className = 'ob-lot box-spark'; sp.dataset.lot = 'sparkles'; bg.querySelector('.box-stage').appendChild(sp); startLot(sp); }   // 2026-12-23: LottieFiles sparkles
       bg.querySelector('.how').textContent = 'see you tomorrow for another box!';
       btn.disabled = false; btn.dataset.done = 1; btn.textContent = 'nice!';
     }, 1100);
@@ -6527,7 +6547,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223171041';
+window.BUILD = '20261223171351';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
