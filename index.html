@@ -126,6 +126,8 @@
   .share .sc-capi { position: relative; width: calc(56px * var(--k)); height: calc(88px * var(--k)); cursor: pointer; } .share .sc-capi img.capi { height: auto; width: 100%; }
   .share .share-card { position: relative; } .share .sc-spark { position: absolute; left: 0; right: 0; top: 0; height: 45%; pointer-events: none; z-index: 2; }
   .modal .medal .mm-spark { position: absolute; inset: -18%; pointer-events: none; z-index: 4; }
+  .report img.rp-pic { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(34px * var(--k)) !important; height: calc(34px * var(--k)) !important; object-fit: contain; pointer-events: none; }
+  .report img.rp-pic + .still-lot { pointer-events: none; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -3121,6 +3123,8 @@ function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
   }).filter(Boolean).reverse();
   return ex + (feed.length ? `<p class="ex-h">your day</p><div class="set-card ex-tbl ex-feed">${feed.join('')}</div>` : '');
 }
+// 2026-12-23: a moving Capi picture on the other report cards (each has a LottieFiles loop via stillLot)
+const RP_PIC = { workout: 'ex-jumpingjacks', workouts: 'ex-jumpingjacks', read: 'reading', 'best workout': 'ex-pushups', question: 'think' };
 function buildReport(screen, id) {
   if (id === 'today') return buildToday(screen);
   const weekly = id === 'weekly', st = wallet.stats, w = weekStats();
@@ -3143,7 +3147,7 @@ function buildReport(screen, id) {
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pu-head"><h1>${weekly ? 'weekly report' : 'all-time'}</h1><img src="img/capi/report.webp" alt=""></div>
     <p class="rp-sub">${weekly ? 'the last 7 days' : 'everything since day 1'}</p>
-    <div class="rp-grid">${cards.map(([v, l, hint, to]) => `<${to ? `button type="button" data-to="${to}"` : 'div'} class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}${/streak|days active/.test(l) ? '<span class="ob-lot rp-lot" data-lot="flame"></span>' : l === 'earned' ? '<span class="ob-lot rp-lot" data-lot="hourglass"></span>' : ''}</${to ? 'button' : 'div'}>`).join('')}</div>
+    <div class="rp-grid">${cards.map(([v, l, hint, to]) => `<${to ? `button type="button" data-to="${to}"` : 'div'} class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}${/streak|days active/.test(l) ? '<span class="ob-lot rp-lot" data-lot="flame"></span>' : l === 'earned' ? '<span class="ob-lot rp-lot" data-lot="hourglass"></span>' : RP_PIC[l] ? `<img class="rp-pic" src="img/capi/${RP_PIC[l]}.webp" alt="">` : ''}</${to ? 'button' : 'div'}>`).join('')}</div>
     ${exSection(weekly ? 'weekly' : 'alltime')}
     ${empty ? `<p class="rp-sub">do an exercise, read or a side quest and watch these go up</p><button type="button" class="set-card cta">earn time</button>` : ''}`;
   wrap.querySelector('.set-back').onclick = back;
@@ -6585,7 +6589,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223173818';
+window.BUILD = '20261223174016';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
