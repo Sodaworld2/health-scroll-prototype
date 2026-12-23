@@ -2159,6 +2159,27 @@ function track(id) {
     }); }
   if (c[0] === 'readMins') wallet.stats.readMins += c[1]; else c.forEach((k) => { wallet.stats[k] += 1; });
   if (!wallet.stats.days.includes(today())) wallet.stats.days.push(today());
+  streakCake();
+}
+// 7 day streak (and 14, 21...): capi brings out the birthday cake Lottie (2026-12-23, user's pick)
+function streakCake() {
+  const n = streakDays();
+  if (n < 7 || n % 7 || wallet.cakeDay === today()) return;
+  wallet.cakeDay = today(); saveWallet();
+  setTimeout(() => cakeModal(n), 1200);   // after the reward screen has come up
+}
+function cakeModal(n) {
+  phone.querySelector('.modal-bg')?.remove();
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="${n} day streak">
+    <h2>${n} day streak!</h2>${lotHTML('cake', 210)}
+    <p class="how">capi baked you a cake for ${n} days in a row</p><p class="left">keep it going!</p>
+    <button class="mbtn go" type="button">yum!</button></div>`;
+  bg.addEventListener('click', (e) => { if (e.target === bg) bg.remove(); });
+  bg.querySelector('.go').onclick = () => bg.remove();
+  phone.appendChild(bg);
+  sfx('quest');
+  startLot(bg.querySelector('.ob-lot'));
 }
 const LEFT = { streak: ['more day in a row', 'more days in a row'], workouts: ['more workout', 'more workouts'], readMins: ['more min of reading', 'more mins of reading'],
   sideQuests: ['more side quest', 'more side quests'], outfits: ['more outfit to wear', 'more outfits to wear'], grass: ['more time touching grass', 'more times touching grass'],
@@ -2796,7 +2817,7 @@ function buildStreak(screen) {
   // TEST ONLY: grow the streak by a day (today first, then one more day back), or wipe it
   wrap.querySelector('[data-t="did"]').onclick = () => {
     if (!wallet.stats.days.includes(today())) wallet.stats.days.push(today());
-    saveWallet(); render(0); toast('activity done today ✓');
+    saveWallet(); render(0); toast('activity done today ✓'); streakCake();
   };
   wrap.querySelector('[data-t="next"]').onclick = () => {
     const was = streakDays(), skipped = !wallet.stats.days.includes(today()), day = today();
@@ -6397,7 +6418,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261216230627';
+window.BUILD = '20261223154701';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
