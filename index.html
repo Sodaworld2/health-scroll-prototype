@@ -103,6 +103,7 @@
   .spark-host { position: relative; align-self: center; } .spark-over { position: absolute; inset: -14%; pointer-events: none; }
   .medal-spark { position: absolute; z-index: 2; pointer-events: none; }
   .fr-flame { width: calc(22px * var(--k)); height: calc(22px * var(--k)); margin: calc(-4px * var(--k)) calc(-3px * var(--k)) calc(-4px * var(--k)) calc(-5px * var(--k)); pointer-events: none; }
+  .set img.rd-capi, img.rd-capi { display: block; width: calc(130px * var(--k)) !important; max-width: 45%; height: auto !important; flex: none; align-self: center; margin: calc(22px * var(--k)) auto 0; cursor: pointer; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -4417,6 +4418,7 @@ function buildReadChap(screen) {
     if (reading.chap <= last) { toast(`you already did up to chapter ${last}. read further for new questions!`); return; }
     wallet.books[reading.book] = reading.chap; saveWallet(); quiz = { i: 0, right: 0, fresh: true }; go('quiz'); };
   wrap.querySelector('.skipq').onclick = () => { window.readMinsDone = reading.done; window.quizBonus = 0; go('p34'); };
+  wrap.insertAdjacentHTML("beforeend", `<img class="rd-capi" src="img/capi/reading.webp" alt="">`);   // 2026-12-23: a moving reading capi (stillLot)
   screen.appendChild(wrap);
 }
 // ---- the quiz. The sample book (the tortoise and the hare) has real multiple choice. Any other book gets 3 short questions
@@ -4457,6 +4459,7 @@ function buildQuiz(screen) {
       wrap.dataset.done = 1; quiz.said.push(a); quiz.right++; ta.blur(); sfx('check'); toast('nice!'); nextQ();
     };
   }
+  if (!wrap.querySelector(".qdone")) wrap.insertAdjacentHTML("beforeend", `<img class="rd-capi" src="img/capi/think.webp" alt="">`);   // 2026-12-23: capi thinks with you (moves via stillLot)
   screen.appendChild(wrap);
 }
 // ---- health scroll pro (paywall). rule: never locks earning time ----
@@ -6517,7 +6520,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223170157';
+window.BUILD = '20261223170447';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
