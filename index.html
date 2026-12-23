@@ -124,7 +124,7 @@
   @keyframes nPop { 40% { scale: 1.04; } } @keyframes nJump { 30% { translate: 0 calc(-8px * var(--k)); scale: 1.25; } 60% { translate: 0 0; } }
   .share .sc-flame { width: calc(80px * var(--k)); height: calc(84px * var(--k)); pointer-events: none; }
   .share .sc-capi { position: relative; width: calc(56px * var(--k)); height: calc(88px * var(--k)); cursor: pointer; } .share .sc-capi img.capi { height: auto; width: 100%; }
-  .share .share-card { position: relative; } .share .sc-spark { position: absolute; left: 0; right: 0; top: 0; height: 45%; pointer-events: none; z-index: 2; }
+  .share .share-card { position: relative; } .share .share-card .fire { margin-top: calc(14px * var(--k)); }   /* room so Capi doesn't cover the tag */ .share .sc-spark { position: absolute; left: 0; right: 0; top: 0; height: 45%; pointer-events: none; z-index: 2; }
   .modal .medal .mm-spark { position: absolute; inset: -18%; pointer-events: none; z-index: 4; }
   .report img.rp-pic { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(34px * var(--k)) !important; height: calc(34px * var(--k)) !important; object-fit: contain; pointer-events: none; }
   .report img.rp-pic + .still-lot { pointer-events: none; }
@@ -141,6 +141,7 @@
   .hw-card { position: relative; } .hw-card .hw-clock { position: absolute; right: calc(12px * var(--k)); bottom: calc(6px * var(--k)); width: calc(70px * var(--k)); height: calc(70px * var(--k)); pointer-events: none; }
   .hw-stamp .hw-st-spark { position: absolute; inset: -60% -15%; pointer-events: none; }
   .content img.cam-pal { position: absolute; z-index: 4; height: auto; pointer-events: none; } .content img.cam-pal + .still-lot { z-index: 4; }
+  .rar-ic { display: inline-block; width: 1.5em; vertical-align: -0.2em; margin-right: .25em; } .rar-ic svg { width: 100% !important; height: auto !important; display: block; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -177,6 +178,7 @@
   .timesup .chip.locked { display: inline-flex; align-items: center; gap: calc(5px * var(--k)); background: #EEF0EA; }
   .timesup .chip.locked svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); }
   .timesup .cta.go { background: #30A46C; color: #fff; font-size: calc(22px * var(--k)); padding-block: calc(16px * var(--k)); }
+  .pro .cta.go { background: #30A46C; color: #fff; font: 700 calc(21px * var(--k)) Fredoka, sans-serif; }   /* the big green button, same as time's up */
   .ex-h { margin: calc(6px * var(--k)) 0 calc(-8px * var(--k)); font: 600 calc(20px * var(--k))/1 Fredoka, Inter, sans-serif; color: #FDF2DE; }
   .ex-tbl { gap: calc(6px * var(--k)); padding-block: calc(8px * var(--k)); }
   .ex-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(8px * var(--k)); min-height: calc(34px * var(--k)); }
@@ -1217,7 +1219,9 @@
   .pro h1 { text-align: center; } .pro .pro-sub { margin: calc(-8px * var(--k)) 0 0; text-align: center; color: #FDF2DE; font-weight: 700; font-size: calc(14px * var(--k)); }
   .pro-list { display: grid; gap: calc(7px * var(--k)); font-weight: 700; font-size: calc(15px * var(--k)); color: #1C2024; }
   .pro-list div { display: flex; align-items: center; gap: calc(9px * var(--k)); }
-  .pro-list i { flex: none; display: grid; place-items: center; width: calc(22px * var(--k)); height: calc(22px * var(--k)); border-radius: 50%; border: 1.5px solid #1C2024; color: #fff; font-style: normal; font-size: calc(12px * var(--k)); }
+  .pro-list i { flex: none; display: grid; place-items: center; width: calc(24px * var(--k)); height: calc(24px * var(--k)); border-radius: 50%; border: 1.5px solid #1C2024; background: #30A46C; box-shadow: 0 calc(2px * var(--k)) 0 #236225; }
+  .pro-list i svg { width: 70%; height: auto; } .pro-list div { animation: perkIn .35s cubic-bezier(.3, 1.4, .5, 1) both; } .pro-list div:nth-child(2) { animation-delay: .06s; } .pro-list div:nth-child(3) { animation-delay: .12s; } .pro-list div:nth-child(4) { animation-delay: .18s; } .pro-list div:nth-child(5) { animation-delay: .24s; } .pro-list div:nth-child(n+6) { animation-delay: .3s; }
+  @keyframes perkIn { from { opacity: 0; translate: calc(-10px * var(--k)) 0; } }
   .ic-now { display: flex; align-items: center; gap: calc(12px * var(--k)); padding: calc(12px * var(--k)); }
   .ic-now img { width: calc(60px * var(--k)); border-radius: 22%; border: 2px solid #1C2024; }
   .ic-now b { display: block; font: 700 calc(17px * var(--k)) Fredoka, Inter, sans-serif; } .ic-now span { font-size: calc(13px * var(--k)); color: #4b5446; }
@@ -1230,14 +1234,16 @@
   .ic em { position: absolute; top: calc(-9px * var(--k)); left: 50%; translate: -50% 0; font-style: normal; white-space: nowrap; font-size: calc(9.5px * var(--k)); padding: 1px calc(6px * var(--k)); border-radius: 99px; border: 1.5px solid #1C2024; }
   .set-card .ic-mini { width: calc(22px * var(--k)); height: auto; aspect-ratio: 1; border-radius: 22%; vertical-align: middle; border: 1.5px solid #1C2024; }
   .pro-ice { font-size: calc(11px * var(--k)); font-weight: 800; color: #3B6FB6; }
-  .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8px * var(--k)); background: #fff; border: 2px solid #1C2024; border-radius: calc(14px * var(--k)); padding: calc(4px * var(--k)); }
+  .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8px * var(--k)); background: #fff; border: 1.5px solid #1C2024; border-radius: calc(14px * var(--k)); padding: calc(4px * var(--k)); box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); }
   .tier { font: 700 calc(16px * var(--k)) Fredoka, Inter, sans-serif; border: 0; border-radius: calc(10px * var(--k)); padding: calc(8px * var(--k)); background: transparent; color: #1C2024; cursor: pointer; }
-  .tier.on.pro { background: #F5C443; } .tier.on.premium { background: #7FD3F7; }
+  .tier { display: flex; align-items: center; justify-content: center; gap: calc(6px * var(--k)); transition: background .2s, color .2s; }
+  .tier.on.pro, .tier.on.premium { background: #30A46C; color: #fff; box-shadow: inset 0 calc(-3px * var(--k)) 0 #236225; }
+  .tier-ic { display: inline-grid; width: calc(24px * var(--k)); } .tier-ic svg { width: 100% !important; height: auto !important; display: block; }
   .pro-hero .crown.dia { display: block; } .pro-hero .crown.dia svg { width: 100% !important; }
   .plans { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--k)); }
   .plan { position: relative; display: grid; gap: 0; text-align: center; cursor: pointer; font: inherit; color: #1C2024; padding: calc(12px * var(--k)) calc(6px * var(--k)); }
-  .plan.on { outline: calc(3px * var(--k)) solid #30A46C; } .plan b { font: 700 calc(17px * var(--k)) Fredoka, sans-serif; } .plan span { font-weight: 800; font-size: calc(14px * var(--k)); } .plan small { color: #5B6355; font-weight: 600; font-size: calc(11px * var(--k)); }
-  .plan em { position: absolute; top: calc(-11px * var(--k)); left: 50%; translate: -50% 0; white-space: nowrap; font: 800 calc(10.5px * var(--k)) Inter, sans-serif; font-style: normal; background: #F5C443; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(1px * var(--k)) calc(8px * var(--k)); }
+  .plan.on { outline: calc(3px * var(--k)) solid #30A46C; background: #EAF6EF; } .plan b { font: 700 calc(17px * var(--k)) Fredoka, sans-serif; } .plan span { font-weight: 800; font-size: calc(14px * var(--k)); } .plan small { color: #5B6355; font-weight: 600; font-size: calc(11px * var(--k)); }
+  .plan em { position: absolute; top: calc(-11px * var(--k)); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 calc(11px * var(--k)) Fredoka, sans-serif; font-style: normal; background: #30A46C; color: #fff; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(1px * var(--k)) calc(8px * var(--k)); }
   .pro-fine { margin: calc(-6px * var(--k)) 0 0; text-align: center; color: #FDF2DE; opacity: .85; font-size: calc(11.5px * var(--k)); font-weight: 600; }
   .pro-later { all: unset; justify-self: center; align-self: center; cursor: pointer; color: #FDF2DE; font-weight: 700; font-size: calc(14px * var(--k)); text-decoration: underline; }
   .pro-on { display: grid; justify-items: center; } .pro-on b { font: 700 calc(22px * var(--k)) Fredoka, sans-serif; color: #30A46C; }
@@ -4547,6 +4553,8 @@ function buildQuiz(screen) {
 }
 // ---- health scroll pro (paywall). rule: never locks earning time ----
 let proPlan = 'year';
+// 2026-12-23: the pro screen in the app's own style: green + ink, a drawn crown (no emoji)
+const CROWN_SVG = '<svg viewBox="0 0 60 40"><path d="M4 34 L8 8 L20 20 L30 2 L40 20 L52 8 L56 34Z" fill="#F5C443" stroke="#1C2024" stroke-width="3.2" stroke-linejoin="round"/><circle cx="30" cy="24" r="4" fill="#E5484D" stroke="#1C2024" stroke-width="2"/></svg>';
 const PLANS = {
   pro: { name: 'pro', icon: '👑', year: 599, month: 80, save: 38, perks: [['17 pro outfits: soldier, robot, gamer + more', '#FF7EB6'], ['their matching homes', '#30A46C'], ['1 free streak freeze every week', '#5B9BD5'], ['+5 gems every week', '#B48CFF'], ['change the app icon', '#F5C443']] },
   premium: { name: 'premium', icon: '💎', year: 1299, month: 180, save: 40, perks: [['everything in pro', '#F5C443'], ['10 premium outfits: ninja, dino, pirate, duck + more', '#7FD3F7'], ['every matching home', '#30A46C'], ['+10 gems every week', '#B48CFF'], ['gold + diamond app icons', '#F5C443'], ['all 27 paid outfits', '#FF7EB6'], ['support capi\'s makers', '#E5484D']] },
@@ -4592,9 +4600,9 @@ function buildPro(screen) {
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="close"><svg viewBox="0 0 40 40"><path d="M11 11 L29 29 M29 11 L11 29" stroke="#1C2024" stroke-width="5.5" stroke-linecap="round"/></svg></button>
     <div class="pro-hero">${proTier === 'premium' ? `<span class="crown dia">${DIAMOND_SVG}</span>` : ''}<img src="${proTier === 'premium' ? 'img/capi/cheer.webp' : 'img/capi/king.webp'}" alt=""><div class="ob-lot pro-spark" data-lot="sparkles"></div></div>
     <h1>health scroll ${T.name}</h1>
-    <div class="tiers">${['pro', 'premium'].map((t) => `<button type="button" class="tier${t === proTier ? ' on' : ''} ${t}" data-t="${t}">${PLANS[t].icon} ${t}</button>`).join('')}</div>
+    <div class="tiers">${['pro', 'premium'].map((t) => `<button type="button" class="tier${t === proTier ? ' on' : ''} ${t}" data-t="${t}"><span class="tier-ic">${t === 'pro' ? CROWN_SVG : DIAMOND_SVG}</span>${t}</button>`).join('')}</div>
     <p class="pro-sub">earning time is always free. plans are just extras.</p>
-    <div class="set-card pro-list">${T.perks.map(([t, c]) => `<div><i style="background:${c}">✓</i>${t}</div>`).join('')}</div>
+    <div class="set-card pro-list">${T.perks.map(([t]) => `<div><i><svg viewBox="0 0 20 20"><path d="M5 10.5 L8.5 14 L15 6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>${t}</div>`).join('')}</div>
     ${hasPlan ? `<div class="set-card pro-on"><b>you have ${plan} ✓</b><span>${plan === 'premium' && proTier === 'pro' ? 'premium has everything in pro' : 'thanks for helping capi!'}</span></div><button type="button" class="set-card cta alt">turn off ${plan} (test)</button>` : `
     <div class="plans"><button type="button" class="set-card plan${proPlan === 'year' ? ' on' : ''}" data-p="year"><em>save ${T.save}%</em><b>yearly</b><span>${money(T.year)} / year</span><small>${money(T.year / 12)} a month</small></button>
       <button type="button" class="set-card plan${proPlan === 'month' ? ' on' : ''}" data-p="month"><b>monthly</b><span>${money(T.month)} / month</span><small>cancel anytime</small></button></div>
@@ -6396,7 +6404,7 @@ function render(dir) {
       if (name === equipped || (ready && !offSeason)) {   // 2026-12-23: LottieFiles sparkles on the outfit he's wearing and on ones ready to unlock
         const sp = document.createElement('div'); sp.className = 'ob-lot card-spark'; sp.dataset.lot = 'sparkles';
         Object.assign(sp.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px', height: h * k + 'px' }); content.appendChild(sp); startLot(sp); }
-      const rt = document.createElement('span'); rt.className = `rar card-rar ${rarityOf(name)}`; rt.textContent = { pro: '👑 pro', premium: '💎 premium' }[rarityOf(name)] || rarityOf(name);
+      const rt = document.createElement('span'); rt.className = `rar card-rar ${rarityOf(name)}`; rt.innerHTML = { pro: `<span class="rar-ic">${CROWN_SVG}</span>pro`, premium: `<span class="rar-ic">${DIAMOND_SVG}</span>premium` }[rarityOf(name)] || rarityOf(name);   // drawn crown / diamond, not emoji
       Object.assign(rt.style, { left: (x + 6) * k + 'px', top: (y + 6) * k + 'px' }); content.appendChild(rt);
       if (offSeason) { const t = document.createElement('span'); t.className = 'season-tag'; t.textContent = `only in ${SEASON[name][1]}`;
         Object.assign(t.style, { left: (x + w / 2) * k + 'px', top: (y + h - 24) * k + 'px' }); content.appendChild(t); }
@@ -6629,7 +6637,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223183035';
+window.BUILD = '20261223185158';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
