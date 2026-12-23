@@ -6096,7 +6096,7 @@ function render(dir) {
   if (id === 'p35') readTimer(content);
   if (id === 'p46') grassCam(content);
   if (id === 'p44') photoCam(content, [124, 573, 84, 82], 'shootArt', 'environment', art.phase === 'after' ? 'photo your drawing 🎨' : 'photo your blank page 📄');
-  if (id === 'p48') { photoCam(content, [132, 565, 84, 82], 'shootFriend', 'user', 'get you + your friend in the photo 👯'); loadFaces().catch(() => {}); }   // selfie: front camera
+  if (id === 'p48') { photoCam(content, [132, 565, 84, 82], 'shootFriend', 'user', 'get you + your friend in the photo 👯'); camPal(content, 'rw-p47', [222, 540, 94]); loadFaces().catch(() => {}); }   // + the moving BFF Capis (2026-12-23)   // selfie: front camera
   if (id === 'p42') photoCam(content, [135, 585, 84, 82], 'shootBook', 'environment', 'photo your finished homework 📝');
   if (id === 'p30') hwTimer(content);
   if (id === 'p41') hwChecked(content);
@@ -6629,7 +6629,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223181727';
+window.BUILD = '20261223183035';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
