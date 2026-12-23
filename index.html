@@ -1579,22 +1579,25 @@
   #help b { color: var(--ink); display: block; font-size: 16px; margin-bottom: 6px; }
   #help button { margin-top: 12px; font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--muted);
     background: transparent; color: var(--ink); cursor: pointer; }
-  @media (max-width: 640px) {
+  @media (max-width: 640px), (pointer: coarse) and (hover: none) {
     #help { display: none; }
     #phone { border-radius: 0; box-shadow: none; }
     html, body, #stage { background: #6C7D5B; }
-    #stage { align-items: flex-start; padding-top: var(--sat); box-sizing: border-box; }
+    #stage { align-items: flex-start; justify-content: center; padding-top: var(--sat); box-sizing: border-box; }
     #phone { height: calc(100dvh - var(--sat) - var(--sab)) !important; }
     body.cream-bottom, body.cream-bottom #stage { background: linear-gradient(#6C7D5B 50%, #FDF2DE 50%); }
     /* the strips above and below the app (notch, home bar) take the colour of whatever is at the top / bottom of the screen
        right now (set by syncEdges), so there are no green bars cutting the page off (2026-12-05) */
     html.edges, html.edges body, html.edges #stage { background: linear-gradient(var(--edge-top) 50%, var(--edge-bot) 50%) !important; }
+    /* a tablet: the app sits in the middle, the space beside it is plain sage (the split top/bottom colours made big blocks there) */
+    html.tablet, html.tablet body, html.tablet #stage { background: #6C7D5B !important; }
+    html.tablet #phone { box-shadow: 0 0 0 1.5px rgba(28, 32, 36, .25), 0 10px 40px rgba(0, 0, 0, .18); }
   }
-  @media (max-width: 640px) { .bar { display: none; } }
+  @media (max-width: 640px), (pointer: coarse) and (hover: none) { .bar { display: none; } }
   /* admin panel on the phone (2026-12-12): the test buttons in #help are hidden on small screens, so a small tab on the
      right edge opens them as a sheet. Tapping any button (or outside) closes it. Desktop keeps the side panel. */
   #admin-btn { display: none; }
-  @media (max-width: 640px) {
+  @media (max-width: 640px), (pointer: coarse) and (hover: none) {
     #admin-btn { display: block; position: fixed; right: 0; top: 42%; z-index: 9998; writing-mode: vertical-rl; font: 700 11px Inter, sans-serif;
       letter-spacing: .08em; padding: 10px 5px; border: 1px solid #1C2024; border-right: 0; border-radius: 10px 0 0 10px;
       background: #FDF2DE; color: #1C2024; opacity: .9; }
@@ -2669,6 +2672,8 @@ const phone = document.getElementById('phone');
 const startAt = new URLSearchParams(location.search).get('s');
 let stack = [startAt in S ? startAt : wallet.onboarded && !wallet.loggedOut ? HOME : 'p01'];
 if (location.search.includes('s=')) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // so a later reopen starts on sign in again
+// 2026-12-23: phones AND tablets (an iPad: touch, no mouse) get the full-screen app, not the computer's phone frame + side panel
+const PHONE_MQ = '(max-width: 640px), (pointer: coarse) and (hover: none)', phoneMode = () => matchMedia(PHONE_MQ).matches;
 let k = 1, PH = H, kFull = 1, kUI = 1;   // PH = the phone's height in design units (more or less than H on real phones)
 // the iPhone app passes the exact notch / home bar sizes (WebKit reports them late: bug 191872)
 if (window.__safeInsets) { document.documentElement.style.setProperty('--sat', window.__safeInsets.top + 'px'); document.documentElement.style.setProperty('--sab', window.__safeInsets.bottom + 'px'); }
@@ -2677,12 +2682,14 @@ if (window.__safeInsets) { document.documentElement.style.setProperty('--sat', w
 // the home bar. Screens taller than that phone scroll; built screens stretch to fit. On a computer it
 // shows a phone-shaped frame like before.
 function fit() {
-  const small = innerWidth <= 640;
+  const small = phoneMode(), tablet = small && innerWidth > 640;
+  document.documentElement.classList.toggle('tablet', tablet);
   if (small) {
     // drawings (home, progress…) fill the width. Built screens grow only half as fast as the phone
     // ("moderate scale"), so text and buttons don't get oversized on bigger phones.
-    kFull = innerWidth / W; kUI = kFull > 1 ? 1 + (kFull - 1) * .5 : kFull; k = kFull;
-    phone.style.width = innerWidth + 'px'; phone.style.height = '';
+    // a tablet: as wide as fits while the screen still shows at least 560 design px of height (portrait iPad ≈ 82% wide, centred)
+    kFull = tablet ? Math.min(innerWidth / W, innerHeight / 560) : innerWidth / W; kUI = kFull > 1 ? 1 + (kFull - 1) * .5 : kFull; k = kFull;
+    phone.style.width = (tablet ? W * kFull : innerWidth) + 'px'; phone.style.height = '';
     if (phone.clientHeight) kUI = Math.min(kUI, phone.clientHeight / 640);   // short phones (SE): a bit smaller so screens still fit
   } else {
     k = kFull = kUI = Math.min(380 / W, (innerHeight - 60) / H);
@@ -3317,7 +3324,7 @@ function buildOnboard(screen, id) {
 const PU_TEXT = { freeze: 'protects your streak for 1 day (stackable)', double: 'earn 2x more coins for the next 2 activities you do',
   triple: 'earn 3x more coins for the next 3 activities you do', mystery: 'gives you a random power up' };
 // phones hide the scroll bar (see the .bar css), so the scroll bar colours aren't sold there
-const noScrollBar = () => matchMedia('(max-width: 640px)').matches;
+const noScrollBar = () => phoneMode();
 let shopFocus = null;                     // a power-up card to scroll to when the market opens (streak → buy streak freeze)
 function buildShop(screen) {
   restock();
@@ -6550,7 +6557,7 @@ function render(dir) {
   const s = S[id];
   const img = s.img || id, imgH = s.h || H;
   // a one-page drawing (login, progress…) always fits the phone: as wide as possible, never taller than the screen
-  const fixedPic = !s.ui && !s.h && innerWidth <= 640;
+  const fixedPic = !s.ui && !s.h && phoneMode();
   if (fitShrinkId !== id) fitShrinkId = null;
   k = s.ui ? kUI : fixedPic && fitShrinkId && phone.clientHeight ? Math.min(kFull, phone.clientHeight / imgH) : kFull; PH = (phone.clientHeight || H * k) / k;
   const tab = s.tabbar === true ? { img: 'tabbar', h: 90 } : s.tabbar;
@@ -7052,7 +7059,7 @@ document.addEventListener('scroll', (e) => {
 }, { capture: true, passive: true });
 // the phone's height can settle after load (notch sizes arrive late on iPhone): re-measure and redraw
 let lastPH = 0;
-new ResizeObserver(() => { const h = phone.clientHeight; if (Math.abs(h - lastPH) < 2 || document.activeElement?.tagName === 'INPUT') return; const first = !lastPH; lastPH = h; if (!first && innerWidth <= 640) render(0); }).observe(phone);
+new ResizeObserver(() => { const h = phone.clientHeight; if (Math.abs(h - lastPH) < 2 || document.activeElement?.tagName === 'INPUT') return; const first = !lastPH; lastPH = h; if (!first && phoneMode()) render(0); }).observe(phone);
 addEventListener('resize', () => {
   if (document.activeElement?.tagName === 'INPUT' || (innerWidth === lastW && matchMedia('(pointer: coarse)').matches)) return;
   lastW = innerWidth; fit(); render(0);
@@ -7084,7 +7091,7 @@ let edgeRaf = 0;
 function syncEdges() {
   cancelAnimationFrame(edgeRaf);
   edgeRaf = requestAnimationFrame(() => {
-    const on = innerWidth <= 640 && !document.documentElement.classList.contains('cam-on');
+    const on = phoneMode() && !document.documentElement.classList.contains('cam-on');
     document.documentElement.classList.toggle('edges', on); if (!on) return;
     const r = phone.getBoundingClientRect(), x = r.left + Math.min(14, r.width / 2);
     const top = colourAt(x, r.top + 1), bot = colourAt(x, r.bottom - 2);
@@ -7105,7 +7112,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223212820';
+window.BUILD = '20261223213357';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
