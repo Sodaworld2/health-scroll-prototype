@@ -231,6 +231,7 @@
   .still-lot { position: absolute; pointer-events: none; z-index: 2; } .still-lot svg { display: block; }
   img.lot-on { opacity: 0 !important; }   /* the Lottie on top shows it; the img stays tappable */
   .ob-ages .still-lot { transition: opacity .25s ease; }
+  .content img.rw-capi { position: absolute; z-index: 2; height: auto; cursor: pointer; }   /* the reward screens' Capi, cut out so he can move (tap = trick) */
   .ob-ages { position: relative; aspect-ratio: 282 / 360; }
   .ob-ages img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
   .ob-ages.grow { animation: ageGrow .35s ease-out; }
@@ -2519,6 +2520,10 @@ const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: 
 // over it and looping. Made in LottieFiles Creator from the same picture: 600x600 scene, picture 400 px on its long side, feet at (300, 540).
 const STILL_LOT = new Set(["age0", "age1", "age2", "age3", "age4", "age5", "alarm", "art", "confused", "hello", "ex-burpees", "ex-highknees", "ex-jumpingjacks", "ex-jumpsquats", "ex-lunges", "ex-plank", "ex-pushups", "ex-shadowboxing", "ex-situps", "ex-squats", "friends", "homework", "king", "phonedown", "reading", "report", "streak", "think", "timesup", "trophy"]);
 const stillAnims = new Set();
+// reward screens (2026-12-23): their drawn Capi was cut out (img/capi/rw-<screen>.webp) and taken off the background picture,
+// then laid back exactly where he was: [left, top, width] in design px. stillLot makes him move (img/lottie/still/rw-<screen>.json).
+const RW_CAPI = { p22: [5.5, 206, 305.5], p37: [18.5, 189.5, 289], p34: [0, 212.5, 320], p43: [8.5, 184.5, 295], p29: [0, 208.5, 320], p45: [3, 204, 317], p47: [8.5, 207, 304], p07: [51.5, 164.5, 214] };
+Object.keys(RW_CAPI).forEach((id) => STILL_LOT.add('rw-' + id));
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
   const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z0-9-]+)\.webp/)?.[1];
@@ -6252,6 +6257,12 @@ function render(dir) {
     a.addEventListener('click', () => { if (Date.now() - shown >= 700) go(s.any); });
     content.appendChild(a);
   }
+  if (RW_CAPI[id]) {
+    const [x, y, w] = RW_CAPI[id], im = document.createElement('img');
+    im.className = 'rw-capi'; im.alt = ''; im.src = `img/capi/rw-${id}.webp`;
+    Object.assign(im.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px' });
+    content.appendChild(im);
+  }
   if (scrolls) {
     host.className = 'scroll';
     host.dataset.id = id;
@@ -6418,7 +6429,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223160330';
+window.BUILD = '20261223161117';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
