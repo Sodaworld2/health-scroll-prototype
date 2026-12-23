@@ -517,6 +517,31 @@
     font: 500 calc(16px * var(--k)) Fredoka, sans-serif; color: #1C2024; cursor: pointer; }
   .qt-sw .tog { display: block; flex: none; }
   .set.quiet { gap: calc(12px * var(--k)); }
+  /* training program */
+  .tr-focus { display: flex; align-items: center; gap: calc(12px * var(--k)); background: #E6F4EA; }
+  .tr-focus img { width: calc(46px * var(--k)); height: calc(46px * var(--k)); border-radius: 50%; background: #FDF2DE; border: calc(1.5px * var(--k)) solid #1C2024; object-fit: contain; padding: calc(2px * var(--k)); box-sizing: border-box; flex: none; }
+  .tr-focus p { margin: 0; font: 500 calc(16px * var(--k))/1.3 Fredoka, sans-serif; color: #1C2024; }
+  .tr-goals { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8px * var(--k)); margin-top: calc(8px * var(--k)); }
+  .tr-goals .ob-btn { font-size: calc(15px * var(--k)); padding: calc(9px * var(--k)) calc(10px * var(--k)) calc(9px * var(--k)) calc(12px * var(--k)); }
+  .tr-goals .ob-tick { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
+  .tr-input { width: 100%; box-sizing: border-box; margin-top: calc(10px * var(--k)); background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(12px * var(--k));
+    padding: calc(10px * var(--k)) calc(12px * var(--k)); font: 500 calc(15px * var(--k)) Fredoka, sans-serif; color: #1C2024; outline: none; }
+  .tr-input:focus { box-shadow: 0 0 0 3px #30A46C; }
+  .tr-note { margin: calc(8px * var(--k)) 0 0; font: 500 calc(14px * var(--k)) Fredoka, sans-serif; color: #236225; }
+  .tr-week { display: grid; gap: calc(6px * var(--k)); }
+  .tr-day { display: grid; grid-template-columns: calc(52px * var(--k)) 1fr; align-items: center; gap: calc(8px * var(--k)); padding: calc(6px * var(--k)) calc(8px * var(--k)); border-radius: calc(10px * var(--k)); }
+  .tr-day.today { background: #E6F4EA; outline: calc(1.5px * var(--k)) solid #30A46C; }
+  .tr-day > b { font-size: calc(15px * var(--k)); color: #1C2024; }
+  .tr-day > span { display: flex; flex-wrap: wrap; gap: calc(6px * var(--k)); }
+  .tr-day em { font-style: normal; font-size: calc(14px * var(--k)); background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(3px * var(--k)) calc(10px * var(--k)); color: #1C2024; }
+  .tr-day em small { color: #4b5446; font-size: .85em; }
+  .tr-day em.rest { border-style: dashed; color: #4b5446; }
+  .tr-empty { margin: 0; text-align: center; font: 500 calc(15px * var(--k)) Fredoka, sans-serif; color: #fff; }
+  .tr-link { display: flex; align-items: center; gap: calc(12px * var(--k)); text-align: left; cursor: pointer; }
+  .tr-link img { width: calc(48px * var(--k)); height: calc(34px * var(--k)); object-fit: contain; flex: none; }
+  .tr-link > span { flex: 1; display: grid; gap: calc(2px * var(--k)); }
+  .tr-link b { font-size: calc(18px * var(--k)); color: #1C2024; } .tr-link small { font-size: calc(13px * var(--k)); color: #4b5446; }
+  .tr-link svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); flex: none; }
   .ex-card { position: relative; }
   .ex-mine { position: absolute; top: calc(6px * var(--k)); left: calc(6px * var(--k)); z-index: 2; font: 600 calc(11px * var(--k)) Fredoka, sans-serif; font-style: normal; color: #fff; background: #30A46C;
     border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(2px * var(--k)) calc(8px * var(--k)); }
@@ -1674,7 +1699,7 @@ const S = {
     tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -1721,7 +1746,8 @@ const S = {
   pro: { ui: 'pro' },
   friends: { ui: 'friends', tabbar: true },
   notify: { ui: 'notify' },
-  quiet: { ui: 'quiet' },               // quiet times: start + finish wheels (also a page in the onboarding)
+  quiet: { ui: 'quiet' },
+  train: { ui: 'train' },               // training program               // quiet times: start + finish wheels (also a page in the onboarding)
   icon: { ui: 'icon' },
   playground: { ui: 'playground', tabbar: true },
   visit: { ui: 'visit', tabbar: true },
@@ -2780,7 +2806,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -2807,9 +2833,46 @@ const vibe = (m) => m <= 45 ? 'chill' : m <= 105 ? 'regular' : m <= 225 ? 'serio
 const WHO = [["I'm a kid", 'kid'], ["I'm a grown-up", 'adult'], ['Grown-up setting up for my kid', 'parent'], ['Kid setting up with my grown-up', 'kidwith']];
 const ob = { who: null, hours: null, apps: [], daily: null, other: '', age: null, limit: null, feel: [], train: [] };
 // what you want to get better at → the app's exercises for it (2026-12-23: the user's "build a workout plan" idea, goals only, no body photo)
-const TRAIN = [['less time on my phone', 'screen'], ['stronger arms', 'arms'], ['strong legs', 'legs'], ['abs + core', 'core'], ['more stamina', 'stamina'], ['faster + fitter', 'speed']];
+const TRAIN = [['stronger arms', 'arms'], ['strong legs', 'legs'], ['abs + core', 'core'], ['more stamina', 'stamina'], ['faster + fitter', 'speed']];
 const TRAIN_EX = { arms: ['push ups', 'plank'], legs: ['squats', 'lunges'], core: ['sit ups', 'plank'], stamina: ['jumping jacks', 'burpees'], speed: ['high knees', 'shadow boxing'] };
 const trainEx = (goals) => [...new Set(goals.flatMap((g) => TRAIN_EX[g] || []))];
+// a goal you type yourself ("get better at football") → the goals its words match
+const TRAIN_WORDS = { arms: /arm|bicep|push|chest|strong|muscle|upper|pull/, legs: /leg|squat|thigh|jump|kick|glute/, core: /\babs?\b|core|six ?pack|stomach|belly|plank|posture/,
+  stamina: /stamina|cardio|fit|run|breath|tired|endur|swim|bike/, speed: /fast|speed|quick|sport|football|soccer|basket|box|fight|martial|tennis|race/ };
+const textGoals = (t) => Object.keys(TRAIN_WORDS).filter((g) => TRAIN_WORDS[g].test((t || '').toLowerCase()));
+const trainGoals = () => { const st = wallet.settings || {}, txt = (st.trainText || '').trim(), g = [...new Set([...(st.train || []), ...textGoals(txt)])];
+  return g.length || !txt ? g : ['arms', 'legs', 'stamina']; };          // typed something capi doesn't know: a bit of everything
+// the exercises that help the most of your goals come first ("you should mainly focus on …")
+const trainFocus = () => { const g = trainGoals(), c = {}; g.forEach((x) => (TRAIN_EX[x] || []).forEach((n) => { c[n] = (c[n] || 0) + 1; }));
+  return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 3); };
+const andList = (a) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
+const TR_SETS = (n) => n === 'plank' ? '3 × 20 secs' : n === 'shadow boxing' ? '3 × 30 punches' : '3 × 10';
+function trainWeek() {            // mon..sun: two exercises a day from your goals, sunday off
+  const ex = trainEx(trainGoals()); if (!ex.length) return [];
+  return ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d, i) => [d, i === 6 ? [] : [...new Set([ex[(i * 2) % ex.length], ex[(i * 2 + 1) % ex.length]])]]);
+}
+// ---- training program (2026-12-23): pick goals (or type your own), get a plan for the week. Opens from the exercise page.
+function buildTrain(screen) {
+  const st = wallet.settings ||= DEFAULT_SETTINGS(); st.train ||= [];
+  const week = trainWeek(), today = (new Date().getDay() + 6) % 7, todays = week[today]?.[1] || [], txt = (st.trainText || '').trim(), known = textGoals(txt).length;
+  const wrap = document.createElement('div'); wrap.className = 'set train'; wrap.style.setProperty('--k', k);
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="pu-head"><h1>training program</h1><img src="img/ic/ic-dumbbell.webp" alt=""></div>
+    <div class="set-card"><div class="lbl">what do you want to get better at?</div>
+      <div class="tr-goals">${TRAIN.map(([t, g]) => `<button type="button" class="ob-btn${st.train.includes(g) ? ' on' : ''}" data-tr="${g}"><span>${t}</span><i class="ob-tick"></i></button>`).join('')}</div>
+      <input class="tr-input" type="text" maxlength="60" enterkeyhint="done" aria-label="type your own goal" placeholder="or type your own, like “get better at football”" value="${txt.replace(/"/g, '&quot;')}">
+      ${txt ? `<p class="tr-note">${known ? `capi got it: ${textGoals(txt).map((g) => TRAIN.find((x) => x[1] === g)[0]).join(', ')} 💪` : "capi doesn't know that one yet, so here's a bit of everything"}</p>` : ''}</div>
+    ${week.length ? `<div class="set-card tr-focus"><img src="img/ob/head-sm.webp" alt=""><p>you should mainly focus on <b>${andList(trainFocus())}</b></p></div><div class="set-card tr-week"><div class="lbl">your week</div>${week.map(([d, ex], i) => `<div class="tr-day${i === today ? ' today' : ''}"><b>${i === today ? 'today' : d}</b>
+        <span>${ex.length ? ex.map((n) => `<em>${n} <small>${TR_SETS(n)}</small></em>`).join('') : '<em class="rest">rest day 😴</em>'}</span></div>`).join('')}</div>
+      ${todays.length ? `<button type="button" class="set-card cta go tr-start">start today's workout</button>` : ''}`
+      : '<p class="tr-empty">pick a goal or type one and capi makes your plan</p>'}`;
+  wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelectorAll('[data-tr]').forEach((b) => b.onclick = () => { const g = b.dataset.tr; st.train = st.train.includes(g) ? st.train.filter((x) => x !== g) : [...st.train, g]; saveWallet(); render(0); });
+  const inp = wrap.querySelector('.tr-input'), save = () => { if ((st.trainText || '') === inp.value.trim()) return; st.trainText = inp.value.trim(); saveWallet(); render(0); };
+  inp.addEventListener('change', save); inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
+  wrap.querySelector('.tr-start')?.addEventListener('click', () => { window.exercise = todays[0]; try { localStorage.setItem('hs-last-ex', todays[0]); } catch (e) {} go('p26'); });
+  screen.appendChild(wrap);
+}
 // ---- quiet times (2026-12-23): when capi sends no reminders. Picked on start + finish wheels, like an alarm.
 const fmtClock = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
 const CLOCK = Array.from({ length: 48 }, (_, i) => i * 30);
@@ -3899,13 +3962,16 @@ function buildExPick(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set expick';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
-    <div class="ex-grid">${(() => { const mine = trainEx(wallet.settings?.train || []); return [...EX_ORDER].sort((x, y) => mine.includes(y) - mine.includes(x)).map((n) => { const [emo, lv] = EX_INFO[n];   // your plan's exercises first, tagged "for you"
+    ${(() => { const wk = trainWeek(), t = wk[(new Date().getDay() + 6) % 7]?.[1] || [];
+      return `<button type="button" class="set-card tr-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>training program</b><small>${!wk.length ? 'pick your goals, get a plan for the week' : t.length ? `today: ${t.join(' + ')}` : 'today is a rest day 😴'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; })()}
+    <div class="ex-grid">${(() => { const mine = trainEx(trainGoals()); return [...EX_ORDER].sort((x, y) => mine.includes(y) - mine.includes(x)).map((n) => { const [emo, lv] = EX_INFO[n];   // your plan's exercises first, tagged "for you"
       return `<button type="button" class="ex-card${mine.includes(n) ? ' mine' : ''}" data-ex="${n}">${mine.includes(n) ? '<em class="ex-mine">for you</em>' : ''}<img class="exc" src="img/capi/ex-${n.replace(/ /g, '')}.webp" alt=""><b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
         <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : n === 'shadow boxing' ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
         <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join(''); })()}</div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap'); exHowTo(screen, b.dataset.ex); });
+  wrap.querySelector('.tr-link').onclick = () => go('train');
   screen.appendChild(wrap);
 }
 // the animated how-to, before the camera starts: the move, where the phone goes, then start
@@ -6482,6 +6548,7 @@ function render(dir) {
   if (s.ui === 'friends') buildFriends(screen);
   if (s.ui === 'notify') buildNotify(screen);
   if (s.ui === 'quiet') buildQuiet(screen);
+  if (s.ui === 'train') buildTrain(screen);
   if (s.ui === 'icon') buildIcon(screen);
   if (s.ui === 'playground') buildPlayground(screen);
   if (s.ui === 'visit') buildPlayground(screen, true);
@@ -6994,7 +7061,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223212411';
+window.BUILD = '20261223212609';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
