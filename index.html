@@ -128,6 +128,9 @@
   .modal .medal .mm-spark { position: absolute; inset: -18%; pointer-events: none; z-index: 4; }
   .report img.rp-pic { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(34px * var(--k)) !important; height: calc(34px * var(--k)) !important; object-fit: contain; pointer-events: none; }
   .report img.rp-pic + .still-lot { pointer-events: none; }
+  .ex-3 .ex-nm { grid-template-columns: auto 1fr; column-gap: calc(6px * var(--k)); } .ex-3 .ex-nm i { grid-column: 2; }
+  .ex-3 .ex-row.ex-hd b { font-size: calc(11px * var(--k)); text-align: right; }
+  .ex-nm .ex-pic { grid-row: span 2; width: calc(32px * var(--k)) !important; height: calc(32px * var(--k)) !important; object-fit: contain; position: relative; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -3094,6 +3097,9 @@ function dayStats(d) {
 }
 const LOG_SAY = { workouts: null, readMins: (n) => `read for ${n} ${n === 1 ? 'min' : 'mins'} 📖`, boughtMins: (n) => `got ${n} mins of scroll time ⏱`,
   sideQuests: () => null, steps: (n) => `walked ${n} steps 👟`, grass: () => 'touched grass 🌿', art: () => 'made some art 🎨', friends: () => 'met up with friends 👋' };
+// 2026-12-23: the moving exercise Capi next to each exercise in the all-time table (LottieFiles loop via stillLot)
+const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats'];
+const exPic = (x) => { const f = x.replace(/[^a-z]/gi, '').toLowerCase(); return EX_PICS.includes(f) ? `<img class="ex-pic" src="img/capi/ex-${f}.webp" alt="">` : '<span class="ex-pic"></span>'; };
 function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
   const t0 = today();
   if (kind === 'weekly') {
@@ -3111,7 +3117,7 @@ function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
     if (!names.length) return '';
     return `<p class="ex-h">each exercise</p><div class="set-card ex-tbl ex-3">
       <div class="ex-row ex-hd"><span></span><b>week</b><b>month</b><b>all time</b></div>${names.map((x) => `
-      <div class="ex-row"><span class="ex-nm">${x}<i>${exUnit(x)}</i></span><b>${exNum(x, wk[x]?.n || 0)}</b><b>${exNum(x, mo[x]?.n || 0)}</b><b>${exNum(x, all[x].n)}</b></div>`).join('')}</div>`;
+      <div class="ex-row"><span class="ex-nm">${exPic(x)}${x}<i>${exUnit(x)}</i></span><b>${exNum(x, wk[x]?.n || 0)}</b><b>${exNum(x, mo[x]?.n || 0)}</b><b>${exNum(x, all[x].n)}</b></div>`).join('')}</div>`;
   }
   const td = exTotals(t0, t0), names = exOrder(Object.keys(td));
   const ex = names.length ? `<p class="ex-h">each exercise today</p><div class="set-card ex-tbl">${names.map((x) => `
@@ -6589,7 +6595,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223174016';
+window.BUILD = '20261223174219';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
