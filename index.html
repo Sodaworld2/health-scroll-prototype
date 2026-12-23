@@ -6436,12 +6436,13 @@ function render(dir) {
     Object.assign(im.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px' });
     content.appendChild(im);
   }
-  if (id === 'p22' || id === 'p34') {   // 2026-12-23: workout / reading done: LottieFiles sparkles round "You Got N Coins", and a trophy Capi badge for a new record
+  if (['p22', 'p34', 'p29', 'p43', 'p45', 'p47'].includes(id)) {   // 2026-12-23: workout / reading / side quest done: LottieFiles sparkles round "You Got N Coins", and a trophy Capi badge for a new record
     const rw = content.querySelector('.live.reward');
     // (a sibling, not inside it: the count-up rewrites the text; .no-trim: the page trim ignores both)
     if (rw) { const sp = document.createElement('div'); sp.className = 'ob-lot rw-spark no-trim'; sp.dataset.lot = 'sparkles';
       Object.assign(sp.style, { left: rw.style.left, top: parseFloat(rw.style.top) - 30 * k + 'px', width: 300 * k + 'px', height: 100 * k + 'px' }); rw.after(sp); startLot(sp); }
-    const badge = id === 'p22' ? window.newRecord && ['trophy', 'new record!', 170] : window.lastQuiz > 0 && ['think', `+${window.lastQuiz} quiz bonus!`, 158];
+    const badge = id === 'p22' ? window.newRecord && ['trophy', 'new record!', 170] : id === 'p34' ? window.lastQuiz > 0 && ['think', `+${window.lastQuiz} quiz bonus!`, 158]
+      : ['cheer', `side quest #${wallet.stats.sideQuests || 1}!`, RW_CAPI[id][1] - 36];   // side quests: how many you've done
     if (badge) { const nr = document.createElement('div'); nr.className = 'new-rec no-trim'; nr.style.top = badge[2] * k + 'px';
       nr.innerHTML = `<img src="img/capi/${badge[0]}.webp" alt=""><b>${badge[1]}</b>`; content.appendChild(nr); }
   }
@@ -6617,7 +6618,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223175507';
+window.BUILD = '20261223180058';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
