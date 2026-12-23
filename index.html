@@ -104,6 +104,8 @@
   .medal-spark { position: absolute; z-index: 2; pointer-events: none; }
   .fr-flame { width: calc(22px * var(--k)); height: calc(22px * var(--k)); margin: calc(-4px * var(--k)) calc(-3px * var(--k)) calc(-4px * var(--k)) calc(-5px * var(--k)); pointer-events: none; }
   .set img.rd-capi, img.rd-capi { display: block; width: calc(130px * var(--k)) !important; max-width: 45%; height: auto !important; flex: none; align-self: center; margin: calc(22px * var(--k)) auto 0; cursor: pointer; }
+  .quiz .qdone .dd-spark { width: 50%; } .quiz .qdone .dd-spark img { width: 100%; display: block; }
+  .dt-glass { width: calc(64px * var(--k)); height: calc(64px * var(--k)); margin: calc(-4px * var(--k)) 0 calc(-8px * var(--k)); pointer-events: none; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -4037,9 +4039,10 @@ function buildDownTime(screen) {
   if (!down.leftMs) { stack = [HOME, 'p23', 'downset']; render(0); return; }
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<h1>phone down 📵</h1>
-    <div class="set-card qdone"><img src="img/capi/phonedown.webp" alt=""><b class="down-clock" style="font-size:calc(54px * var(--k));font-variant-numeric:tabular-nums;cursor:pointer"></b><span class="down-state" style="color:#1C2024"></span></div>
+    <div class="set-card qdone"><img src="img/capi/phonedown.webp" alt=""><b class="down-clock" style="font-size:calc(54px * var(--k));font-variant-numeric:tabular-nums;cursor:pointer"></b><span class="down-state" style="color:#1C2024"></span><span class="ob-lot dt-glass" data-lot="hourglass"></span></div>
     <p class="read-note">capi keeps the screen on so he can watch. don't lock the phone or leave the app</p>
     <button type="button" class="read-note down-quit" style="all:unset;cursor:pointer;color:#FDF2DE;text-align:center;font-weight:600;font-size:calc(13px * var(--k));text-decoration:underline">stop now</button>`;
+  startLot(wrap.querySelector('.dt-glass'));   // 2026-12-23: the LottieFiles hourglass keeps flipping while your phone is down
   const num = wrap.querySelector('.down-clock'), state = wrap.querySelector('.down-state'); let shown = false, taps = [];
   const tick = () => {
     if (!num.isConnected || num.closest('.ghost')) { if (shown) clearInterval(iv); return; } shown = true;
@@ -4068,10 +4071,11 @@ document.addEventListener('visibilitychange', () => {
 function buildDownDone(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<h1>phone down done!</h1>
-    <div class="set-card qdone"><img src="img/capi/trophy.webp" alt=""><b>${down.did || 0} mins off your phone</b><span>+${lastReward} coins</span></div>
+    <div class="set-card qdone"><div class="spark-host dd-spark"><img src="img/capi/trophy.webp" alt=""><div class="ob-lot spark-over" data-lot="sparkles"></div></div><b>${down.did || 0} mins off your phone</b><span>+${lastReward} coins</span></div>
     <button type="button" class="set-card cta go">home</button>`;
   wrap.querySelector('.cta').onclick = () => go('home');
   if (lastReward) setTimeout(() => sfx('coin'), 300);
+  startLot(wrap.querySelector('.spark-over'));   // 2026-12-23: sparkles around the trophy Capi
   screen.appendChild(wrap);
 }
 function buildHwSet(screen) {
@@ -6523,7 +6527,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223170852';
+window.BUILD = '20261223171041';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
