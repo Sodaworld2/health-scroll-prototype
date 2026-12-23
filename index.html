@@ -8,7 +8,7 @@
 <style>#nl-badge-frame:not(meta), #nl-hud-frame { display: none !important; }</style>
 <link rel="icon" href="img/app_icon_180.png">
 <link rel="apple-touch-icon" href="img/app_icon_180.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #e9e6dc; --ink: #2f3a26; --muted: #6b7360; --green: #6C7D5B; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1b1f18; --ink: #e6ead9; --muted: #a3ab95; } }
@@ -51,7 +51,7 @@
   .set-card.row { grid-template-columns: 1fr auto; align-items: center; }
   button.set-card.row { font: inherit; color: #1C2024; cursor: pointer; text-align: left; width: 100%; }
   .set-card .arrow { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 800; color: #30A46C; font-size: calc(15px * var(--k, 1)); }
-  .hl-ic.pro-ic { background: #FFF4CC; } .hl-ic.pro-ic svg { width: 78%; height: auto; margin: auto; }
+  .hl-ic.pro-ic { background: #FFF4CC; } .hl-ic.pro-ic svg, .hl-ic.pro-ic .ic-img { width: 80%; height: auto; margin: auto; }
   .chips { display: flex; flex-wrap: wrap; gap: calc(8px * var(--k)); }
   .chips.four { display: grid; grid-template-columns: repeat(4, 1fr); }
   .chips.four .chip { padding-inline: 0; font-size: calc(13px * var(--k)); }
@@ -141,7 +141,7 @@
   .hw-card { position: relative; } .hw-card .hw-clock { position: absolute; right: calc(12px * var(--k)); bottom: calc(6px * var(--k)); width: calc(70px * var(--k)); height: calc(70px * var(--k)); pointer-events: none; }
   .hw-stamp .hw-st-spark { position: absolute; inset: -60% -15%; pointer-events: none; }
   .content img.cam-pal { position: absolute; z-index: 4; height: auto; pointer-events: none; } .content img.cam-pal + .still-lot { z-index: 4; }
-  .rar-ic { display: inline-block; width: 1.5em; vertical-align: -0.2em; margin-right: .25em; } .rar-ic svg { width: 100% !important; height: auto !important; display: block; }
+  .rar-ic { display: inline-block; width: 1.9em; vertical-align: -0.5em; margin: -.35em .2em -.25em -.3em; } .rar-ic svg { width: 100% !important; height: auto !important; display: block; }
   .set .lbl .lbl-lot { display: inline-block; vertical-align: middle; width: calc(38px * var(--k)); height: calc(38px * var(--k)); margin: calc(-12px * var(--k)) calc(4px * var(--k)) calc(-10px * var(--k)) calc(-4px * var(--k)); pointer-events: none; }
   .set .lbl img.lbl-capi { display: inline-block; vertical-align: middle; width: calc(30px * var(--k)) !important; height: calc(30px * var(--k)) !important; object-fit: contain; margin: calc(-8px * var(--k)) calc(6px * var(--k)) calc(-6px * var(--k)) 0; position: relative; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
@@ -199,6 +199,30 @@
   .ex-tm { font: 600 calc(12px * var(--k)) Inter, sans-serif; color: #4b5446; font-variant-numeric: tabular-nums; }
   .ex-say { font-weight: 600; font-size: calc(15px * var(--k)); }
   .rp-links { display: grid; grid-template-columns: 1fr 1fr; gap: calc(14px * var(--k)); }
+  /* your progress page (2026-12-23) */
+  .set.progress { gap: calc(14px * var(--k)); }
+  .set.progress > * { flex-shrink: 0; }
+  .set.progress h1 { margin-bottom: calc(2px * var(--k)); }
+  .pg-card, .pg-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(10px * var(--k)); font: inherit; color: #1C2024; text-align: left; cursor: pointer; width: 100%; }
+  .pg-card { padding: calc(10px * var(--k)) calc(12px * var(--k)) calc(10px * var(--k)) calc(16px * var(--k)); }
+  .pg-card:active, .pg-head:active, .pg-row:active { transform: translateY(calc(3px * var(--k))); }
+  .pg-card img, .pg-head img { width: calc(64px * var(--k)); height: calc(64px * var(--k)); object-fit: contain; border-radius: calc(12px * var(--k)); }
+  .pg-t { display: grid; gap: calc(3px * var(--k)); min-width: 0; }
+  .pg-t b { font: 600 calc(24px * var(--k))/1.05 Fredoka, Inter, sans-serif; }
+  .pg-t small { font-weight: 600; font-size: calc(13px * var(--k)); color: #30A46C; }
+  .pg-bar { display: block; height: calc(12px * var(--k)); border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 99px; background: #fff; overflow: hidden; margin-top: calc(4px * var(--k)); }
+  .pg-bar i { display: block; height: 100%; background: #30A46C; border-right: calc(1.2px * var(--k)) solid #1C2024; }
+  .pg-rep { padding: 0; gap: 0; overflow: hidden; }
+  .pg-head { grid-template-columns: 1fr auto auto; background: none; border: 0; padding: calc(10px * var(--k)) calc(12px * var(--k)) calc(10px * var(--k)) calc(16px * var(--k)); }
+  .pg-chev { font: 700 calc(26px * var(--k))/1 Fredoka, Inter, sans-serif; color: #30A46C; transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+  .pg-rep.open .pg-chev { transform: rotate(90deg); }
+  .pg-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.3, 1.1, .5, 1); }
+  .pg-rep.open .pg-sub { grid-template-rows: 1fr; }
+  .pg-sub > div { overflow: hidden; display: grid; gap: calc(8px * var(--k)); padding: 0 calc(12px * var(--k)); }
+  .pg-rep.open .pg-sub > div { padding-bottom: calc(12px * var(--k)); }
+  .pg-row { display: flex; align-items: center; justify-content: space-between; gap: calc(8px * var(--k)); font: inherit; color: #1C2024; cursor: pointer;
+    background: #F2F8F3; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: calc(10px * var(--k)); padding: calc(10px * var(--k)) calc(14px * var(--k)); box-shadow: 0 calc(3px * var(--k)) 0 var(--glow, #236225); }
+  .pg-row b { font: 600 calc(20px * var(--k)) Fredoka, Inter, sans-serif; } .pg-row small { font-weight: 600; font-size: calc(12px * var(--k)); color: #30A46C; }
   .today-btn { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(16px * var(--k)); font: inherit; color: #1C2024; cursor: pointer; }
   .today-btn b { font: 600 calc(22px * var(--k)) Fredoka, Inter, sans-serif; } .today-btn span { font-weight: 600; font-size: calc(13px * var(--k)); color: #30A46C; }
   .today-btn:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
@@ -249,7 +273,7 @@
   .deal .name { font: 700 calc(21px * var(--k))/1.1 Inter, -apple-system, sans-serif; }
   .deal .sub { font: 500 calc(12.5px * var(--k))/1.3 Inter, -apple-system, sans-serif; color: #4b5446; text-wrap: pretty; }
   .deal[data-pu] { min-height: calc(78px * var(--k)); }
-  .deal .price, .fillbuy .price { display: flex; align-items: center; justify-content: center; gap: calc(6px * var(--k)); width: calc(88px * var(--k)); height: calc(46px * var(--k));
+  .deal .price, .fillbuy .price { display: flex; align-items: center; justify-content: center; gap: calc(5px * var(--k)); min-width: calc(88px * var(--k)); padding: 0 calc(9px * var(--k)); box-sizing: border-box; height: calc(46px * var(--k));
     border: calc(1.2px * var(--k)) solid #1C2024; border-radius: calc(10px * var(--k)); background: #fff; flex: none; }
   .deal .price b, .fillbuy .price b { font: 700 calc(24px * var(--k))/1 Inter, -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
   .deal .price img, .fillbuy .price img { height: calc(28px * var(--k)); width: auto; aspect-ratio: 1; flex: none; object-fit: contain; display: block; }
@@ -303,6 +327,16 @@
   .ob-graph-note { margin: calc(-6px * var(--k)) 0 0; font-size: calc(13px * var(--k)); opacity: .7; }
   .ob-typing .ob-title, .ob-typing .ob-p { visibility: hidden; }
   [data-id="ob-commit"] .ob-go { visibility: hidden; }
+  /* hold: the fire starts at nothing and grows as you hold; an orange wash spreads from the button over the whole screen (2026-12-23) */
+  [data-id="ob-commit"]::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #FF8A3D;
+    clip-path: circle(calc(var(--hp, 0) * 125%) at 50% 72%); }
+  [data-id="ob-commit"] > * { position: relative; z-index: 1; }
+  [data-id="ob-commit"] .ob-mid > .ob-lot[data-lot="flame"] { transform: scale(calc(.05 + var(--hp, 0) * .95)); opacity: calc(var(--hp, 0) * 4); transform-origin: 50% 85%; }
+  [data-id="ob-commit"].lit-done .ob-mid > .ob-lot[data-lot="flame"] { animation: litPop .5s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes litPop { 50% { transform: scale(1.18); } }
+  [data-id="ob-commit"] .ob-title, [data-id="ob-commit"] .ob-p { transition: color .3s; }
+  [data-id="ob-commit"].lit .ob-title, [data-id="ob-commit"].lit .ob-p { color: #fff; }
+  [data-id="ob-commit"].lit .set-back { opacity: 0; transition: opacity .3s; }
   .ob-lock svg { width: calc(130px * var(--k)); height: auto; display: block; }
   .ob-title { margin: 0; text-align: center; font: 700 calc(28px * var(--k))/1.15 Inter, -apple-system, sans-serif; color: #1F2A2E; text-wrap: balance; }
   .ob-p { margin: 0; text-align: center; font: 600 calc(16px * var(--k))/1.4 Inter, -apple-system, sans-serif; color: #1F2A2E; text-wrap: pretty; max-width: 92%; }
@@ -318,13 +352,13 @@
     background: #E6F4EA; border: calc(1.5px * var(--k)) solid #30A46C; border-radius: calc(10px * var(--k)); pointer-events: none; }
   .ob-wheel { position: relative; height: calc(46px * 5 * var(--k)); overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain;
     padding-block: calc(46px * 2 * var(--k)); box-sizing: border-box; cursor: grab; touch-action: pan-y; outline: none;
-    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+    -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent); }
   .ob-wheel::-webkit-scrollbar { display: none; }
   .ob-wheel:active { cursor: grabbing; }
   .ob-wheelbox:focus-within { box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225), 0 0 0 3px #FDF2DE; }
   .wi { height: calc(46px * var(--k)); display: grid; place-items: center; scroll-snap-align: center; font: 700 calc(20px * var(--k)) Inter, -apple-system, sans-serif;
-    color: #8C958A; user-select: none; transition: color .12s, font-size .12s; }
-  .wi.on { color: #1C2024; font-size: calc(25px * var(--k)); }
+    color: #8C958A; user-select: none; transition: color .15s; font-size: calc(25px * var(--k)); will-change: transform, opacity; }
+  .wi.on { color: #1C2024; }
   .ob-vibe { font: 600 calc(17px * var(--k)) Inter, -apple-system, sans-serif; color: #1F2A2E; display: flex; align-items: center; gap: calc(8px * var(--k)); flex-wrap: wrap; justify-content: center; }
   .ob-vibe .tag { color: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(3px * var(--k)) calc(12px * var(--k)); font-size: calc(15px * var(--k)); }
   .tag.chill { background: #5B9BD5; } .tag.regular { background: #30A46C; } .tag.serious { background: #F28C28; } .tag.hardcore { background: #C62828; }
@@ -338,6 +372,16 @@
     box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); padding: calc(12px * var(--k)); font: 600 calc(15px * var(--k))/1.3 Inter, -apple-system, sans-serif; color: #4b5446; text-align: center; }
   .ob-card span:first-child { font-weight: 700; color: #1C2024; }
   .ob-card.ob-after { justify-items: stretch; text-align: center; }
+  /* "With Health Scroll": now vs with capi, two bars (2026-12-23) */
+  .ob-card.ob-cmp { justify-items: stretch; gap: calc(14px * var(--k)); padding: calc(16px * var(--k)) calc(14px * var(--k)); }
+  .cmp-row { display: grid; grid-template-columns: calc(78px * var(--k)) 1fr auto; align-items: center; gap: calc(8px * var(--k)); }
+  .cmp-row > span { font-weight: 700; font-size: calc(16px * var(--k)); color: #1C2024; text-align: left; }
+  .cmp-row > b { font-size: calc(17px * var(--k)) !important; white-space: nowrap; min-width: calc(58px * var(--k)); text-align: right; }
+  .cmp-bar { height: calc(28px * var(--k)); border-radius: calc(9px * var(--k)); background: #F1F1EC; overflow: hidden; }
+  .cmp-bar i { display: block; height: 100%; width: var(--w); border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(9px * var(--k)); box-sizing: border-box;
+    transform-origin: left; animation: cmpGrow 1s .25s cubic-bezier(.2, .9, .3, 1.15) both; }
+  .cmp-bar i.bad { background: #E5484D; } .cmp-bar i.good { background: #30A46C; animation-delay: .7s; }
+  @keyframes cmpGrow { from { transform: scaleX(0); } }
   .ob-bars { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: calc(6px * var(--k)); width: 100%; padding-top: calc(4px * var(--k)); }
   .ob-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: calc(210px * var(--k)); gap: calc(6px * var(--k)); }
   .ob-col i { flex: none; }
@@ -749,8 +793,7 @@
   .fp b { font: 700 calc(15px * var(--k)) Fredoka, Inter, sans-serif; } .fp small { font-weight: 700; color: #5B6355; font-size: calc(12px * var(--k)); } .fp small.using { color: #30A46C; }
   .fp .price { display: flex; align-items: center; gap: calc(3px * var(--k)); font-size: calc(13px * var(--k)); } .fp .price img { width: calc(15px * var(--k)); }
   .fill { overflow: hidden; }
-  .fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.38) 48%, transparent 66%);
-    transform: translateX(-120%); animation: fillshine 3.4s ease-in-out infinite; }   /* a slow shine across the time bar (2026-12-16) */
+
   @keyframes fillshine { 0%, 35% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
   @media (prefers-reduced-motion: reduce) { .fill::after { animation: none; } }
   .fill.low-hit { animation: lowhit .9s cubic-bezier(.36, .07, .19, .97) both; }
@@ -1240,7 +1283,9 @@
   .tier { font: 700 calc(16px * var(--k)) Fredoka, Inter, sans-serif; border: 0; border-radius: calc(10px * var(--k)); padding: calc(8px * var(--k)); background: transparent; color: #1C2024; cursor: pointer; }
   .tier { display: flex; align-items: center; justify-content: center; gap: calc(6px * var(--k)); transition: background .2s, color .2s; }
   .tier.on.pro, .tier.on.premium { background: #30A46C; color: #fff; box-shadow: inset 0 calc(-3px * var(--k)) 0 #236225; }
-  .tier-ic { display: inline-grid; width: calc(24px * var(--k)); } .tier-ic svg { width: 100% !important; height: auto !important; display: block; }
+  .ic-img { display: block; width: 100%; height: auto; pointer-events: none; }
+  .rar-ic .ic-img { width: 100%; filter: drop-shadow(0 1px 0 rgba(28,32,36,.25)); }
+  .tier-ic { display: inline-grid; width: calc(28px * var(--k)); } .tier-ic svg { width: 100% !important; height: auto !important; display: block; }
   .pro-hero .crown.dia { display: block; } .pro-hero .crown.dia svg { width: 100% !important; }
   .plans { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--k)); }
   .plan { position: relative; display: grid; gap: 0; text-align: center; cursor: pointer; font: inherit; color: #1C2024; padding: calc(12px * var(--k)) calc(6px * var(--k)); }
@@ -1449,6 +1494,11 @@
   #phone.scrolling .playground *, #phone.scrolling .playground *::before, #phone.scrolling .playground *::after { animation-play-state: paused !important; }
   .scroll, .set { -webkit-overflow-scrolling: touch; }
   #safe-probe { position: fixed; top: 0; left: 0; height: env(safe-area-inset-top); width: env(safe-area-inset-bottom); visibility: hidden; pointer-events: none; }
+  /* 2026-12-23: one font for the whole app (Fredoka, like the headings); the fake iPhone notification + typed fields keep the iPhone font */
+  #phone, #phone *:not(.ios-note):not(.ios-note *):not(.field) { font-family: Fredoka, Inter, -apple-system, sans-serif !important; }
+  .set .lbl .lbl-ic { display: inline-grid; place-items: center; vertical-align: middle; width: calc(30px * var(--k)); height: calc(30px * var(--k)); margin: calc(-6px * var(--k)) calc(8px * var(--k)) calc(-4px * var(--k)) 0;
+    background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 50%; box-shadow: 0 calc(2px * var(--k)) 0 var(--glow, #236225); }
+  .set .lbl .lbl-ic svg { width: 70%; height: 70%; }
 </style>
 </head>
 <body>
@@ -1487,11 +1537,11 @@ const S = {
   // 2026-12-15: the earn buttons are built icon cards (what each earns; 'Exercise' spelt right) over the drawn ones,
   // plus a one-tap row: your last exercise again, read, market
   // 2026-12-16: back to the drawn Side quests / Exercise / Read buttons (the emoji icon cards were for HS Food, not here)
-  p08: { img: 'home', h: 1012, btns: [[16, 845, 290, 64, 'Walk', 'walk']], quick: 928, tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'],
+  p08: { img: 'home', h: 1012, btns: [[16, 845, 290, 64, 'Walk', 'walk']], tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'],
     [16, 607, 290, 64, 'p31'], [16, 685, 290, 66, 'p19'], [16, 765, 290, 64, 'readset'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [[16, 124, 290, 64, 'p31'], [16, 202, 290, 66, 'p19'], [16, 282, 290, 64, 'readset'], ...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -1527,8 +1577,7 @@ const S = {
   // tabs (scrolling pages)
   shop: { ui: 'shop', tabbar: true },
   // your progress → all-time / weekly / achievements / share / closet
-  stats: { img: 'stats', taps: [[30, 140, 260, 70, 'alltime'], [30, 226, 260, 70, 'weekly'], [30, 312, 260, 70, 'achievements'],
-    [30, 398, 260, 70, 'share'], [30, 484, 260, 70, 'closet'], ...TABS(605)] },
+  stats: { ui: 'progress', tabbar: true },   // 2026-12-23: real cards; today / weekly / all-time sit in one "reports" card that opens
   weekly: { ui: 'report', tabbar: true },
   alltime: { ui: 'report', tabbar: true },
   today: { ui: 'report', tabbar: true },   // what you did today (2026-12-16)
@@ -2524,6 +2573,8 @@ function buildSettings(screen) {
       <div><div class="lbl">account</div><div class="val">${email}</div></div>
     </div>
     <button type="button" class="set-card row go-pro"><span class="lbl"><img class="lbl-capi" src="img/capi/king.webp" alt="">pro + premium</span><span class="arrow">${planOf() !== 'free' ? '✓ ' + planOf() : 'try free ›'}</span></button>
+    <button type="button" class="set-card row go-friends"><span class="lbl"><span class="lbl-ic">${FRIENDS_SVG}</span>friends</span><span class="arrow">›</span></button>
+    <button type="button" class="set-card row go-cust"><span class="lbl"><span class="lbl-ic">${BRUSH}</span>customise my home</span><span class="arrow">›</span></button>
     <div class="set-card">
       <div class="lbl"><span class="ob-lot lbl-lot" data-lot="hourglass"></span>daily scroll time</div>
       <div class="chips${[15, 30, 45, 60].includes(st.daily) ? ' four' : ''}">${[...new Set([15, 30, 45, 60, st.daily])].sort((a, b) => a - b).map((m) => `<button type="button" class="chip${st.daily === m ? ' on' : ''}" data-daily="${m}">${m > 60 ? fmtMins(m) : m + ' mins'}</button>`).join('')}</div>
@@ -2543,6 +2594,8 @@ function buildSettings(screen) {
     <div class="set-card"><div class="lbl">replay tutorial</div><div class="chips"><button type="button" class="chip" data-replay="app">📱 the app</button>${SHOW_PG ? '<button type="button" class="chip" data-replay="pg">🛝 playground game</button>' : ''}</div></div>
     <button type="button" class="set-card logout">log out</button>`;
   wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelector('.go-friends').onclick = () => go('friends');
+  wrap.querySelector('.go-cust').onclick = () => go('customize');
   wrap.querySelectorAll('.lbl-lot').forEach((el) => startLot(el));   // 2026-12-23: a moving LottieFiles icon by each heading
   wrap.querySelectorAll('[data-daily]').forEach((b) => b.onclick = () => withPin(() => {
     const m = +b.dataset.daily, set = () => { st.daily = m; wallet.mins = Math.min(wallet.mins, tank()); saveWallet(); render(0); toast(`your time bar now holds ${fmtMins(st.daily)}`); };
@@ -2593,7 +2646,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-limit', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -2639,10 +2692,10 @@ const RW_CAPI = { p22: [5.5, 206, 305.5], p37: [18.5, 189.5, 289], p34: [0, 212.
   p39: [100, 148, 120, 'p37'] };   // Apple Fitness ask: the hiking Capi waits above it (nothing drawn there, so nothing erased)   // timers + steps: the live numbers ride along (lotFollow)   // 4th = whose cut-out to use (same drawing)
 Object.entries(RW_CAPI).forEach(([id, v]) => STILL_LOT.add('rw-' + (v[3] || id)));
 // the progress page's drawn icons, cut out the same way (they only wiggle: taps go to the row under them). Market: stall + power-ups Capi.
-const RW_ICONS = { stats: [142.5, 228.5, 314.5, 400.5, 486.5].map((y, i) => [221.5, y, 65.5, 'st-' + (i + 1)]),
+const RW_ICONS = {   // (stats is a real page since 2026-12-23: buildProgress)
   p23: [[124, 'art'], [202, 'ex-jumpingjacks'], [282, 'reading'], [360, 'rw-p37'], [438, 'phonedown']].map(([y, pic]) => [244, y + 5, 56, pic, 54]),
   p31: [[126, 'rw-p45'], [202, 'friends'], [278, 'art'], [354, 'homework']].map(([y, pic]) => [244, y + 4, 56, pic, 54]) };   // side quests menu   // earn menu: a moving Capi on each button (5th = height)
-['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power', 'home-gear', 'streak-ice', 'cheer'].forEach((n) => STILL_LOT.add(n));
+['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power', 'streak-ice', 'cheer'].forEach((n) => STILL_LOT.add(n));
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
   const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z0-9-]+)\.webp/)?.[1];
@@ -2746,7 +2799,8 @@ function wireLots(wrap, next) {
         const dt = Math.min(64, t - (last || t)); last = t;
         p = Math.max(0, Math.min(60, p + (holding ? 1 : -1.6) * dt * 60 / 1600));
         a.goToAndStop(p, true);
-        if (p >= 60 && !done) { done = true; navigator.vibrate?.(30); a.playSegments([60, 89], true); setTimeout(() => el.isConnected && next(), 1300); return; }
+        wrap.style.setProperty('--hp', (p / 60).toFixed(3)); wrap.classList.toggle('lit', p > 30);
+        if (p >= 60 && !done) { done = true; navigator.vibrate?.(30); wrap.classList.add('lit-done'); a.playSegments([60, 89], true); setTimeout(() => el.isConnected && next(), 1300); return; }
         if (holding || p > 0) raf = requestAnimationFrame(tick); else last = 0;
       };
       const down = (e) => { if (done) return; e.preventDefault(); holding = true; cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(tick); };
@@ -2782,7 +2836,9 @@ function buildOnboard(screen, id) {
         <div class="ob-card"><span>you spend</span><b>${yearHrs} hours</b><span>every year on your phone</span></div>
         <div class="ob-card"><span>if you keep this up, that's about</span><b>${lifeTxt}</b><span>of your life on your phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of your time awake!</span></div></div>`, "let's fix it"],
     'ob-how': ['', 'How it works', 'do a workout, read or a side quest to earn coins. spend them on scroll time in the market.', lotHTML('how', 350), 'got it'],
-    'ob-after': ['', 'With Health Scroll', '', `<div class="ob-list">${lotHTML('graph', 300)}<p class="ob-p ob-graph-note">tap the graph to watch it again</p>
+    'ob-after': ['', 'With Health Scroll', 'your phone time each day', `<div class="ob-list"><div class="ob-card ob-cmp">
+        <div class="cmp-row"><span>now</span><div class="cmp-bar"><i class="bad" style="--w:100%"></i></div><b>${hrs >= 7 ? '7+' : hrs} hrs</b></div>
+        <div class="cmp-row"><span>with capi</span><div class="cmp-bar"><i class="good" style="--w:${barPct}%"></i></div><b>${fmtMins(ob.daily ?? 60)}</b></div></div>
       ${savedH >= 24 ? `<div class="ob-card"><span>that's</span><b>${savedTxt}</b><span>of your life back every year to get healthy and jacked 💪</span></div>`
         : `<div class="ob-card"><span>nice!</span><b>no extra time</b><span>you'll earn every minute by moving, so you still get healthy and jacked 💪</span></div>`}</div>`, "let's do it"],
     'ob-goal': [lotHTML('goal', 150), forKid ? 'How much scroll time a day for your kid?' : 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
@@ -2835,7 +2891,8 @@ function buildOnboard(screen, id) {
     };
     const snapTo = (idx, smooth) => { idx = show(idx); wh.scrollTo({ top: idx * rowH(), behavior: smooth ? 'smooth' : 'auto' }); };
     let raf = 0;
-    wh.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => show(Math.round(wh.scrollTop / rowH()))); }, { passive: true });
+    const shade = () => { const c = wh.scrollTop / rowH(); items.forEach((el, j) => { const d = Math.min(2.6, Math.abs(j - c)); el.style.opacity = (1 - d * .3).toFixed(3); el.style.transform = `scale(${(1 - d * .11).toFixed(3)})`; }); };
+    wh.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { shade(); show(Math.round(wh.scrollTop / rowH())); }); }, { passive: true });
     let justDragged = false;
     items.forEach((el, j) => el.addEventListener('click', () => { if (!justDragged) snapTo(j, true); }));
     wh.addEventListener('keydown', (e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); snapTo(V.indexOf(ob[W.key]) + d, true); } });
@@ -2845,7 +2902,7 @@ function buildOnboard(screen, id) {
     wh.addEventListener('pointermove', (e) => { if (!drag) return; const dy = e.clientY - drag.y; if (Math.abs(dy) > 3) drag.moved = true; wh.scrollTop = drag.top - dy; });
     const end = () => { if (!drag) return; const moved = drag.moved; drag = null; wh.style.scrollSnapType = ''; if (moved) { justDragged = true; setTimeout(() => { justDragged = false; }, 0); snapTo(Math.round(wh.scrollTop / rowH()), true); } };
     wh.addEventListener('pointerup', end); wh.addEventListener('pointercancel', end);
-    wrap._snap = () => snapTo(V.indexOf(ob[W.key]), false);
+    wrap._snap = () => { snapTo(V.indexOf(ob[W.key]), false); shade(); };
     requestAnimationFrame(wrap._snap);
   }
   const inp = wrap.querySelector('.ob-input');
@@ -2894,7 +2951,7 @@ function buildShop(screen) {
     <div class="pu-head"><h1>power ups</h1><img src="img/capi/shop-power.webp" alt=""></div>
     ${Object.entries(POWERUPS).map(([key, p]) =>
       `<button type="button" class="set-card deal" data-pu="${key}"><span class="info"><span class="name">${p.name}</span><span class="sub">${PU_TEXT[key]}${key === 'freeze' && wallet.freezes ? ` · you have ${wallet.freezes}` : ''}</span></span>${price(p.price)}</button>`).join('')}
-    <button type="button" class="set-card home-link pro-link"><span class="hl-txt"><b>${planOf() !== 'free' ? `you have ${planOf()} ✓` : 'pro + premium'}</b><span>${Object.keys(OUTFITS.place).filter((o) => planOf() === 'pro' ? tierOf(o) === 'pro' : isPro(o)).length} more outfits and a weekly freeze. earning stays free.</span></span><i class="hl-ic pro-ic"><svg viewBox="0 0 60 36"><path d="M4 32 L8 8 L20 20 L30 2 L40 20 L52 8 L56 32Z" fill="#F5C443" stroke="#1C2024" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="22" r="4" fill="#E5484D"/></svg></i></button>
+    <button type="button" class="set-card home-link pro-link"><span class="hl-txt"><b>${planOf() !== 'free' ? `you have ${planOf()} ✓` : 'pro + premium'}</b><span>${Object.keys(OUTFITS.place).filter((o) => planOf() === 'pro' ? tierOf(o) === 'pro' : isPro(o)).length} more outfits and a weekly freeze. earning stays free.</span></span><i class="hl-ic pro-ic">${CROWN_SVG}</i></button>
     <button type="button" class="set-card home-link"><span class="hl-txt"><b>my home</b><span>${noScrollBar() ? 'skies, lands, hearts and box glow' : 'skies, lands, hearts, box glow and scroll bar'}</span></span>
       <i class="hl-ic"><svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="hlsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ED3F2"/><stop offset="1" stop-color="#E2F3FC"/></linearGradient></defs>
         <rect width="60" height="60" fill="url(#hlsky)"/><circle cx="47" cy="13" r="7" fill="#FFD23F" stroke="#1C2024" stroke-width="1.6"/>
@@ -3207,6 +3264,32 @@ function buildToday(screen) {
   screen.appendChild(wrap);
 }
 // ---- share my progress: a card of your stats + Capi, and a share button ----
+// ---- your progress (2026-12-23): reports (today / weekly / all-time, opens in place), achievements, share, closet ----
+let repOpen = false;
+function buildProgress(screen) {
+  const tot = Object.keys(OUTFITS.cards).length, have = Object.keys(OUTFITS.cards).filter(hasOutfit).length, tt = dayStats(today());
+  const card = (to, pic, title, sub = '', extra = '') => `<button type="button" class="set-card pg-card" data-to="${to}"><span class="pg-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}${extra}</span><img src="img/capi/${pic}.webp" alt=""></button>`;
+  const wrap = document.createElement('div');
+  wrap.className = 'set progress';
+  wrap.style.setProperty('--k', k);
+  wrap.innerHTML = `
+    <h1>your progress</h1>
+    <div class="set-card pg-rep${repOpen ? ' open' : ''}">
+      <button type="button" class="pg-head" aria-expanded="${repOpen}"><span class="pg-t"><b>reports</b><small>today · weekly · all-time</small></span><span class="pg-chev">›</span><img src="img/capi/st-2.webp" alt=""></button>
+      <div class="pg-sub"><div>
+        <button type="button" class="pg-row" data-to="today"><b>today</b><small>${tt.workouts ? `${tt.workouts} ${tt.workouts === 1 ? 'workout' : 'workouts'} done ✓` : 'what you did today'}</small></button>
+        <button type="button" class="pg-row" data-to="weekly"><b>weekly</b><small>your last 7 days</small></button>
+        <button type="button" class="pg-row" data-to="alltime"><b>all-time</b><small>everything so far</small></button>
+      </div></div>
+    </div>
+    ${card('achievements', 'st-3', 'achievements', `${wallet.claimed.length} medals`)}
+    ${card('share', 'st-4', 'share my progress', 'show your friends')}
+    ${card('closet', 'st-5', "capi's closet", `${have}/${tot} outfits`, `<span class="pg-bar"><i style="width:${Math.max(6, have / tot * 100)}%"></i></span>`)}`;
+  const rep = wrap.querySelector('.pg-rep'), head = wrap.querySelector('.pg-head');
+  head.onclick = () => { repOpen = !repOpen; rep.classList.toggle('open', repOpen); head.setAttribute('aria-expanded', repOpen); sfx?.('tap'); };
+  wrap.querySelectorAll('[data-to]').forEach((b) => b.onclick = () => setTimeout(() => go(b.dataset.to), 90));
+  screen.appendChild(wrap);
+}
 function buildShare(screen) {
   const n = streakDays(), st = wallet.stats;
   const items = [['workouts', st.workouts || 0], ['mins read', st.readMins || 0], ['side quests', st.sideQuests || 0], ['medals', wallet.claimed.length]];
@@ -4421,7 +4504,7 @@ function liveTabbar(h) {
 const RARITY = { legendary: ['dino', 'superhero', 'bodybuilder', 'astronaut', 'samurai', 'wizard', 'santa', 'ghost'],
   rare: ['ninja', 'pirate', 'gamer', 'robot', 'racer', 'pilot', 'detective', 'professor', 'snowboarder', 'surfer', 'scientist', 'beekeeper'] };
 const rarityOf = (n) => isPro(n) ? tierOf(n) : RARITY.legendary.includes(n) ? 'legendary' : RARITY.rare.includes(n) ? 'rare' : 'common';
-const DIAMOND_SVG = '<svg viewBox="0 0 60 48" style="width:58%;height:auto"><path d="M14 4 H46 L57 17 L30 45 L3 17Z" fill="#7FD3F7" stroke="#1C2024" stroke-width="3.2" stroke-linejoin="round"/><path d="M3 17 H57 M22 4 L18 17 L30 45 L42 17 L38 4" fill="none" stroke="#1C2024" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 17 L30 4 L42 17" fill="#B9E9FC" stroke="#1C2024" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+const DIAMOND_SVG = '<img class="ic-img" src="img/ic/ic-diamond.webp" alt="">';   // 2026-12-23: Gemini sticker icon (was a drawn svg)
 const SEASON = { santa: [11, 'december'] };               // ghost is a pro outfit now           // [month index, name]
 const inSeason = (n) => !SEASON[n] || now().getMonth() === SEASON[n][0];
 const homeMatched = () => { const m = OUTFIT_HOME[equipped] || OUTFIT_HOME.default; return m !== OUTFIT_HOME.default && look.bg === m[0] && look.land === m[1]; };   // the free default pair doesn't count
@@ -4557,7 +4640,7 @@ function buildQuiz(screen) {
 // ---- health scroll pro (paywall). rule: never locks earning time ----
 let proPlan = 'year';
 // 2026-12-23: the pro screen in the app's own style: green + ink, a drawn crown (no emoji)
-const CROWN_SVG = '<svg viewBox="0 0 60 40"><path d="M4 34 L8 8 L20 20 L30 2 L40 20 L52 8 L56 34Z" fill="#F5C443" stroke="#1C2024" stroke-width="3.2" stroke-linejoin="round"/><circle cx="30" cy="24" r="4" fill="#E5484D" stroke="#1C2024" stroke-width="2"/></svg>';
+const CROWN_SVG = '<img class="ic-img" src="img/ic/ic-crown.webp" alt="">';   // 2026-12-23: Gemini sticker icon (was a drawn svg)
 const PLANS = {
   pro: { name: 'pro', icon: '👑', year: 599, month: 80, save: 38, perks: [['17 pro outfits: soldier, robot, gamer + more', '#FF7EB6'], ['their matching homes', '#30A46C'], ['1 free streak freeze every week', '#5B9BD5'], ['+5 gems every week', '#B48CFF'], ['change the app icon', '#F5C443']] },
   premium: { name: 'premium', icon: '💎', year: 1299, month: 180, save: 40, perks: [['everything in pro', '#F5C443'], ['10 premium outfits: ninja, dino, pirate, duck + more', '#7FD3F7'], ['every matching home', '#30A46C'], ['+10 gems every week', '#B48CFF'], ['gold + diamond app icons', '#F5C443'], ['all 27 paid outfits', '#FF7EB6'], ['support capi\'s makers', '#E5484D']] },
@@ -6092,6 +6175,7 @@ function render(dir) {
   content.innerHTML = s.ui ? '' : `<img src="img/${img}.jpg" alt="">`;
   if (s.ui === 'expick') buildExPick(screen);
   if (s.ui === 'settings') buildSettings(screen);
+  if (s.ui === 'progress') buildProgress(screen);
   if (s.ui === 'streak') buildStreak(screen);
   if (s.ui === 'share') buildShare(screen);
   if (s.ui === 'forgot') buildForgot(screen);
@@ -6288,8 +6372,7 @@ function render(dir) {
     cu.onclick = () => go('customize');
     const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'home-btn2'; fb.setAttribute('aria-label', 'friends'); fb.innerHTML = FRIENDS_SVG;
     Object.assign(fb.style, { left: 18 * k + 'px', top: 92 * k + 'px', width: 46 * k + 'px', height: 46 * k + 'px', boxShadow: `0 ${3 * k}px 0 var(--glow, #236225)` });
-    fb.onclick = () => go('friends'); content.appendChild(fb);
-    content.appendChild(cu);
+    fb.onclick = () => go('friends');   // 2026-12-23: friends + customise moved into settings (not added to home)
     // streak button, top left (mirrors the gear)
     const sb = document.createElement('button');
     sb.type = 'button'; sb.className = 'streak-btn';
@@ -6381,18 +6464,6 @@ function render(dir) {
       content.appendChild(sign);
     });
   }
-  if (id === 'stats') {   // closet progress on the stats screen: live count of every outfit
-    const tot = Object.keys(OUTFITS.cards).length, have = Object.keys(OUTFITS.cards).filter(hasOutfit).length;
-    live(`${have}/${tot} outfits`, { center: 127.5, top: 516.5, size: 11, weight: 500 });
-    const bar = document.createElement('div'); bar.className = 'closet-bar';
-    Object.assign(bar.style, { left: 40 * k + 'px', top: 532 * k + 'px', width: 176 * k + 'px', height: 12.5 * k + 'px', borderWidth: Math.max(1, 1.2 * k) + 'px' });
-    bar.innerHTML = `<i style="width:${Math.max(8, have / tot * 100)}%"></i>`; content.appendChild(bar);
-    const td = document.createElement('button'); td.type = 'button'; td.className = 'set-card today-btn';   // the today page, above the drawn cards
-    const tt = dayStats(today());
-    td.innerHTML = `<b>today</b><span>${tt.workouts ? `${tt.workouts} ${tt.workouts === 1 ? 'workout' : 'workouts'} done ✓` : 'what you did today'}</span>`;
-    Object.assign(td.style, { left: 30 * k + 'px', top: 30 * k + 'px', width: 260 * k + 'px', height: 40 * k + 'px' });
-    td.onclick = () => setTimeout(() => go('today'), 90); content.appendChild(td);
-  }
   if (id === 'closet') {
     Object.entries(OUTFITS.cards).forEach(([name, [x, y, w, h]]) => {
       const el = tapEl([x, y, w, h, null], img, imgH);
@@ -6415,7 +6486,7 @@ function render(dir) {
         const lock = document.createElement('div');
         lock.className = 'lock card-lock';
         Object.assign(lock.style, { left: (x + 4) * k + 'px', top: (y + 4) * k + 'px', width: (w - 8) * k + 'px', height: (h - 8) * k + 'px' });
-        lock.innerHTML = proLock && tierOf(name) === 'premium' ? DIAMOND_SVG : proLock ? '<svg viewBox="0 0 60 40" style="width:62%;height:auto"><path d="M4 34 L8 8 L20 20 L30 2 L40 20 L52 8 L56 34Z" fill="#F5C443" stroke="#1C2024" stroke-width="3.2" stroke-linejoin="round"/><circle cx="30" cy="24" r="4.5" fill="#E5484D" stroke="#1C2024" stroke-width="2"/></svg>' : LOCK_SVG;
+        lock.innerHTML = proLock ? '' : LOCK_SVG;   // 2026-12-23: pro + premium outfits just show their tag, no big crown / diamond
         if (proLock) lock.classList.add('pro-lock', tierOf(name)); content.appendChild(lock);
       }
     });
@@ -6640,7 +6711,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223192754';
+window.BUILD = '20261223201353';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
