@@ -2568,7 +2568,8 @@ const stillAnims = new Set();
 // then laid back exactly where he was: [left, top, width] in design px. stillLot makes him move (img/lottie/still/rw-<screen>.json).
 const RW_CAPI = { p22: [5.5, 206, 305.5], p37: [18.5, 189.5, 289], p34: [0, 212.5, 320], p43: [8.5, 184.5, 295], p29: [0, 208.5, 320], p45: [3, 204, 317], p47: [8.5, 207, 304], p07: [51.5, 164.5, 214],
   p01: [94, 47, 140, 'p01'], p09: [90, 44.5, 140.5, 'p01'], p04: [79.5, 36.5, 161, 'p04'], p10: [79.5, 36.5, 161, 'p04'], p11: [52, 164.5, 213.5, 'p07'],
-  p30: [22, 207.5, 298], p35: [10, 219.5, 304.5], p38: [7.5, 22.5, 310] };   // timers + steps: the live numbers ride along (lotFollow)   // 4th = whose cut-out to use (same drawing)
+  p30: [22, 207.5, 298], p35: [10, 219.5, 304.5], p38: [7.5, 22.5, 310],
+  p39: [100, 148, 120, 'p37'] };   // Apple Fitness ask: the hiking Capi waits above it (nothing drawn there, so nothing erased)   // timers + steps: the live numbers ride along (lotFollow)   // 4th = whose cut-out to use (same drawing)
 Object.entries(RW_CAPI).forEach(([id, v]) => STILL_LOT.add('rw-' + (v[3] || id)));
 // the progress page's drawn icons, cut out the same way (they only wiggle: taps go to the row under them). Market: stall + power-ups Capi.
 const RW_ICONS = { stats: [142.5, 228.5, 314.5, 400.5, 486.5].map((y, i) => [221.5, y, 65.5, 'st-' + (i + 1)]),
@@ -6522,7 +6523,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223170710';
+window.BUILD = '20261223170852';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
