@@ -45,6 +45,9 @@
   .set-card .val { font-size: calc(13px * var(--k)); color: #4b5446; font-weight: 600; word-break: break-all; }
   .set-card.acct { grid-template-columns: auto 1fr; align-items: center; gap: calc(12px * var(--k)); }
   .set-card.acct img { width: calc(48px * var(--k)); height: calc(60px * var(--k)); object-fit: contain; }
+  .set-card.acct .acct-capi { position: relative; display: block; width: calc(48px * var(--k)); height: calc(60px * var(--k)); cursor: pointer; }
+  .set-card.acct .acct-capi .rig { top: 50% !important; translate: 0 -50%; } .set-card.acct .acct-capi .rig img.capi { width: 100%; height: auto; object-fit: initial; }
+  .set-bell { width: calc(30px * var(--k)); height: calc(30px * var(--k)); margin: calc(-6px * var(--k)) 0; pointer-events: none; }
   .set-card.row { grid-template-columns: 1fr auto; align-items: center; }
   button.set-card.row { font: inherit; color: #1C2024; cursor: pointer; text-align: left; width: 100%; }
   .set-card .arrow { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 800; color: #30A46C; font-size: calc(15px * var(--k, 1)); }
@@ -2420,7 +2423,7 @@ function buildSettings(screen) {
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>settings</h1>
     <div class="set-card acct">
-      <img src="img/outfits/${equipped}.webp" alt="">
+      <span class="acct-capi"></span>
       <div><div class="lbl">account</div><div class="val">${email}</div></div>
     </div>
     <button type="button" class="set-card row go-pro"><span class="lbl">pro + premium</span><span class="arrow">${planOf() !== 'free' ? '✓ ' + planOf() : 'try free ›'}</span></button>
@@ -2439,7 +2442,7 @@ function buildSettings(screen) {
     <div class="set-card row"><div class="lbl">sound</div><button type="button" class="tog${st.sound ? ' on' : ''}" data-tog="sound" aria-pressed="${st.sound}"><i></i></button></div>
     <div class="set-card row"><div class="lbl">notifications</div><button type="button" class="tog${st.notifications ? ' on' : ''}" data-tog="notifications" aria-pressed="${st.notifications}"><i></i></button></div>
     <button type="button" class="set-card row go-icon"><span class="lbl">app icon</span><span class="arrow"><img class="ic-mini" src="${iconSrc()}" alt=""> ›</span></button>
-    <button type="button" class="set-card row go-notify"><span class="lbl">reminders</span><span class="arrow">›</span></button>
+    <button type="button" class="set-card row go-notify"><span class="lbl">reminders</span><span class="arrow"><span class="ob-lot set-bell" data-lot="bell"></span>›</span></button>
     <div class="set-card"><div class="lbl">replay tutorial</div><div class="chips"><button type="button" class="chip" data-replay="app">📱 the app</button>${SHOW_PG ? '<button type="button" class="chip" data-replay="pg">🛝 playground game</button>' : ''}</div></div>
     <button type="button" class="set-card logout">log out</button>`;
   wrap.querySelector('.set-back').onclick = back;
@@ -2467,6 +2470,15 @@ function buildSettings(screen) {
   }));
   wrap.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { st[b.dataset.tog] = !st[b.dataset.tog]; saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y; });   // keep the scroll spot
   wrap.querySelector('.go-notify').onclick = () => go('notify');
+  // 2026-12-23: your Capi in the account card sways and does his outfit trick (LottieFiles) when the page opens and when tapped;
+  // the reminders bell (onboarding bell.json) wobbles and rings now and then
+  const ac = wrap.querySelector('.acct-capi'), trick = capiRig(ac, equipped, [5, 0, 38]);
+  ac.onclick = trick; setTimeout(() => ac.isConnected && trick(), 700);
+  startLot(wrap.querySelector('.set-bell'), { loop: false, autoplay: false, ready: (a) => {
+    const idle = () => { a.loop = true; a.playSegments([0, 30], true); };
+    const ring = () => { a.loop = false; a.playSegments([30, 101], true); };
+    a.addEventListener('complete', idle); idle();
+    const iv = setInterval(() => { if (!a.wrapper?.isConnected) return clearInterval(iv); ring(); }, 6000); setTimeout(() => a.wrapper?.isConnected && ring(), 1200); } });
   // replays are for showing friends: no coins the second time
   wrap.querySelectorAll('[data-replay]').forEach((b) => b.onclick = () => {
     if (b.dataset.replay === 'app') { wallet.tutPaid = true; startTutorial(); return; }
@@ -6464,7 +6476,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223163315';
+window.BUILD = '20261223163537';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
