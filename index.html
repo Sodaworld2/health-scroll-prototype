@@ -98,7 +98,19 @@
   .cprev .scene svg { height: auto; aspect-ratio: 320 / 390; }
   .cprev .scene.land svg { aspect-ratio: 320 / 450; }
   .cprev .scene { position: absolute; left: 0; top: 0; width: 100%; }
-  .cprev .cp-capi { position: absolute; left: 50%; transform: translateX(-50%); top: calc(64px * var(--k)); width: calc(100px * var(--k)); }
+  .cprev .cp-capi { position: absolute; left: 50%; transform: translateX(-50%); top: calc(64px * var(--k)); width: calc(100px * var(--k)); height: calc(150px * var(--k)); cursor: pointer; }
+  .cprev .cp-gear { position: absolute; left: 71.875%; top: 0; margin-top: 7.656%; width: 17.5%; }
+  .spark-host { position: relative; align-self: center; } .spark-over { position: absolute; inset: -14%; pointer-events: none; }
+  .medal-spark { position: absolute; z-index: 2; pointer-events: none; }
+  .fr-flame { width: calc(22px * var(--k)); height: calc(22px * var(--k)); margin: calc(-4px * var(--k)) calc(-3px * var(--k)) calc(-4px * var(--k)) calc(-5px * var(--k)); pointer-events: none; }
+  .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
+  .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
+  .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
+  .trick-pop.bye { opacity: 0; transition: opacity .3s; }
+  .tp-card { background: #fff; border: 1.5px solid #1C2024; border-radius: calc(18px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 var(--glow, #236225); padding: calc(10px * var(--k)) calc(14px * var(--k)) calc(14px * var(--k)); display: grid; justify-items: center; }
+  .tp-card b { font: 700 calc(20px * var(--k)) Fredoka, sans-serif; color: #1C2024; }
+  .tp-stage { position: relative; width: calc(140px * var(--k)); height: calc(150px * var(--k)); }
+  @keyframes tpIn { from { opacity: 0; } }
   .cprev .cp-hearts { position: absolute; left: calc(10px * var(--k)); top: calc(196px * var(--k) - 2px); display: flex; gap: calc(6px * var(--k)); top: auto; bottom: calc(12px * var(--k)); z-index: 1; }
   .cprev .cp-hearts svg { width: calc(26px * var(--k)); }
   .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(6px * var(--k)); margin-top: calc(6px * var(--k)); }
@@ -1776,6 +1788,22 @@ function equip(name) {
   if (equipped !== 'default' && !wallet.stats.outfits.includes(equipped)) { wallet.stats.outfits.push(equipped); saveWallet(); }
   try { localStorage.setItem('hs-outfit', equipped); } catch (e) {}
   render(0);
+  if (equipped !== 'default' && stack.at(-1) === 'closet') trickPop(equipped);
+}
+// closet: put an outfit on → Capi pops up and does its trick (img/lottie/capi/<outfit>.json, LottieFiles), then goes away
+function trickPop(outfit) {
+  phone.querySelector('.trick-pop')?.remove();
+  const pop = document.createElement('div'); pop.className = 'trick-pop';
+  pop.style.setProperty('--k', k);
+  pop.innerHTML = `<div class="tp-card"><div class="tp-stage"></div><b>looking good!</b></div>`;
+  phone.appendChild(pop);
+  const play = capiRig(pop.querySelector('.tp-stage'), outfit, [35, 30, 70]);
+  const img = pop.querySelector('.capi'); let seen = false;
+  const go_ = () => { if (pop.isConnected) play(); };
+  img.complete ? setTimeout(go_, 250) : img.addEventListener('load', () => setTimeout(go_, 250), { once: true });
+  const iv = setInterval(() => { const on = !!pop.querySelector('.capi-lot'); if (on) seen = true; if ((seen && !on) || !pop.isConnected) { clearInterval(iv); pop.classList.add('bye'); setTimeout(() => pop.remove(), 300); } }, 150);
+  setTimeout(() => { if (pop.isConnected && !seen) { clearInterval(iv); pop.remove(); } }, 6000);
+  pop.onclick = () => { clearInterval(iv); pop.remove(); };
 }
 // Time shop: coins → minutes. Prices and stock are the ones drawn in the shop.
 const DEALS = { 5: { price: 25, stock: 17 }, 10: { price: 50, stock: 10 }, 30: { price: 150, stock: 7 }, 45: { price: 225, stock: 5 }, 60: { price: 300, stock: 3 } };
@@ -2530,7 +2558,7 @@ function sysAlert(title, text, ok, next, onNo = next) {         // looks like th
   phone.appendChild(bg);
 }
 // ---- Lottie animations for the onboarding (made in LottieFiles Creator, files in img/lottie, player = lib/lottie_light.min.js) ----
-const LOT_SIZE = { hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512], apps: [512, 512], goal: [512, 512], limit: [512, 512], reps: [512, 512], clock: [512, 512], cake: [512, 512] };
+const LOT_SIZE = { sparkles: [512, 512], hold: [512, 512], graph: [600, 440], jail: [512, 512], coin: [512, 512], typing: [320, 200], bell: [512, 512], flame: [512, 512], how: [640, 270], hourglass: [512, 512], apps: [512, 512], goal: [512, 512], limit: [512, 512], reps: [512, 512], clock: [512, 512], cake: [512, 512] };
 // ---- moving Capi pictures (2026-12-16): every img/capi/NAME.webp with a img/lottie/still/NAME.json gets that Lottie laid exactly
 // over it and looping. Made in LottieFiles Creator from the same picture: 600x600 scene, picture 400 px on its long side, feet at (300, 540).
 const STILL_LOT = new Set(["age0", "age1", "age2", "age3", "age4", "age5", "alarm", "art", "confused", "hello", "ex-burpees", "ex-highknees", "ex-jumpingjacks", "ex-jumpsquats", "ex-lunges", "ex-plank", "ex-pushups", "ex-shadowboxing", "ex-situps", "ex-squats", "friends", "homework", "king", "phonedown", "reading", "report", "streak", "think", "timesup", "trophy"]);
@@ -2690,7 +2718,7 @@ function buildOnboard(screen, id) {
     'ob-camera': [lotHTML('reps', 220), 'Let Capi count your reps', 'the camera counts your push ups and checks your side quest photos. nothing gets saved.', '', 'allow camera'],
     'ob-notify': [lotHTML('bell', 230), 'Can Capi remind you?', 'a little nudge when your time is low or your streak is about to end.', '', 'yes please'],
     'ob-commit': [lotHTML('flame', 230), 'Ready to take back your time?', 'hold the button to start your streak', lotHTML('hold', 250), 'hold'],
-    'ob-gift': [lotHTML('coin', 290), "You're all set!", "here's <b>10 free minutes</b> to start. go earn the rest!", '', "let's go"],
+    'ob-gift': [`<div class="spark-host">${lotHTML('coin', 290)}<div class="ob-lot spark-over" data-lot="sparkles"></div></div>`, "You're all set!", "here's <b>10 free minutes</b> to start. go earn the rest!", '', "let's go"],
   }[id];
   const [top, title, text, body, cta, locked] = V;
   wrap.innerHTML = `
@@ -2924,7 +2952,7 @@ function buildCustomize(screen) {
   wrap.className = 'set cust';
   wrap.style.setProperty('--k', k);
   const preview = `<div class="cprev" style="background:${BGS[look.bg].sky};background-color:${LANDS[look.land].ground}"><div class="scene sky">${sceneSVG(look.bg)}</div><div class="scene land">${landSVG(look.land)}</div>
-      <img class="cp-fg" src="img/home_ui.webp" alt=""><img class="cp-capi" src="img/outfits/${equipped}.webp" alt="">
+      <img class="cp-fg" src="img/home_ui.webp" alt=""><img class="cp-gear" src="img/capi/home-gear.webp" alt=""><span class="cp-capi"></span>
       <div class="cp-hearts">${heartSVG(HEARTS[look.hearts]).repeat(4)}</div></div>`;
   wrap.innerHTML = `
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2956,6 +2984,7 @@ function buildCustomize(screen) {
   wrap.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => useLook('glow', b.dataset.g, b));
   wrap.querySelectorAll('[data-sb]').forEach((b) => b.onclick = () => useLook('scroll', b.dataset.sb, b));
   wrap.querySelector('.cta').onclick = () => go('closet');
+  { const cc = wrap.querySelector(".cp-capi"), t = capiRig(cc, equipped, [8, 0, 84]); cc.onclick = t; }   // 2026-12-23: Capi sways in the preview, tap = his trick (the cog turns via stillLot)
   screen.appendChild(wrap);
 }
 // ---- time's up: sad capi, which apps are locked, and how to get time back ----
@@ -2977,13 +3006,14 @@ function buildTimesUp(screen) {
       <div class="msg">${left > 0 ? 'nice, you got time back!' : 'capi locked your apps until you earn more time'}</div>
     </div>
     ${apps.length ? `<div class="set-card">
-      <div class="lbl">locked apps</div>
+      <div class="lbl tu-lbl">locked apps<span class="ob-lot tu-jail" data-lot="jail"></span></div>
       <div class="chips">${apps.map((a) => `<span class="chip locked">${LOCK_SVG}${a}</span>`).join('')}</div>
     </div>` : ''}
     <button type="button" class="set-card cta go">earn more time</button>
     <button type="button" class="set-card cta alt">buy time in the market</button>`;
   wrap.querySelector('.cta.go').onclick = () => go('p23');
   wrap.querySelector('.cta.alt').onclick = () => go('shop');
+  startLot(wrap.querySelector(".tu-jail"), { loop: false });   // 2026-12-23: the bars slam down on your apps
   screen.appendChild(wrap);
 }
 // ---- all-time + weekly report: your design's 6 cards, now counting for real ----
@@ -3065,12 +3095,13 @@ function buildReport(screen, id) {
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pu-head"><h1>${weekly ? 'weekly report' : 'all-time'}</h1><img src="img/capi/report.webp" alt=""></div>
     <p class="rp-sub">${weekly ? 'the last 7 days' : 'everything since day 1'}</p>
-    <div class="rp-grid">${cards.map(([v, l, hint, to]) => `<${to ? `button type="button" data-to="${to}"` : 'div'} class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}</${to ? 'button' : 'div'}>`).join('')}</div>
+    <div class="rp-grid">${cards.map(([v, l, hint, to]) => `<${to ? `button type="button" data-to="${to}"` : 'div'} class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}${/streak|days active/.test(l) ? '<span class="ob-lot rp-lot" data-lot="flame"></span>' : l === 'earned' ? '<span class="ob-lot rp-lot" data-lot="hourglass"></span>' : ''}</${to ? 'button' : 'div'}>`).join('')}</div>
     ${exSection(weekly ? 'weekly' : 'alltime')}
     ${empty ? `<p class="rp-sub">do an exercise, read or a side quest and watch these go up</p><button type="button" class="set-card cta">earn time</button>` : ''}`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('[data-to]').forEach((b) => b.onclick = () => setTimeout(() => go(b.dataset.to), 90));
   wrap.querySelector('.cta')?.addEventListener('click', () => go('p23'));
+  wrap.querySelectorAll(".rp-lot").forEach((el) => startLot(el));   // 2026-12-23: flame on the streak card, hourglass on minutes earned
   screen.appendChild(wrap);
 }
 function buildToday(screen) {
@@ -4510,7 +4541,7 @@ function buildFriends(screen) {
     <div class="set-card fcode"><div><div class="lbl">your friend code</div><b>${wallet.code}</b></div><button type="button" class="chip on fcopy">copy</button></div>
     <div class="set-card fadd"><input type="text" placeholder="friend's code" maxlength="9" autocapitalize="characters"><button type="button" class="chip on">add</button></div>
     <div class="set-card"><div class="lbl">this week · mins earned</div>
-      ${rows.map((r, i) => `<div class="frow${r.me ? ' me' : ''}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span><img src="img/outfits/${r.o}.webp" alt=""><b>${r.n}</b><span class="fs">${FLAME}${r.s}</span><span class="fm">${r.m}</span>${r.me ? '' : `<span class="fbtns">${SHOW_PG ? `<button type="button" class="nudge visit" data-v="${r.n}">visit</button>` : ''}<button type="button" class="nudge" data-n="${r.n}">👋</button></span>`}</div>`).join('')}</div>
+      ${rows.map((r, i) => `<div class="frow${r.me ? ' me' : ''}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span><img src="img/outfits/${r.o}.webp" alt=""><b>${r.n}</b><span class="fs"><span class="ob-lot fr-flame" data-lot="flame"></span>${r.s}</span><span class="fm">${r.m}</span>${r.me ? '' : `<span class="fbtns">${SHOW_PG ? `<button type="button" class="nudge visit" data-v="${r.n}">visit</button>` : ''}<button type="button" class="nudge" data-n="${r.n}">👋</button></span>`}</div>`).join('')}</div>
     ${squadCardHTML()}`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelector('.fcopy').onclick = () => { navigator.clipboard?.writeText(wallet.code).catch(() => {}); toast('code copied'); };
@@ -4524,7 +4555,7 @@ function buildFriends(screen) {
   wrap.querySelectorAll('.nudge[data-n]').forEach((b) => b.onclick = () => toast(`you nudged ${b.dataset.n} 👋`));
   wrap.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { pgVisit = friendPlayground(wallet.friends.find((f) => f.n === b.dataset.v)); go('visit'); });
   wrap.querySelector('.sq-claim')?.addEventListener('click', () => { const s = squad(); if (s.have < s.goal || s.done) return; wallet.squadWeek = s.wk; wallet.gems += 15; saveWallet(); render(0); toast('squad goal done! +15 gems 💎'); });
-  wrap.querySelectorAll('.fs svg').forEach((s) => s.style.height = 16 * k + 'px');
+  wrap.querySelectorAll('.fr-flame').forEach((el) => startLot(el));   // 2026-12-23: the LottieFiles flame instead of the drawn one
   screen.appendChild(wrap);
 }
 // ---- notifications ----
@@ -6225,6 +6256,12 @@ function render(dir) {
       if (got) el.classList.add('got'); if (ready) el.classList.add('ready');
       el.addEventListener('click', () => setTimeout(() => tapMedal(m), 90));
       content.appendChild(el);
+      if (got || ready) {                                          // 2026-12-23: won / ready medals twinkle (LottieFiles sparkles)
+        const [cx, cy, r] = m.circle, sp = document.createElement('div');
+        sp.className = 'medal-spark'; sp.dataset.lot = 'sparkles';
+        Object.assign(sp.style, { left: (cx - 1.5 * r) * k + 'px', top: (cy - 1.5 * r) * k + 'px', width: 3 * r * k + 'px', height: 3 * r * k + 'px' });
+        content.appendChild(sp); startLot(sp);
+      }
       if (!got && !ready) {
         const [cx, cy, r] = m.circle, lock = document.createElement('div');
         lock.className = 'lock';
@@ -6479,7 +6516,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223163927';
+window.BUILD = '20261223165303';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
