@@ -1577,7 +1577,7 @@
   #help b { color: var(--ink); display: block; font-size: 16px; margin-bottom: 6px; }
   #help button { margin-top: 12px; font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--muted);
     background: transparent; color: var(--ink); cursor: pointer; }
-  @media (max-width: 640px), (pointer: coarse) and (hover: none) {
+  @media (max-width: 640px) {
     #help { display: none; }
     #phone { border-radius: 0; box-shadow: none; }
     html, body, #stage { background: #6C7D5B; }
@@ -1591,11 +1591,11 @@
     html.tablet, html.tablet body { background: #6C7D5B !important; }
     html.tablet #stage { background: var(--side-l, #6C7D5B) left / 50% 100% no-repeat, var(--side-r, #6C7D5B) right / 50% 100% no-repeat, #6C7D5B !important; }
   }
-  @media (max-width: 640px), (pointer: coarse) and (hover: none) { .bar { display: none; } }
+  @media (max-width: 640px) { .bar { display: none; } }
   /* admin panel on the phone (2026-12-12): the test buttons in #help are hidden on small screens, so a small tab on the
      right edge opens them as a sheet. Tapping any button (or outside) closes it. Desktop keeps the side panel. */
   #admin-btn { display: none; }
-  @media (max-width: 640px), (pointer: coarse) and (hover: none) {
+  @media (max-width: 640px) {
     #admin-btn { display: block; position: fixed; right: 0; top: 42%; z-index: 9998; writing-mode: vertical-rl; font: 700 11px Inter, sans-serif;
       letter-spacing: .08em; padding: 10px 5px; border: 1px solid #1C2024; border-right: 0; border-radius: 10px 0 0 10px;
       background: #FDF2DE; color: #1C2024; opacity: .9; }
@@ -2670,8 +2670,8 @@ const phone = document.getElementById('phone');
 const startAt = new URLSearchParams(location.search).get('s');
 let stack = [startAt in S ? startAt : wallet.onboarded && !wallet.loggedOut ? HOME : 'p01'];
 if (location.search.includes('s=')) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // so a later reopen starts on sign in again
-// 2026-12-23: phones AND tablets (an iPad: touch, no mouse) get the full-screen app, not the computer's phone frame + side panel
-const PHONE_MQ = '(max-width: 640px), (pointer: coarse) and (hover: none)', phoneMode = () => matchMedia(PHONE_MQ).matches;
+// 2026-12-23: only phones get the full-screen app. An iPad shows the phone frame + admin panel like a computer (the user preferred that)
+const PHONE_MQ = '(max-width: 640px)', phoneMode = () => matchMedia(PHONE_MQ).matches;
 let k = 1, PH = H, kFull = 1, kUI = 1;   // PH = the phone's height in design units (more or less than H on real phones)
 // the iPhone app passes the exact notch / home bar sizes (WebKit reports them late: bug 191872)
 if (window.__safeInsets) { document.documentElement.style.setProperty('--sat', window.__safeInsets.top + 'px'); document.documentElement.style.setProperty('--sab', window.__safeInsets.bottom + 'px'); }
@@ -2690,7 +2690,9 @@ function fit() {
     phone.style.width = (tablet ? W * kFull : innerWidth) + 'px'; phone.style.height = '';
     if (phone.clientHeight) kUI = Math.min(kUI, phone.clientHeight / 640);   // short phones (SE): a bit smaller so screens still fit
   } else {
-    k = kFull = kUI = Math.min(380 / W, (innerHeight - 60) / H);
+    // a computer: a 380px phone. A tablet (touch, no mouse): as tall as the screen allows, up to 55% of its width
+    const touch = matchMedia('(pointer: coarse) and (hover: none)').matches;
+    k = kFull = kUI = Math.min(touch ? innerWidth * .55 / W : 380 / W, (innerHeight - 60) / H);
     phone.style.width = W * k + 'px'; phone.style.height = H * k + 'px';
   }
   PH = (phone.clientHeight || H * k) / k;
@@ -7120,7 +7122,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223220457';
+window.BUILD = '20261223221008';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
