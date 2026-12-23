@@ -599,8 +599,6 @@
   .plan-item small { display: block; font: 500 calc(13px * var(--k)) Fredoka, sans-serif; color: #4b5446; }
   .plan-item b { font: 700 calc(18px * var(--k))/1.2 Fredoka, sans-serif; color: #1C2024; }
   /* the last page is one big colour, like the end of the videos */
-  .set.ob[data-id="ob-gift"] { background: #30A46C; }
-  [data-id="ob-gift"] .ob-title, [data-id="ob-gift"] .ob-p { color: #fff; }
   .ob-go { font-size: calc(26px * var(--k)); padding-block: calc(13px * var(--k)); }
   .ob-go:disabled { opacity: .45; cursor: default; transform: none; }
   .ob-skip { background: none; border: 0; font: 700 calc(17px * var(--k)) Inter, -apple-system, sans-serif; color: #1F2A2E; cursor: pointer; padding: calc(8px * var(--k)); }
@@ -7122,7 +7120,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223215242';
+window.BUILD = '20261223220457';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
