@@ -137,6 +137,7 @@
   .new-rec { position: absolute; left: 50%; translate: -50% 0; z-index: 6; display: flex; align-items: center; gap: calc(4px * var(--k)); background: #fff; border: 1.5px solid #1C2024; border-radius: 999px;
     padding: calc(2px * var(--k)) calc(14px * var(--k)) calc(2px * var(--k)) calc(4px * var(--k)); box-shadow: 0 calc(3px * var(--k)) 0 var(--glow, #236225); pointer-events: none; animation: bpIn .4s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
   .new-rec img { width: calc(40px * var(--k)); height: calc(40px * var(--k)); object-fit: contain; } .new-rec b { font: 700 calc(17px * var(--k)) Fredoka, sans-serif; color: #1C2024; white-space: nowrap; }
+  .qdone .dd-row { display: flex; align-items: center; justify-content: center; gap: calc(6px * var(--k)); } .qdone img.dd-ico { width: calc(34px * var(--k)) !important; height: calc(34px * var(--k)) !important; object-fit: contain; margin: 0 !important; flex: none; position: relative; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -4136,12 +4137,12 @@ document.addEventListener('visibilitychange', () => {
 });
 function buildDownDone(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
-  wrap.innerHTML = `<h1>phone down done!</h1>
-    <div class="set-card qdone"><div class="spark-host dd-spark"><img src="img/capi/trophy.webp" alt=""><div class="ob-lot spark-over" data-lot="sparkles"></div></div><b>${down.did || 0} mins off your phone</b><span>+${lastReward} coins</span></div>
+  wrap.innerHTML = `<div class="pu-head"><h1>phone down done!</h1><img src="img/capi/phonedown.webp" alt=""></div>
+    <div class="set-card qdone"><div class="spark-host dd-spark"><img src="img/capi/trophy.webp" alt=""><div class="ob-lot spark-over" data-lot="sparkles"></div></div><b>${down.did || 0} mins off your phone</b><span class="dd-row"><img class="dd-ico" src="img/capi/king.webp" alt="">+${lastReward} coins</span></div>
     <button type="button" class="set-card cta go">home</button>`;
   wrap.querySelector('.cta').onclick = () => go('home');
   if (lastReward) setTimeout(() => sfx('coin'), 300);
-  startLot(wrap.querySelector('.spark-over'));   // 2026-12-23: sparkles around the trophy Capi
+  startLot(wrap.querySelector('.spark-over'));   // 2026-12-23: sparkles around the trophy Capi (+ the moving king Capi by the coins)
   screen.appendChild(wrap);
 }
 function buildHwSet(screen) {
@@ -6619,7 +6620,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223180358';
+window.BUILD = '20261223180555';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
