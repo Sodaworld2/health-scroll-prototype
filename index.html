@@ -77,6 +77,7 @@
   .day i { width: calc(30px * var(--k)); height: calc(30px * var(--k)); border-radius: 50%; border: calc(1.2px * var(--k)) solid #1C2024; background: #fff;
     display: grid; place-items: center; font-style: normal; font-size: calc(16px * var(--k)); color: #fff; box-shadow: 0 calc(2px * var(--k)) 0 var(--glow, #236225); }
   .day.on i { background: #F28C28; }
+  .day.on i:has(.day-flame) { background: #FFF1DC; overflow: visible; } .day-flame { width: calc(40px * var(--k)); height: calc(40px * var(--k)); margin: calc(-12px * var(--k)) 0 0 calc(-5px * var(--k)); pointer-events: none; }
   .day.today span { color: #236225; text-decoration: underline; text-decoration-thickness: 2px; }
   .set-card.two { grid-template-columns: 1fr 1fr; align-items: center; }
   .streak .val { font: 600 calc(20px * var(--k))/1.2 Fredoka, Inter, sans-serif; color: #1C2024; word-break: normal; }
@@ -168,6 +169,7 @@
   .share .sc-foot { margin-top: calc(10px * var(--k)); font: 600 calc(16px * var(--k)) Fredoka, Inter, sans-serif; color: #1C2024; }
   .streak .ice { display: flex; align-items: center; gap: calc(8px * var(--k)); }
   .streak .ice svg { width: calc(34px * var(--k)); flex: none; }
+  .streak .ice .ice-art { width: calc(34px * var(--k)); height: auto; flex: none; display: block; cursor: pointer; }
   .set-card.cta { font: 700 calc(19px * var(--k)) Inter, -apple-system, sans-serif; text-align: center; color: #1C2024; cursor: pointer; }
   .set-card.cta:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
   .day.ice i { background: #BFE3F2; color: #1C2024; }
@@ -2541,7 +2543,7 @@ const RW_CAPI = { p22: [5.5, 206, 305.5], p37: [18.5, 189.5, 289], p34: [0, 212.
 Object.entries(RW_CAPI).forEach(([id, v]) => STILL_LOT.add('rw-' + (v[3] || id)));
 // the progress page's drawn icons, cut out the same way (they only wiggle: taps go to the row under them). Market: stall + power-ups Capi.
 const RW_ICONS = { stats: [142.5, 228.5, 314.5, 400.5, 486.5].map((y, i) => [221.5, y, 65.5, 'st-' + (i + 1)]) };
-['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power', 'home-gear'].forEach((n) => STILL_LOT.add(n));
+['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power', 'home-gear', 'streak-ice'].forEach((n) => STILL_LOT.add(n));
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
   const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z0-9-]+)\.webp/)?.[1];
@@ -2846,17 +2848,18 @@ function buildStreak(screen) {
       <div class="week">${week.map((d) => {
         const key = d.toISOString().slice(0, 10), on = days.has(key), isToday = key === today();
         const ice = (wallet.stats.frozen || []).includes(key);
-        return `<div class="day${on ? ' on' : ''}${ice ? ' ice' : ''}${isToday ? ' today' : ''}"><span>${'smtwtfs'[d.getDay()]}</span><i>${ice ? '❄' : on ? '✓' : ''}</i></div>`;
+        return `<div class="day${on ? ' on' : ''}${ice ? ' ice' : ''}${isToday ? ' today' : ''}"><span>${'smtwtfs'[d.getDay()]}</span><i>${ice ? '❄' : on ? '<span class="ob-lot day-flame" data-lot="flame"></span>' : ''}</i></div>`;
       }).join('')}</div>
     </div>
     <div class="set-card row two">
       <div><div class="lbl">best streak</div><div class="val">${best} ${best === 1 ? 'day' : 'days'}</div></div>
-      <div class="ice">${ICE}<div><div class="lbl">freezes</div><div class="val">${wallet.freezes || 0} saved</div>${planOf() !== 'free' ? '<div class="pro-ice">+1 free every week</div>' : ''}</div></div>
+      <div class="ice"><img class="ice-art" src="img/capi/streak-ice.webp" alt=""><div><div class="lbl">freezes</div><div class="val">${wallet.freezes || 0} saved</div>${planOf() !== 'free' ? '<div class="pro-ice">+1 free every week</div>' : ''}</div></div>
     </div>
     <button type="button" class="set-card cta">${doneToday ? 'earn more time' : 'keep my streak'}</button>
     <button type="button" class="set-card cta alt">buy streak freeze</button>
     <div class="test-row"><button type="button" class="test" data-t="did">test: do an activity</button><button type="button" class="test" data-t="next">test: next day ➜</button><button type="button" class="test" data-t="reset">test: reset</button></div>`;
   wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelectorAll('.day-flame').forEach((el) => startLot(el));   // 2026-12-23: each day you did shows a little LottieFiles flame (the ice cube moves via stillLot)
   wrap.querySelector('.cta').onclick = () => go('p23');
   wrap.querySelector('.cta.alt').onclick = () => { shopFocus = 'freeze'; go('shop'); };
   // TEST ONLY: grow the streak by a day (today first, then one more day back), or wipe it
@@ -6476,7 +6479,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223163537';
+window.BUILD = '20261223163927';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
