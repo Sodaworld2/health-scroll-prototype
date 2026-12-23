@@ -231,7 +231,7 @@
   .still-lot { position: absolute; pointer-events: none; z-index: 2; } .still-lot svg { display: block; }
   img.lot-on { opacity: 0 !important; }   /* the Lottie on top shows it; the img stays tappable */
   .ob-ages .still-lot { transition: opacity .25s ease; }
-  .content img.rw-capi { position: absolute; z-index: 2; height: auto; cursor: pointer; }   /* the reward screens' Capi, cut out so he can move (tap = trick) */
+  .content img.rw-capi { position: absolute; z-index: 2; height: auto; cursor: pointer; } .content img.rw-icon { pointer-events: none; }   /* the reward screens' Capi, cut out so he can move (tap = trick) */
   .ob-ages { position: relative; aspect-ratio: 282 / 360; }
   .ob-ages img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
   .ob-ages.grow { animation: ageGrow .35s ease-out; }
@@ -2526,6 +2526,9 @@ const RW_CAPI = { p22: [5.5, 206, 305.5], p37: [18.5, 189.5, 289], p34: [0, 212.
   p01: [94, 47, 140, 'p01'], p09: [90, 44.5, 140.5, 'p01'], p04: [79.5, 36.5, 161, 'p04'], p10: [79.5, 36.5, 161, 'p04'], p11: [52, 164.5, 213.5, 'p07'],
   p30: [22, 207.5, 298], p35: [10, 219.5, 304.5], p38: [7.5, 22.5, 310] };   // timers + steps: the live numbers ride along (lotFollow)   // 4th = whose cut-out to use (same drawing)
 Object.entries(RW_CAPI).forEach(([id, v]) => STILL_LOT.add('rw-' + (v[3] || id)));
+// the progress page's drawn icons, cut out the same way (they only wiggle: taps go to the row under them). Market: stall + power-ups Capi.
+const RW_ICONS = { stats: [142.5, 228.5, 314.5, 400.5, 486.5].map((y, i) => [221.5, y, 65.5, 'st-' + (i + 1)]) };
+['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power'].forEach((n) => STILL_LOT.add(n));
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
   const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z0-9-]+)\.webp/)?.[1];
@@ -2765,14 +2768,14 @@ function buildShop(screen) {
   const price = (n) => `<span class="price"><b>${n}</b><img src="img/coin.webp" alt="coins"></span>`;
   wrap.innerHTML = `
     <div class="shop-top"><div class="bal coins"><span>${fmtCoins(wallet.coins)}</span><img src="img/coin.webp" alt="coins"></div></div>
-    <img class="stall" src="img/stall.webp" alt="Capy's Goods">
+    <img class="stall" src="img/capi/shop-stall.webp" alt="Capy's Goods">
     ${(() => { const need = fillNeed(), pct = Math.min(100, wallet.mins / tank() * 100);
       return `<button type="button" class="set-card fillbuy${need ? '' : ' full'}"><span class="fb-top"><b>fill my bar</b>${need ? price(fillPrice()) : '<span class="fb-full">full ✓</span>'}</span>
         <span class="fb-bar"><i style="width:${pct}%;background:${fillColor()}"></i>${need ? `<em style="left:${pct}%"></em>` : ''}</span>
         <span class="fb-sub">${need ? (fillCan() && fillCan() < need ? `+${fmtMins(fillCan())} with your coins · a full bar is ${need * FILL_RATE}` : `+${fmtMins(need)} to fill it up · ${FILL_RATE} coins a min`) : `your bar holds ${fmtMins(tank())} and it's full`}</span></button>`; })()}
     ${Object.entries(DEALS).map(([m, d]) => { const left = wallet.stock[m], big = tooBig(m);
       return `<button type="button" class="set-card deal${left > 0 && !big ? '' : ' out'}" data-mins="${m}"><span class="info"><span class="name">buy ${m} mins</span><span class="sub">${big ? tooBigText() : left > 0 ? left + ' in stock' : 'sold out'}</span></span>${price(d.price)}</button>`; }).join('')}
-    <div class="pu-head"><h1>power ups</h1><img src="img/powercapi.webp" alt=""></div>
+    <div class="pu-head"><h1>power ups</h1><img src="img/capi/shop-power.webp" alt=""></div>
     ${Object.entries(POWERUPS).map(([key, p]) =>
       `<button type="button" class="set-card deal" data-pu="${key}"><span class="info"><span class="name">${p.name}</span><span class="sub">${PU_TEXT[key]}${key === 'freeze' && wallet.freezes ? ` · you have ${wallet.freezes}` : ''}</span></span>${price(p.price)}</button>`).join('')}
     <button type="button" class="set-card home-link pro-link"><span class="hl-txt"><b>${planOf() !== 'free' ? `you have ${planOf()} ✓` : 'pro + premium'}</b><span>${Object.keys(OUTFITS.place).filter((o) => planOf() === 'pro' ? tierOf(o) === 'pro' : isPro(o)).length} more outfits and a weekly freeze. earning stays free.</span></span><i class="hl-ic pro-ic"><svg viewBox="0 0 60 36"><path d="M4 32 L8 8 L20 20 L30 2 L40 20 L52 8 L56 32Z" fill="#F5C443" stroke="#1C2024" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="22" r="4" fill="#E5484D"/></svg></i></button>
@@ -6287,6 +6290,12 @@ function render(dir) {
     Object.assign(im.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px' });
     content.appendChild(im);
   }
+  (RW_ICONS[id] || []).forEach(([x, y, w, pic]) => {
+    const im = document.createElement('img');
+    im.className = 'rw-capi rw-icon'; im.alt = ''; im.src = `img/capi/${pic}.webp`;
+    Object.assign(im.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px' });
+    content.appendChild(im);
+  });
   if (scrolls) {
     host.className = 'scroll';
     host.dataset.id = id;
@@ -6453,7 +6462,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223162337';
+window.BUILD = '20261223162912';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
