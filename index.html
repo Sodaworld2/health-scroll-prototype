@@ -117,6 +117,8 @@
   .frow .fr-capi { position: relative; display: block; width: 100%; height: calc(40px * var(--k)); cursor: pointer; } .frow .fr-capi img.capi { height: auto; object-fit: initial; }
   .nrow .n-lot { display: inline-block; vertical-align: middle; width: calc(34px * var(--k)); height: calc(34px * var(--k)); margin: calc(-10px * var(--k)) calc(-4px * var(--k)) calc(-8px * var(--k)) 0; pointer-events: none; }
   .nrow img.n-capi { display: inline-block; vertical-align: middle; width: calc(24px * var(--k)) !important; height: calc(24px * var(--k)) !important; object-fit: contain; margin: calc(-6px * var(--k)) 0 calc(-4px * var(--k)) calc(5px * var(--k)); border-radius: 0 !important; }
+  .card-spark { position: absolute; z-index: 4; pointer-events: none; }
+  .modal .opic { position: relative; cursor: pointer; overflow: hidden; } .modal .opic .rig img.capi { object-fit: initial; } .op-spark { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -2273,6 +2275,11 @@ function tapOutfit(name) {
     outfitParty(name);
   });
   phone.appendChild(bg);
+  if (ready) {   // 2026-12-23: the outfit you can unlock sways with sparkles, tap him = his trick
+    const o = bg.querySelector('.opic'); o.querySelector('img').remove();
+    const ar = 1.5, W = Math.min(o.clientWidth - 16, (o.clientHeight - 12) / ar), t = capiRig(o, name, [(o.clientWidth - W) / 2 / k, 8 / k, W / k]);   // fit his whole height in the card o.onclick = t;
+    const sp = document.createElement('div'); sp.className = 'ob-lot op-spark'; sp.dataset.lot = 'sparkles'; o.appendChild(sp); startLot(sp);
+  }
 }
 function tapMedal(m) {
   const v = Math.min(statValue(m.stat), m.goal), got = wallet.claimed.includes(m.name), ready = !got && v >= m.goal;
@@ -6339,6 +6346,9 @@ function render(dir) {
       if (name === equipped) el.classList.add('on');
       if (ready && !offSeason) el.classList.add('ready', 'unlockable');
       content.appendChild(el);
+      if (name === equipped || (ready && !offSeason)) {   // 2026-12-23: LottieFiles sparkles on the outfit he's wearing and on ones ready to unlock
+        const sp = document.createElement('div'); sp.className = 'ob-lot card-spark'; sp.dataset.lot = 'sparkles';
+        Object.assign(sp.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px', height: h * k + 'px' }); content.appendChild(sp); startLot(sp); }
       const rt = document.createElement('span'); rt.className = `rar card-rar ${rarityOf(name)}`; rt.textContent = { pro: '👑 pro', premium: '💎 premium' }[rarityOf(name)] || rarityOf(name);
       Object.assign(rt.style, { left: (x + 6) * k + 'px', top: (y + 6) * k + 'px' }); content.appendChild(rt);
       if (offSeason) { const t = document.createElement('span'); t.className = 'season-tag'; t.textContent = `only in ${SEASON[name][1]}`;
@@ -6561,7 +6571,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223172720';
+window.BUILD = '20261223173124';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
