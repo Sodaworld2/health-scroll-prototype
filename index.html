@@ -517,6 +517,9 @@
     font: 500 calc(16px * var(--k)) Fredoka, sans-serif; color: #1C2024; cursor: pointer; }
   .qt-sw .tog { display: block; flex: none; }
   .set.quiet { gap: calc(12px * var(--k)); }
+  .ex-card { position: relative; }
+  .ex-mine { position: absolute; top: calc(6px * var(--k)); left: calc(6px * var(--k)); z-index: 2; font: 600 calc(11px * var(--k)) Fredoka, sans-serif; font-style: normal; color: #fff; background: #30A46C;
+    border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(2px * var(--k)) calc(8px * var(--k)); }
   .qt-link { display: flex; align-items: center; justify-content: space-between; gap: calc(10px * var(--k)); text-align: left; cursor: pointer; }
   .qt-link > span { display: grid; gap: calc(4px * var(--k)); }
   .qt-sum { font: 500 calc(14px * var(--k)) Fredoka, sans-serif; color: #4b5446; }
@@ -1671,7 +1674,7 @@ const S = {
     tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -2777,7 +2780,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -2802,7 +2805,11 @@ const wheelHTML = (id) => { const w = WHEELS[id], vals = wheelVals(w); return `<
 const vibe = (m) => m <= 45 ? 'chill' : m <= 105 ? 'regular' : m <= 225 ? 'serious' : 'hardcore';   // user's call: more scroll time = more hardcore
 // who is setting up: kid alone, grown-up alone, grown-up for their kid, or kid with their grown-up
 const WHO = [["I'm a kid", 'kid'], ["I'm a grown-up", 'adult'], ['Grown-up setting up for my kid', 'parent'], ['Kid setting up with my grown-up', 'kidwith']];
-const ob = { who: null, hours: null, apps: [], daily: null, other: '', age: null, limit: null, feel: [] };
+const ob = { who: null, hours: null, apps: [], daily: null, other: '', age: null, limit: null, feel: [], train: [] };
+// what you want to get better at → the app's exercises for it (2026-12-23: the user's "build a workout plan" idea, goals only, no body photo)
+const TRAIN = [['stronger arms', 'arms'], ['strong legs', 'legs'], ['abs + core', 'core'], ['more stamina', 'stamina'], ['faster + fitter', 'speed']];
+const TRAIN_EX = { arms: ['push ups', 'plank'], legs: ['squats', 'lunges'], core: ['sit ups', 'plank'], stamina: ['jumping jacks', 'burpees'], speed: ['high knees', 'shadow boxing'] };
+const trainEx = (goals) => [...new Set(goals.flatMap((g) => TRAIN_EX[g] || []))];
 // ---- quiet times (2026-12-23): when capi sends no reminders. Picked on start + finish wheels, like an alarm.
 const fmtClock = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
 const CLOCK = Array.from({ length: 48 }, (_, i) => i * 30);
@@ -3010,16 +3017,19 @@ function buildOnboard(screen, id) {
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
   const forKid = ob.who === 'parent';
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}><span>${html}</span><i class="ob-tick"></i></button>`;
-  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-quiet'];   // capi asks in a chat bubble (BitePal / Duolingo style)
+  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-quiet'];   // capi asks in a chat bubble (BitePal / Duolingo style)
   const REACT = {   // capi answers what you picked
     'ob-who': { kid: 'yay, a new friend! 🎉', adult: "nice! let's win back your time", parent: 'aww, a helper! your kid is lucky', kidwith: 'teamwork! 🤝' }[ob.who],
     'ob-hours': { 1.5: 'not bad at all! 👍', 3: "that's pretty normal. let's still win some back", 5: "oof, that's a lot 😬 we've got this", 7: "woah! okay, let's fix that together" }[ob.hours],
+    'ob-train': ob.train.length ? (ob.train.length >= 3 ? 'ooh, the full package! 💪' : 'great pick! capi will mix that into your plan 💪') : '',
     'ob-apps': ob.apps.length ? (ob.apps.length >= 3 ? 'those are the sneaky ones 👀' : `got it. capi will keep an eye on ${ob.apps.length > 1 ? 'them' : 'that one'} 👀`) : '',
   }[id] || '';
   const V = {
     'ob-who': [art('capi/friends.webp', 150), 'Who is setting up?', 'so capi knows who he is talking to', `<div class="ob-list">${WHO.map(([t, w]) => opt(ob.who === w, `data-who="${w}"`, t)).join('')}</div>`, 'continue', ob.who == null],
     'ob-hi': ['', '', '', `<div class="chat-head"><img src="img/ob/head-sm.webp" alt=""><div><b>Capi</b><span>online</span></div></div><div class="chat-log" aria-live="polite"></div><div class="chat-chips"></div>`, "let's go"],
     'ob-feel': ['', forKid ? 'Does this sound like your kid?' : 'Does this sound like you?', '', '<div class="feel-host"></div>', 'continue', true],
+    'ob-train': ['', forKid ? 'What should your kid get better at?' : 'What do you want to get better at?', 'pick as many as you like. capi builds your workout plan',
+      `<div class="ob-list">${TRAIN.map(([t, g]) => opt(ob.train.includes(g), `data-tr="${g}"`, t)).join('')}</div>`, 'continue', !ob.train.length],
     'ob-quiet': ['', 'When should Capi stay quiet?', forKid ? 'no reminders at school or while your kid sleeps' : 'no reminders at school or while you sleep', '<div class="qt-host"></div>', 'continue'],
     'ob-plan': ['', 'Building your plan', '', '<div class="plan-host"></div>', 'continue', true],
     'ob-hours': [lotHTML('clock', 150), forKid ? 'How long is your kid on their phone each day?' : 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
@@ -3109,8 +3119,9 @@ function buildOnboard(screen, id) {
     const showPlan = () => {
       wrap.querySelector('.ob-title').textContent = 'Your plan is ready!'; window.obPlanDone = true;
       const qt = [q.school && `school ${quietTxt(q, 'school')}`, q.night && `night ${quietTxt(q, 'night')}`].filter(Boolean).join(' · ') || 'none';
-      host.innerHTML = `<div class="plan-ready">${[['ic-hourglass', 'scroll time a day', fmtMins(ob.daily ?? 60)], ['ic-phone', 'capi locks', appsTxt], ['ic-clock', 'quiet times', qt], ['ic-flame', 'first goal', 'start a 1 day streak']]
-        .map(([ic, a, b], j) => `<div class="plan-item" style="--d:${j * .12}s"><img src="img/ic/${ic}.webp" alt=""><span><small>${a}</small><b>${b}</b></span></div>`).join('')}</div>`;
+      const ex = trainEx(ob.train).slice(0, 3);
+      host.innerHTML = `<div class="plan-ready">${[...(ex.length ? [['ic/ic-dumbbell', 'your workouts', ex.join(' · ')]] : []), ['ic/ic-hourglass', 'scroll time a day', fmtMins(ob.daily ?? 60)], ['ic/ic-phone', 'capi locks', appsTxt], ['ic/ic-clock', 'quiet times', qt], ['ic/ic-flame', 'first goal', 'start a 1 day streak']]
+        .map(([ic, a, b], j) => `<div class="plan-item" style="--d:${j * .12}s"><img src="img/${ic}.webp" alt=""><span><small>${a}</small><b>${b}</b></span></div>`).join('')}</div>`;
       goBtn.disabled = false; };
     if (window.obPlanDone) showPlan();
     else {
@@ -3142,6 +3153,7 @@ function buildOnboard(screen, id) {
   const ro = new ResizeObserver(() => requestAnimationFrame(fitOb)); wrap.querySelectorAll(':scope > *').forEach((el) => ro.observe(el));   // pictures + fonts arrive late
   wrap.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { ob.hours = +b.dataset.h; render(0); });
   wrap.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { ob.who = b.dataset.who; render(0); });
+  wrap.querySelectorAll('[data-tr]').forEach((b) => b.onclick = () => { const g = b.dataset.tr; ob.train = ob.train.includes(g) ? ob.train.filter((x) => x !== g) : [...ob.train, g]; render(0); });
   wrap.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => { const a = b.dataset.app; ob.apps = ob.apps.includes(a) ? ob.apps.filter((x) => x !== a) : [...ob.apps, a]; render(0); });
   const wh = wrap.querySelector('.ob-wheel:not(.mw)');
   if (wh) {
@@ -3179,6 +3191,7 @@ function buildOnboard(screen, id) {
     wallet.settings ||= DEFAULT_SETTINGS();
     if (id === 'ob-apps') wallet.settings.apps = ob.apps.map((a) => a === 'other' ? (ob.other.trim().toLowerCase() || 'other') : a);
     if (id === 'ob-goal') wallet.settings.daily = ob.daily;
+    if (id === 'ob-train') wallet.settings.train = ob.train;
     if (id === 'ob-limit') wallet.settings.coinLimit = ob.limit;
     saveWallet();
     if (id === 'ob-screentime' && stHas()) { stSetup().then(next); return; }
@@ -3886,11 +3899,11 @@ function buildExPick(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set expick';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
-    <div class="ex-grid">${EX_ORDER.map((n) => { const [emo, lv] = EX_INFO[n];
-      return `<button type="button" class="ex-card" data-ex="${n}"><img class="exc" src="img/capi/ex-${n.replace(/ /g, '')}.webp" alt=""><b>${n}</b>
+    <div class="ex-grid">${(() => { const mine = trainEx(wallet.settings?.train || []); return [...EX_ORDER].sort((x, y) => mine.includes(y) - mine.includes(x)).map((n) => { const [emo, lv] = EX_INFO[n];   // your plan's exercises first, tagged "for you"
+      return `<button type="button" class="ex-card${mine.includes(n) ? ' mine' : ''}" data-ex="${n}">${mine.includes(n) ? '<em class="ex-mine">for you</em>' : ''}<img class="exc" src="img/capi/ex-${n.replace(/ /g, '')}.webp" alt=""><b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
         <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : n === 'shadow boxing' ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
-        <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join('')}</div>`;
+        <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join(''); })()}</div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap'); exHowTo(screen, b.dataset.ex); });
   screen.appendChild(wrap);
@@ -6981,7 +6994,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223211523';
+window.BUILD = '20261223212142';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
