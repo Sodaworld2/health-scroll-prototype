@@ -47,7 +47,7 @@
   .set-card.acct img { width: calc(48px * var(--k)); height: calc(60px * var(--k)); object-fit: contain; }
   .set-card.acct .acct-capi { position: relative; display: block; width: calc(48px * var(--k)); height: calc(60px * var(--k)); cursor: pointer; }
   .set-card.acct .acct-capi .rig { top: 50% !important; translate: 0 -50%; } .set-card.acct .acct-capi .rig img.capi { width: 100%; height: auto; object-fit: initial; }
-  .set-bell { width: calc(30px * var(--k)); height: calc(30px * var(--k)); margin: calc(-6px * var(--k)) 0; pointer-events: none; }
+  .set-bell { width: calc(34px * var(--k)); height: calc(34px * var(--k)); margin: calc(-8px * var(--k)) 0; pointer-events: none; }
   .set-card.row { grid-template-columns: 1fr auto; align-items: center; }
   button.set-card.row { font: inherit; color: #1C2024; cursor: pointer; text-align: left; width: 100%; }
   .set-card .arrow { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 800; color: #30A46C; font-size: calc(15px * var(--k, 1)); }
@@ -142,7 +142,7 @@
   .hw-stamp .hw-st-spark { position: absolute; inset: -60% -15%; pointer-events: none; }
   .content img.cam-pal { position: absolute; z-index: 4; height: auto; pointer-events: none; } .content img.cam-pal + .still-lot { z-index: 4; }
   .rar-ic { display: inline-block; width: 1.5em; vertical-align: -0.2em; margin-right: .25em; } .rar-ic svg { width: 100% !important; height: auto !important; display: block; }
-  .set .lbl .lbl-lot { display: inline-block; vertical-align: middle; width: calc(30px * var(--k)); height: calc(30px * var(--k)); margin: calc(-8px * var(--k)) calc(6px * var(--k)) calc(-6px * var(--k)) 0; pointer-events: none; }
+  .set .lbl .lbl-lot { display: inline-block; vertical-align: middle; width: calc(38px * var(--k)); height: calc(38px * var(--k)); margin: calc(-12px * var(--k)) calc(4px * var(--k)) calc(-10px * var(--k)) calc(-4px * var(--k)); pointer-events: none; }
   .set .lbl img.lbl-capi { display: inline-block; vertical-align: middle; width: calc(30px * var(--k)) !important; height: calc(30px * var(--k)) !important; object-fit: contain; margin: calc(-8px * var(--k)) calc(6px * var(--k)) calc(-6px * var(--k)) 0; position: relative; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
@@ -6640,7 +6640,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223191736';
+window.BUILD = '20261223192754';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
