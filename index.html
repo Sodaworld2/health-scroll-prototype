@@ -115,6 +115,8 @@
   .box-stage { position: relative; } .box-spark { position: absolute; inset: -25%; pointer-events: none; }
   .pro-hero { position: relative; } .pro-spark { position: absolute; left: 50%; top: 50%; width: calc(230px * var(--k)); height: calc(230px * var(--k)); translate: -50% -50%; pointer-events: none; z-index: 3; }
   .frow .fr-capi { position: relative; display: block; width: 100%; height: calc(40px * var(--k)); cursor: pointer; } .frow .fr-capi img.capi { height: auto; object-fit: initial; }
+  .nrow .n-lot { display: inline-block; vertical-align: middle; width: calc(34px * var(--k)); height: calc(34px * var(--k)); margin: calc(-10px * var(--k)) calc(-4px * var(--k)) calc(-8px * var(--k)) 0; pointer-events: none; }
+  .nrow img.n-capi { display: inline-block; vertical-align: middle; width: calc(24px * var(--k)) !important; height: calc(24px * var(--k)) !important; object-fit: contain; margin: calc(-6px * var(--k)) 0 calc(-4px * var(--k)) calc(5px * var(--k)); border-radius: 0 !important; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -4597,6 +4599,9 @@ function buildFriends(screen) {
 // ---- notifications ----
 const NOTES = [['low', '5 mins left! go earn more time 🏃'], ['streak', 'your 5 day streak ends tonight! 🔥'], ['heal', 'capi misses you. he lost a heart 💔'],
   ['morning', "good morning! today's goal: scroll less, move more ☀️"], ['friend', 'sam nudged you 👋 come earn some time']];
+// 2026-12-23: a little moving icon after each reminder's name (LottieFiles: hourglass / flame / bell, or a moving Capi picture)
+const NOTE_LOT = { low: '<span class="ob-lot n-lot" data-lot="hourglass"></span>', streak: '<span class="ob-lot n-lot" data-lot="flame"></span>',
+  heal: '<img class="n-capi" src="img/capi/confused.webp" alt="">', morning: '<img class="n-capi" src="img/capi/hello.webp" alt="">', friend: '<span class="ob-lot n-lot" data-lot="bell"></span>' };
 const NOTE_NAMES = { low: 'time running low', streak: 'streak about to end', heal: 'capi lost a heart', morning: 'morning hello', friend: 'friend nudges' };
 function iosNote(text) {
   phone.querySelector('.ios-note')?.remove();
@@ -4611,13 +4616,14 @@ function buildNotify(screen) {
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pu-head"><h1>reminders</h1><img src="img/capi/alarm.webp" alt=""></div>
     ${off ? `<p class="off-note">${offMsg}</p>` : ''}
-    ${NOTES.map(([key, text]) => `<div class="set-card nrow"><div class="npre"><img src="${iconSrc()}" alt=""><div><b>${NOTE_NAMES[key]}</b><span>"${text}"</span></div></div><button type="button" class="tog${st.notes[key] && !off ? ' on' : ''}${off ? ' dis' : ''}" data-n="${key}" aria-pressed="${st.notes[key] && !off}"${off ? ' aria-disabled="true"' : ''} aria-label="${NOTE_NAMES[key]}"><i></i></button></div>`).join('')}
+    ${NOTES.map(([key, text]) => `<div class="set-card nrow"><div class="npre"><img src="${iconSrc()}" alt=""><div><b>${NOTE_NAMES[key]}${NOTE_LOT[key]}</b><span>"${text}"</span></div></div><button type="button" class="tog${st.notes[key] && !off ? ' on' : ''}${off ? ' dis' : ''}" data-n="${key}" aria-pressed="${st.notes[key] && !off}"${off ? ' aria-disabled="true"' : ''} aria-label="${NOTE_NAMES[key]}"><i></i></button></div>`).join('')}
     <div class="set-card"><div class="lbl">quiet times</div><div class="chips"><button type="button" class="chip${st.quiet.school ? ' on' : ''}" data-q="school">school 8am–3pm</button><button type="button" class="chip${st.quiet.night ? ' on' : ''}" data-q="night">night 9pm–7am</button></div></div>
     <button type="button" class="set-card cta go">send me a test</button>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { if (off) { toast(offMsg); return; } st.notes[b.dataset.n] = !st.notes[b.dataset.n]; saveWallet(); render(0); });
   wrap.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { st.quiet[b.dataset.q] = !st.quiet[b.dataset.q]; saveWallet(); render(0); });
-  wrap.querySelector('.cta').onclick = () => { if (off) { toast('notifications are off, so no test · turn them on in settings'); return; } const on = NOTES.filter(([key]) => st.notes[key]); iosNote((on[Math.floor(Math.random() * on.length)] || NOTES[0])[1]); };
+  wrap.querySelector('.cta').onclick = () => { if (off) { toast('notifications are off, so no test · turn them on in settings'); return; } const on = NOTES.filter(([key]) => st.notes[key]); iosNote((on[Math.floor(Math.random() * on.length)] || NOTES[0])[1]); buyPop('test sent!', 'bell'); };
+  wrap.querySelectorAll('.n-lot').forEach((el) => startLot(el));
   screen.appendChild(wrap);
 }
 // ---- launch screen ----
@@ -6553,7 +6559,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223171827';
+window.BUILD = '20261223172516';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
