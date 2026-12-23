@@ -114,6 +114,7 @@
   @keyframes bpIn { from { scale: .6; opacity: 0; } }
   .box-stage { position: relative; } .box-spark { position: absolute; inset: -25%; pointer-events: none; }
   .pro-hero { position: relative; } .pro-spark { position: absolute; left: 50%; top: 50%; width: calc(230px * var(--k)); height: calc(230px * var(--k)); translate: -50% -50%; pointer-events: none; z-index: 3; }
+  .frow .fr-capi { position: relative; display: block; width: 100%; height: calc(40px * var(--k)); cursor: pointer; } .frow .fr-capi img.capi { height: auto; object-fit: initial; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -1802,11 +1803,11 @@ function equip(name) {
   if (equipped !== 'default' && stack.at(-1) === 'closet') trickPop(equipped);
 }
 // closet: put an outfit on → Capi pops up and does its trick (img/lottie/capi/<outfit>.json, LottieFiles), then goes away
-function trickPop(outfit) {
+function trickPop(outfit, title = 'looking good!') {
   phone.querySelector('.trick-pop')?.remove();
   const pop = document.createElement('div'); pop.className = 'trick-pop';
   pop.style.setProperty('--k', k);
-  pop.innerHTML = `<div class="tp-card"><div class="tp-stage"></div><b>looking good!</b></div>`;
+  pop.innerHTML = `<div class="tp-card"><div class="tp-stage"></div><b>${title}</b></div>`;
   phone.appendChild(pop);
   const play = capiRig(pop.querySelector('.tp-stage'), outfit, [35, 30, 70]);
   const img = pop.querySelector('.capi'); let seen = false;
@@ -4574,7 +4575,7 @@ function buildFriends(screen) {
     <div class="set-card fcode"><div><div class="lbl">your friend code</div><b>${wallet.code}</b></div><button type="button" class="chip on fcopy">copy</button></div>
     <div class="set-card fadd"><input type="text" placeholder="friend's code" maxlength="9" autocapitalize="characters"><button type="button" class="chip on">add</button></div>
     <div class="set-card"><div class="lbl">this week · mins earned</div>
-      ${rows.map((r, i) => `<div class="frow${r.me ? ' me' : ''}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span><img src="img/outfits/${r.o}.webp" alt=""><b>${r.n}</b><span class="fs"><span class="ob-lot fr-flame" data-lot="flame"></span>${r.s}</span><span class="fm">${r.m}</span>${r.me ? '' : `<span class="fbtns">${SHOW_PG ? `<button type="button" class="nudge visit" data-v="${r.n}">visit</button>` : ''}<button type="button" class="nudge" data-n="${r.n}">👋</button></span>`}</div>`).join('')}</div>
+      ${rows.map((r, i) => `<div class="frow${r.me ? ' me' : ''}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="fr-capi" data-o="${r.o}"></span><b>${r.n}</b><span class="fs"><span class="ob-lot fr-flame" data-lot="flame"></span>${r.s}</span><span class="fm">${r.m}</span>${r.me ? '' : `<span class="fbtns">${SHOW_PG ? `<button type="button" class="nudge visit" data-v="${r.n}">visit</button>` : ''}<button type="button" class="nudge" data-n="${r.n}">👋</button></span>`}</div>`).join('')}</div>
     ${squadCardHTML()}`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelector('.fcopy').onclick = () => { navigator.clipboard?.writeText(wallet.code).catch(() => {}); toast('code copied'); };
@@ -4584,11 +4585,13 @@ function buildFriends(screen) {
     const names = ['alex', 'kai', 'noa', 'rio', 'zoe', 'ben'], outfits = Object.keys(OUTFITS.cards);
     wallet.friends.push({ n: names[wallet.friends.length % names.length], o: outfits[Math.floor(Math.random() * outfits.length)], s: Math.floor(Math.random() * 9), m: Math.floor(Math.random() * 120) });
     saveWallet(); render(0); toast('friend added!');
+    const nf = wallet.friends.at(-1); trickPop(nf.o, `${nf.n} joined!`);   // 2026-12-23: your new friend's Capi does its trick
   };
-  wrap.querySelectorAll('.nudge[data-n]').forEach((b) => b.onclick = () => toast(`you nudged ${b.dataset.n} 👋`));
+  wrap.querySelectorAll('.nudge[data-n]').forEach((b) => b.onclick = () => { toast(`you nudged ${b.dataset.n} 👋`); buyPop(`nudged ${b.dataset.n}!`, 'bell'); });
   wrap.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { pgVisit = friendPlayground(wallet.friends.find((f) => f.n === b.dataset.v)); go('visit'); });
-  wrap.querySelector('.sq-claim')?.addEventListener('click', () => { const s = squad(); if (s.have < s.goal || s.done) return; wallet.squadWeek = s.wk; wallet.gems += 15; saveWallet(); render(0); toast('squad goal done! +15 gems 💎'); });
+  wrap.querySelector('.sq-claim')?.addEventListener('click', () => { const s = squad(); if (s.have < s.goal || s.done) return; wallet.squadWeek = s.wk; wallet.gems += 15; saveWallet(); render(0); toast('squad goal done! +15 gems 💎'); buyPop('+15 gems!', 'sparkles'); });
   wrap.querySelectorAll('.fr-flame').forEach((el) => startLot(el));   // 2026-12-23: the LottieFiles flame instead of the drawn one
+  wrap.querySelectorAll('.fr-capi').forEach((sp) => { const t = capiRig(sp, sp.dataset.o, [4.5, 0, 25]); sp.onclick = t; });   // each friend's Capi sways, tap = their outfit trick
   screen.appendChild(wrap);
 }
 // ---- notifications ----
@@ -6550,7 +6553,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223171638';
+window.BUILD = '20261223171827';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
