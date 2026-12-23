@@ -142,6 +142,8 @@
   .hw-stamp .hw-st-spark { position: absolute; inset: -60% -15%; pointer-events: none; }
   .content img.cam-pal { position: absolute; z-index: 4; height: auto; pointer-events: none; } .content img.cam-pal + .still-lot { z-index: 4; }
   .rar-ic { display: inline-block; width: 1.5em; vertical-align: -0.2em; margin-right: .25em; } .rar-ic svg { width: 100% !important; height: auto !important; display: block; }
+  .set .lbl .lbl-lot { display: inline-block; vertical-align: middle; width: calc(30px * var(--k)); height: calc(30px * var(--k)); margin: calc(-8px * var(--k)) calc(6px * var(--k)) calc(-6px * var(--k)) 0; pointer-events: none; }
+  .set .lbl img.lbl-capi { display: inline-block; vertical-align: middle; width: calc(30px * var(--k)) !important; height: calc(30px * var(--k)) !important; object-fit: contain; margin: calc(-8px * var(--k)) calc(6px * var(--k)) calc(-6px * var(--k)) 0; position: relative; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -2521,17 +2523,17 @@ function buildSettings(screen) {
       <span class="acct-capi"></span>
       <div><div class="lbl">account</div><div class="val">${email}</div></div>
     </div>
-    <button type="button" class="set-card row go-pro"><span class="lbl">pro + premium</span><span class="arrow">${planOf() !== 'free' ? '✓ ' + planOf() : 'try free ›'}</span></button>
+    <button type="button" class="set-card row go-pro"><span class="lbl"><img class="lbl-capi" src="img/capi/king.webp" alt="">pro + premium</span><span class="arrow">${planOf() !== 'free' ? '✓ ' + planOf() : 'try free ›'}</span></button>
     <div class="set-card">
-      <div class="lbl">daily scroll time</div>
+      <div class="lbl"><span class="ob-lot lbl-lot" data-lot="hourglass"></span>daily scroll time</div>
       <div class="chips${[15, 30, 45, 60].includes(st.daily) ? ' four' : ''}">${[...new Set([15, 30, 45, 60, st.daily])].sort((a, b) => a - b).map((m) => `<button type="button" class="chip${st.daily === m ? ' on' : ''}" data-daily="${m}">${m > 60 ? fmtMins(m) : m + ' mins'}</button>`).join('')}</div>
     </div>
     <div class="set-card">
-      <div class="lbl">daily coin limit</div>
+      <div class="lbl"><span class="ob-lot lbl-lot" data-lot="limit"></span>daily coin limit</div>
       <div class="chips">${[...new Set([100, 200, 300, 500, st.coinLimit || 100])].sort((a, b) => a - b).concat(0).map((c) => `<button type="button" class="chip${(st.coinLimit || 0) === c ? ' on' : ''}" data-limit="${c}">${c ? c + ' coins' : 'no limit'}</button>`).join('')}</div>
     </div>
     <div class="set-card">
-      <div class="lbl">apps you limit</div>
+      <div class="lbl"><span class="ob-lot lbl-lot" data-lot="apps"></span>apps you limit</div>
       <div class="chips">${[...APPS, ...st.apps.filter((a) => !APPS.includes(a))].map((a) => `<button type="button" class="chip${st.apps.includes(a) ? ' on' : ''}" data-app="${a}">${a}</button>`).join('')}${stHas() ? `<button type="button" class="chip st-pick">${ST.on ? '🔒 locked apps ›' : '🔒 turn on locking ›'}</button>` : ''}</div>
     </div>
     <div class="set-card row"><div class="lbl">sound</div><button type="button" class="tog${st.sound ? ' on' : ''}" data-tog="sound" aria-pressed="${st.sound}"><i></i></button></div>
@@ -2541,6 +2543,7 @@ function buildSettings(screen) {
     <div class="set-card"><div class="lbl">replay tutorial</div><div class="chips"><button type="button" class="chip" data-replay="app">📱 the app</button>${SHOW_PG ? '<button type="button" class="chip" data-replay="pg">🛝 playground game</button>' : ''}</div></div>
     <button type="button" class="set-card logout">log out</button>`;
   wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelectorAll('.lbl-lot').forEach((el) => startLot(el));   // 2026-12-23: a moving LottieFiles icon by each heading
   wrap.querySelectorAll('[data-daily]').forEach((b) => b.onclick = () => withPin(() => {
     const m = +b.dataset.daily, set = () => { st.daily = m; wallet.mins = Math.min(wallet.mins, tank()); saveWallet(); render(0); toast(`your time bar now holds ${fmtMins(st.daily)}`); };
     if (wallet.mins <= m) { set(); return; }
@@ -6637,7 +6640,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223185158';
+window.BUILD = '20261223185407';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
