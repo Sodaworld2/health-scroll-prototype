@@ -4206,7 +4206,7 @@ function buildArtSet(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pu-head"><h1>art time</h1><img src="img/capi/art.webp" alt=""></div>
-    <div class="set-card"><div class="lbl">how long will you draw?</div><div style="display:flex;align-items:center;gap:calc(10px * var(--k))"><input class="read-in art-mins" type="number" inputmode="numeric" min="1" max="240" value="${art.mins}" style="width:calc(110px * var(--k));text-align:center;font-size:calc(22px * var(--k));margin-top:calc(8px * var(--k))"><b style="font-size:calc(18px * var(--k));margin-top:calc(8px * var(--k))">mins</b></div></div>
+    <div class="set-card hw-card"><div class="lbl">how long will you draw?</div><span class="ob-lot hw-clock" data-lot="clock"></span><div style="display:flex;align-items:center;gap:calc(10px * var(--k))"><input class="read-in art-mins" type="number" inputmode="numeric" min="1" max="240" value="${art.mins}" style="width:calc(110px * var(--k));text-align:center;font-size:calc(22px * var(--k));margin-top:calc(8px * var(--k))"><b style="font-size:calc(18px * var(--k));margin-top:calc(8px * var(--k))">mins</b></div></div>
     <div class="set-card"><div class="lbl">how it works</div><p style="margin:calc(6px * var(--k)) 0 0;font-weight:600;line-height:1.5">📸 photo your blank page<br>✏️ draw till the timer ends (leave the app and it starts over)<br>📸 photo your drawing, get your coins</p></div>
     <button type="button" class="set-card cta go">photo my blank page</button>`;
   wrap.querySelector('.set-back').onclick = back;
@@ -4215,6 +4215,7 @@ function buildArtSet(screen) {
     const m = Math.round(+mi.value);
     if (!(m >= 1 && m <= 240)) { toast('type how many minutes (1 to 240) ✏️'); mi.focus(); return; }
     art.mins = m; mi.blur(); go('p44'); };
+  startLot(wrap.querySelector('.hw-clock'));   // 2026-12-23: the same ticking LottieFiles clock as homework
   screen.appendChild(wrap);
 }
 function buildArtTime(screen) {
@@ -4341,7 +4342,7 @@ Object.assign(ACTIONS, {
     if (art.phase !== 'after') {   // the "before" photo has to be a BLANK page (so you can't photo something already drawn)
       if (phone.querySelector('.check-veil, .modal-bg')) return null;
       if (p.paper < .6 || p.ink > .08) { window.photoNo = "that doesn't look like a blank page. photo an empty sheet of paper first"; window.photoDbg = `paper ${Math.round(p.paper * 100)}% (needs 60), lines ${Math.round(p.ink * 100)}% (max 8)`; return shoot('artset', 'art', false); }
-      art.before = p.ink; sfx('check'); toast('got it! now draw ✏️'); go('arttime'); return null;
+      art.before = p.ink; sfx('check'); toast('got it! now draw ✏️'); go('arttime'); buyPop('blank page ✓', 'img:art'); return null;
     }
     window.photoDbg = `paper ${Math.round(p.paper * 100)}% (needs 50), lines ${Math.round((art.before || 0) * 100)}% → ${Math.round(p.ink * 100)}% (needs +4)`;
     const ok = p.paper >= .5 && p.ink - (art.before ?? 0) >= .04;
@@ -6624,7 +6625,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223181138';
+window.BUILD = '20261223181408';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
