@@ -2807,7 +2807,7 @@ const vibe = (m) => m <= 45 ? 'chill' : m <= 105 ? 'regular' : m <= 225 ? 'serio
 const WHO = [["I'm a kid", 'kid'], ["I'm a grown-up", 'adult'], ['Grown-up setting up for my kid', 'parent'], ['Kid setting up with my grown-up', 'kidwith']];
 const ob = { who: null, hours: null, apps: [], daily: null, other: '', age: null, limit: null, feel: [], train: [] };
 // what you want to get better at → the app's exercises for it (2026-12-23: the user's "build a workout plan" idea, goals only, no body photo)
-const TRAIN = [['stronger arms', 'arms'], ['strong legs', 'legs'], ['abs + core', 'core'], ['more stamina', 'stamina'], ['faster + fitter', 'speed']];
+const TRAIN = [['less time on my phone', 'screen'], ['stronger arms', 'arms'], ['strong legs', 'legs'], ['abs + core', 'core'], ['more stamina', 'stamina'], ['faster + fitter', 'speed']];
 const TRAIN_EX = { arms: ['push ups', 'plank'], legs: ['squats', 'lunges'], core: ['sit ups', 'plank'], stamina: ['jumping jacks', 'burpees'], speed: ['high knees', 'shadow boxing'] };
 const trainEx = (goals) => [...new Set(goals.flatMap((g) => TRAIN_EX[g] || []))];
 // ---- quiet times (2026-12-23): when capi sends no reminders. Picked on start + finish wheels, like an alarm.
@@ -3021,7 +3021,7 @@ function buildOnboard(screen, id) {
   const REACT = {   // capi answers what you picked
     'ob-who': { kid: 'yay, a new friend! 🎉', adult: "nice! let's win back your time", parent: 'aww, a helper! your kid is lucky', kidwith: 'teamwork! 🤝' }[ob.who],
     'ob-hours': { 1.5: 'not bad at all! 👍', 3: "that's pretty normal. let's still win some back", 5: "oof, that's a lot 😬 we've got this", 7: "woah! okay, let's fix that together" }[ob.hours],
-    'ob-train': ob.train.length ? (ob.train.length >= 3 ? 'ooh, the full package! 💪' : 'great pick! capi will mix that into your plan 💪') : '',
+    'ob-train': ob.train.length ? (ob.train.length >= 3 ? 'ooh, the full package! 💪' : ob.train.length === 1 && ob.train[0] === 'screen' ? "that's what capi does best! 📵" : 'great pick! capi will mix that into your plan 💪') : '',
     'ob-apps': ob.apps.length ? (ob.apps.length >= 3 ? 'those are the sneaky ones 👀' : `got it. capi will keep an eye on ${ob.apps.length > 1 ? 'them' : 'that one'} 👀`) : '',
   }[id] || '';
   const V = {
@@ -6994,7 +6994,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223212142';
+window.BUILD = '20261223212411';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
