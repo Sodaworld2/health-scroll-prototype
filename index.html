@@ -2572,7 +2572,8 @@ const RW_CAPI = { p22: [5.5, 206, 305.5], p37: [18.5, 189.5, 289], p34: [0, 212.
 Object.entries(RW_CAPI).forEach(([id, v]) => STILL_LOT.add('rw-' + (v[3] || id)));
 // the progress page's drawn icons, cut out the same way (they only wiggle: taps go to the row under them). Market: stall + power-ups Capi.
 const RW_ICONS = { stats: [142.5, 228.5, 314.5, 400.5, 486.5].map((y, i) => [221.5, y, 65.5, 'st-' + (i + 1)]),
-  p23: [[124, 'art'], [202, 'ex-jumpingjacks'], [282, 'reading'], [360, 'rw-p37'], [438, 'phonedown']].map(([y, pic]) => [244, y + 5, 56, pic, 54]) };   // earn menu: a moving Capi on each button (5th = height)
+  p23: [[124, 'art'], [202, 'ex-jumpingjacks'], [282, 'reading'], [360, 'rw-p37'], [438, 'phonedown']].map(([y, pic]) => [244, y + 5, 56, pic, 54]),
+  p31: [[126, 'rw-p45'], [202, 'friends'], [278, 'art'], [354, 'homework']].map(([y, pic]) => [244, y + 4, 56, pic, 54]) };   // side quests menu   // earn menu: a moving Capi on each button (5th = height)
 ['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power', 'home-gear', 'streak-ice', 'cheer'].forEach((n) => STILL_LOT.add(n));
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
@@ -4157,6 +4158,7 @@ function buildArtTime(screen) {
   };
   const iv = setInterval(tick, 250); requestAnimationFrame(tick);
   num.onclick = () => { taps = [...taps.filter((t) => Date.now() - t < 700), Date.now()]; if (taps.length >= 3) { taps = []; art.end = Date.now() + 3000; toast('test: skipping to the end'); } };   // testing: 3 quick taps
+  wrap.insertAdjacentHTML('beforeend', '<img class="rd-capi" src="img/capi/art.webp" alt="">');   // 2026-12-23: a moving painting capi (stillLot)
   screen.appendChild(wrap);
 }
 document.addEventListener('visibilitychange', () => {
@@ -6520,7 +6522,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223170447';
+window.BUILD = '20261223170710';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
