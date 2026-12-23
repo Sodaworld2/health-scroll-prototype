@@ -128,7 +128,8 @@
   .modal .medal .mm-spark { position: absolute; inset: -18%; pointer-events: none; z-index: 4; }
   .report img.rp-pic { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(34px * var(--k)) !important; height: calc(34px * var(--k)) !important; object-fit: contain; pointer-events: none; }
   .report img.rp-pic + .still-lot { pointer-events: none; }
-  .ex-3 .ex-nm { grid-template-columns: auto 1fr; column-gap: calc(6px * var(--k)); } .ex-3 .ex-nm i { grid-column: 2; }
+  .ex-3 .ex-nm, .ex-pics .ex-nm { grid-template-columns: auto 1fr; column-gap: calc(6px * var(--k)); } .ex-3 .ex-nm i, .ex-pics .ex-nm i { grid-column: 2; }
+  .rp-sub .ob-lot.sub-flame { display: inline-block; vertical-align: middle; width: calc(20px * var(--k)); height: calc(20px * var(--k)); margin: calc(-6px * var(--k)) calc(2px * var(--k)) calc(-4px * var(--k)) 0; }
   .ex-3 .ex-row.ex-hd b { font-size: calc(11px * var(--k)); text-align: right; }
   .ex-nm .ex-pic { grid-row: span 2; width: calc(32px * var(--k)) !important; height: calc(32px * var(--k)) !important; object-fit: contain; position: relative; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
@@ -3120,8 +3121,8 @@ function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
       <div class="ex-row"><span class="ex-nm">${exPic(x)}${x}<i>${exUnit(x)}</i></span><b>${exNum(x, wk[x]?.n || 0)}</b><b>${exNum(x, mo[x]?.n || 0)}</b><b>${exNum(x, all[x].n)}</b></div>`).join('')}</div>`;
   }
   const td = exTotals(t0, t0), names = exOrder(Object.keys(td));
-  const ex = names.length ? `<p class="ex-h">each exercise today</p><div class="set-card ex-tbl">${names.map((x) => `
-      <div class="ex-row"><span class="ex-nm">${x}<i>${td[x].sets}× · ${exUnit(x)}</i></span><b>${exNum(x, td[x].n)}</b></div>`).join('')}</div>` : '';
+  const ex = names.length ? `<p class="ex-h">each exercise today</p><div class="set-card ex-tbl ex-pics">${names.map((x) => `
+      <div class="ex-row"><span class="ex-nm">${exPic(x)}${x}<i>${td[x].sets}× · ${exUnit(x)}</i></span><b>${exNum(x, td[x].n)}</b></div>`).join('')}</div>` : '';
   const when = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const feed = (wallet.stats.log || []).filter((e) => e.d === t0 && e.t).map((e) => {
     const say = isEx(e) ? `${exNum(exOf(e), e.n)} ${exOf(e) === 'plank' ? 'plank' : exOf(e)} 💪` : LOG_SAY[e.k]?.(e.n);
@@ -3130,7 +3131,8 @@ function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
   return ex + (feed.length ? `<p class="ex-h">your day</p><div class="set-card ex-tbl ex-feed">${feed.join('')}</div>` : '');
 }
 // 2026-12-23: a moving Capi picture on the other report cards (each has a LottieFiles loop via stillLot)
-const RP_PIC = { workout: 'ex-jumpingjacks', workouts: 'ex-jumpingjacks', read: 'reading', 'best workout': 'ex-pushups', question: 'think' };
+const RP_PIC = { workout: 'ex-jumpingjacks', workouts: 'ex-jumpingjacks', read: 'reading', 'best workout': 'ex-pushups', question: 'think',
+  reps: 'ex-squats', steps: 'rw-p37', 'side quest': 'art', 'side quests': 'art' };   // the last 4 are on the today screen
 function buildReport(screen, id) {
   if (id === 'today') return buildToday(screen);
   const weekly = id === 'weekly', st = wallet.stats, w = weekStats();
@@ -3173,14 +3175,15 @@ function buildToday(screen) {
   wrap.innerHTML = `
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pu-head"><h1>today</h1><img src="img/capi/report.webp" alt=""></div>
-    <p class="rp-sub">${nameDay}${streakDays() ? ` · 🔥 ${pl(streakDays(), 'day', 'days')} in a row` : ''}</p>
-    <div class="rp-grid">${cards.map(([v, l, hint]) => `<div class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}</div>`).join('')}</div>
+    <p class="rp-sub">${nameDay}${streakDays() ? ` · <span class="ob-lot sub-flame" data-lot="flame"></span>${pl(streakDays(), 'day', 'days')} in a row` : ''}</p>
+    <div class="rp-grid">${cards.map(([v, l, hint]) => `<div class="set-card rp"><b>${v}</b><span>${l}</span>${hint ? `<i>${hint}</i>` : ''}${l === 'earned' ? '<span class="ob-lot rp-lot" data-lot="hourglass"></span>' : RP_PIC[l] ? `<img class="rp-pic" src="img/capi/${RP_PIC[l]}.webp" alt="">` : ''}</div>`).join('')}</div>
     ${exSection('today')}
     ${empty ? `<p class="rp-sub">nothing yet today. do an exercise, read or a side quest and it shows up here</p><button type="button" class="set-card cta">earn time</button>` : ''}
     <div class="rp-links"><button type="button" class="set-card cta alt" data-to="weekly">this week</button><button type="button" class="set-card cta alt" data-to="alltime">all time</button></div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('[data-to]').forEach((b) => b.onclick = () => setTimeout(() => go(b.dataset.to), 90));
   wrap.querySelector('.cta:not(.alt)')?.addEventListener('click', () => go('p23'));
+  wrap.querySelectorAll('.rp-lot, .sub-flame').forEach((el) => startLot(el));   // 2026-12-23: LottieFiles hourglass + streak flame
   screen.appendChild(wrap);
 }
 // ---- share my progress: a card of your stats + Capi, and a share button ----
@@ -6595,7 +6598,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223174219';
+window.BUILD = '20261223174513';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
