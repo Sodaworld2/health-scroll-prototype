@@ -113,6 +113,7 @@
   .bp-stage { position: relative; width: calc(120px * var(--k)); height: calc(120px * var(--k)); } .bp-main, .bp-spark { position: absolute; inset: 0; pointer-events: none; } .bp-spark { inset: -20%; }
   @keyframes bpIn { from { scale: .6; opacity: 0; } }
   .box-stage { position: relative; } .box-spark { position: absolute; inset: -25%; pointer-events: none; }
+  .pro-hero { position: relative; } .pro-spark { position: absolute; left: 50%; top: 50%; width: calc(230px * var(--k)); height: calc(230px * var(--k)); translate: -50% -50%; pointer-events: none; z-index: 3; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -2622,6 +2623,7 @@ function stillLot(img) {
   let Lp = 0;
   anim.addEventListener('DOMLoaded', () => { place(); img.classList.add('lot-on'); Lp = anim.animationData.hsLoop || 0; if (Lp) anim.playSegments([0, Lp], true); });
   if (img.classList.contains('rw-capi')) anim.addEventListener('DOMLoaded', () => lotFollow(anim, box, [...img.parentElement.querySelectorAll('.read-clock, .steps-num')]));
+  if (img.closest('.pro-hero')) anim.addEventListener('DOMLoaded', () => lotFollow(anim, box, [...img.parentElement.querySelectorAll('.crown')]));   // the premium diamond stays on his head
   anim.addEventListener('data_failed', () => { box.remove(); stillAnims.delete(anim); img.classList.remove('lot-on'); });
   const ages = img.closest('.ob-ages');
   (ages || img).addEventListener('click', () => {
@@ -2634,7 +2636,7 @@ function stillLot(img) {
 function lotFollow(anim, box, els) {
   const svg = box.querySelector('svg'), pic = [...box.querySelectorAll('image, use')].find((e) => !e.closest('defs'));   // lottie keeps a hidden copy in <defs>
   if (!els.length || !svg || !pic) return;
-  els.forEach((e) => { e.style.zIndex = 3; });
+  els.forEach((e) => { e.style.zIndex = 3; const r = getComputedStyle(e).rotate; e._rot0 = r && r !== 'none' ? r : '0deg'; });
   const rel = () => DOMMatrix.fromMatrix(svg.getScreenCTM()).inverse().multiply(DOMMatrix.fromMatrix(pic.getScreenCTM()));
   let r0 = null;
   anim.addEventListener('enterFrame', () => {
@@ -2646,7 +2648,7 @@ function lotFollow(anim, box, els) {
       const ox = el.offsetLeft + el.offsetWidth / 2, oy = el.offsetTop + el.offsetHeight / 2;
       const M = new DOMMatrix().translate(-ox, -oy).multiply(D).translate(ox, oy);
       const sx = Math.hypot(M.a, M.b), sy = (M.a * M.d - M.b * M.c) / sx;
-      el.style.translate = `${M.e}px ${M.f}px`; el.style.rotate = `${Math.atan2(M.b, M.a)}rad`; el.style.scale = `${sx} ${sy}`;
+      el.style.translate = `${M.e}px ${M.f}px`; el.style.rotate = `calc(${el._rot0} + ${Math.atan2(M.b, M.a)}rad)`; el.style.scale = `${sx} ${sy}`;
     }
   });
 }
@@ -4533,7 +4535,7 @@ function buildPro(screen) {
   const plan = planOf(), T = PLANS[proTier], money = (n) => 'R' + Math.round(n).toLocaleString('en-ZA');
   const hasPlan = plan === 'premium' || plan === proTier;
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="close"><svg viewBox="0 0 40 40"><path d="M11 11 L29 29 M29 11 L11 29" stroke="#1C2024" stroke-width="5.5" stroke-linecap="round"/></svg></button>
-    <div class="pro-hero">${proTier === 'premium' ? `<span class="crown dia">${DIAMOND_SVG}</span>` : ''}<img src="${proTier === 'premium' ? 'img/ob/cheer.webp' : 'img/capi/king.webp'}" alt=""></div>
+    <div class="pro-hero">${proTier === 'premium' ? `<span class="crown dia">${DIAMOND_SVG}</span>` : ''}<img src="${proTier === 'premium' ? 'img/capi/cheer.webp' : 'img/capi/king.webp'}" alt=""><div class="ob-lot pro-spark" data-lot="sparkles"></div></div>
     <h1>health scroll ${T.name}</h1>
     <div class="tiers">${['pro', 'premium'].map((t) => `<button type="button" class="tier${t === proTier ? ' on' : ''} ${t}" data-t="${t}">${PLANS[t].icon} ${t}</button>`).join('')}</div>
     <p class="pro-sub">earning time is always free. plans are just extras.</p>
@@ -4555,6 +4557,7 @@ function buildPro(screen) {
     try { localStorage.setItem('hs-look', JSON.stringify(look)); } catch (e) {}
     if (!hasOutfit(equipped)) { equipped = 'default'; try { localStorage.setItem('hs-outfit', equipped); } catch (e) {} } saveWallet(); render(0); });
   wrap.querySelector('.pro-later')?.addEventListener('click', back);
+  startLot(wrap.querySelector('.pro-spark'));   // 2026-12-23: sparkles around the king / premium Capi (both Capis move via stillLot)
   screen.appendChild(wrap);
 }
 // ---- friends ----
@@ -6547,7 +6550,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223171351';
+window.BUILD = '20261223171638';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
