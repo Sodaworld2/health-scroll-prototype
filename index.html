@@ -1227,6 +1227,7 @@
   .gear-btn { position: absolute; z-index: 4; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; border-radius: 50%; }
   .gear-btn:active { background: rgba(28, 32, 36, .08); }
   .streak-btn svg { width: auto; display: block; }
+  .streak-btn .sb-flame { flex: none; pointer-events: none; } .streak-btn .sb-flame svg { width: 100% !important; height: 100% !important; }
   .streak-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--glow, #236225) !important; }
   .balance { position: absolute; z-index: 1; pointer-events: none; display: flex; width: max-content; align-items: center; box-sizing: border-box; background: #fff;
     border: 1px solid #1C2024; color: #1C2024; font-family: Inter, -apple-system, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -2528,7 +2529,7 @@ const RW_CAPI = { p22: [5.5, 206, 305.5], p37: [18.5, 189.5, 289], p34: [0, 212.
 Object.entries(RW_CAPI).forEach(([id, v]) => STILL_LOT.add('rw-' + (v[3] || id)));
 // the progress page's drawn icons, cut out the same way (they only wiggle: taps go to the row under them). Market: stall + power-ups Capi.
 const RW_ICONS = { stats: [142.5, 228.5, 314.5, 400.5, 486.5].map((y, i) => [221.5, y, 65.5, 'st-' + (i + 1)]) };
-['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power'].forEach((n) => STILL_LOT.add(n));
+['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power', 'home-gear'].forEach((n) => STILL_LOT.add(n));
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
   const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z0-9-]+)\.webp/)?.[1];
@@ -6136,14 +6137,15 @@ function render(dir) {
     // streak button, top left (mirrors the gear)
     const sb = document.createElement('button');
     sb.type = 'button'; sb.className = 'streak-btn';
-    sb.innerHTML = `${FLAME}<span>${streakDays()}</span>`;
+    sb.innerHTML = `<div class="ob-lot sb-flame" data-lot="flame" style="width:${58 * k}px;height:${58 * k}px;margin:${-12 * k}px ${-12 * k}px ${-12 * k}px ${-10 * k}px"></div><span>${streakDays()}</span>`;   // the LottieFiles flame (2026-12-23)
     sb.setAttribute('aria-label', `streak: ${streakDays()} days`);
     Object.assign(sb.style, { left: 14 * k + 'px', top: 26 * k + 'px', height: 48 * k + 'px', padding: `0 ${12 * k}px 0 ${8 * k}px`, gap: 4 * k + 'px',
       fontSize: 26 * k + 'px', borderWidth: Math.max(1.5, 1.2 * k) + 'px', borderRadius: 14 * k + 'px', boxShadow: `0 ${4 * k}px 0 var(--glow, #236225)` });
-    sb.querySelector('svg').style.height = 34 * k + 'px';
+    startLot(sb.querySelector('.sb-flame'));
     sb.onclick = () => go('streak');
     content.appendChild(sb);
     requestAnimationFrame(() => { const tp = content.querySelector('.top-pills'); if (tp) tp.style.left = sb.offsetLeft + sb.offsetWidth + 6 * k + 'px'; });
+    layer('img/capi/home-gear.webp', [230, 24.5, 56], 'home-gear');   // the cog, cut out of home_ui so it can turn (img/lottie/still/home-gear.json)
     // settings cog: a real button over the drawn cog (big, on top of every layer)
     const gb = document.createElement('button');
     gb.type = 'button'; gb.className = 'gear-btn'; gb.setAttribute('aria-label', 'settings');
@@ -6462,7 +6464,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223162912';
+window.BUILD = '20261223163315';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
