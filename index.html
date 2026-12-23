@@ -1590,8 +1590,8 @@
        right now (set by syncEdges), so there are no green bars cutting the page off (2026-12-05) */
     html.edges, html.edges body, html.edges #stage { background: linear-gradient(var(--edge-top) 50%, var(--edge-bot) 50%) !important; }
     /* a tablet: the app sits in the middle, the space beside it is plain sage (the split top/bottom colours made big blocks there) */
-    html.tablet, html.tablet body, html.tablet #stage { background: #6C7D5B !important; }
-    html.tablet #phone { box-shadow: 0 0 0 1.5px rgba(28, 32, 36, .25), 0 10px 40px rgba(0, 0, 0, .18); }
+    html.tablet, html.tablet body { background: #6C7D5B !important; }
+    html.tablet #stage { background: var(--side-l, #6C7D5B) left / 50% 100% no-repeat, var(--side-r, #6C7D5B) right / 50% 100% no-repeat, #6C7D5B !important; }
   }
   @media (max-width: 640px), (pointer: coarse) and (hover: none) { .bar { display: none; } }
   /* admin panel on the phone (2026-12-12): the test buttons in #help are hidden on small screens, so a small tab on the
@@ -6990,7 +6990,7 @@ function render(dir) {
   }
   if (keepScroll) { const sc = phone.querySelector('.scroll'); sc.scrollTop = keepScroll; sc.dispatchEvent(new Event('scroll')); }
   phone.querySelectorAll(':scope > .toast').forEach(placeToast);   // a toast that stayed up: move it to its spot on this screen
-  syncEdges(); setTimeout(syncEdges, 350);   // and again once the glide has finished / pictures have loaded
+  syncEdges(); setTimeout(syncEdges, 350); setTimeout(syncEdges, 800);   // and again once the glide has finished / pictures have loaded
 }
 
 function go(to) {
@@ -7081,7 +7081,9 @@ function colourAt(x, y) {
     if (el.tagName === 'IMG') { const r = el.getBoundingClientRect(); const c = r.height && pixelAt(el, (x - r.left) / r.width, (y - r.top) / r.height); if (c) return c; continue; }
     const cs = getComputedStyle(el);
     // a gradient painted over the colour (e.g. the home page's cream): use its first colour
-    const gi = cs.backgroundImage !== 'none' && cs.backgroundImage.match(/gradient\([^r]*?(rgba?\([^)]+\))/);
+    let gi = cs.backgroundImage !== 'none' && cs.backgroundImage.match(/gradient\([^r]*?(rgba?\([^)]+\))/);
+    // the gradient only covers its background-size (home: the sky): below that it's the plain colour (the ground)
+    if (gi && cs.backgroundRepeat.includes('no-repeat')) { const gh = parseFloat(cs.backgroundSize.split(' ')[1]); if (gh && y - el.getBoundingClientRect().top > gh) gi = null; }
     const bg = gi ? gi[1] : cs.backgroundColor, m = bg.match(/rgba?\(([^)]+)\)/);
     if (m) { const v = m[1].split(',').map(Number); if (v.length < 4 || v[3] > .5) return bg; }
   }
@@ -7097,6 +7099,14 @@ function syncEdges() {
     const top = colourAt(x, r.top + 1), bot = colourAt(x, r.bottom - 2);
     const st = document.documentElement.style;
     st.setProperty('--edge-top', top || '#6C7D5B'); st.setProperty('--edge-bot', bot || top || '#6C7D5B');
+    // a tablet held sideways: the space beside the app carries on whatever is at the app's edge, row by row
+    // (cream sky, green hill, the tab bar…), so the screen looks filled edge to edge
+    if (document.documentElement.classList.contains('tablet') && r.left > 4) {
+      const N = 40, side = (x) => { let prev = top || '#6C7D5B'; const stops = [];
+        for (let i = 0; i < N; i++) { const c = colourAt(x, r.top + (i + .5) * r.height / N) || prev; prev = c; stops.push(`${c} ${i / N * 100}%`, `${c} ${(i + 1) / N * 100}%`); }
+        return `linear-gradient(${stops.join(',')})`; };
+      st.setProperty('--side-l', side(r.left + 2)); st.setProperty('--side-r', side(r.right - 3));
+    }
     let meta = document.querySelector('meta[name="theme-color"]'); if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
     meta.content = top || '#6C7D5B';
   });
@@ -7112,7 +7122,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223213357';
+window.BUILD = '20261223215242';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
