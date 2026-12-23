@@ -126,7 +126,8 @@
   .tp-stage { position: relative; width: calc(140px * var(--k)); height: calc(150px * var(--k)); }
   @keyframes tpIn { from { opacity: 0; } }
   .cprev .cp-hearts { position: absolute; left: calc(10px * var(--k)); top: calc(196px * var(--k) - 2px); display: flex; gap: calc(6px * var(--k)); top: auto; bottom: calc(12px * var(--k)); z-index: 1; }
-  .cprev .cp-hearts svg { width: calc(26px * var(--k)); }
+  .cprev .cp-hearts svg { width: calc(26px * var(--k)); animation: beat 2.4s ease-in-out infinite; }   /* same beat as the home hearts */
+  .cprev .cp-hearts svg:nth-child(2) { animation-delay: .12s; } .cprev .cp-hearts svg:nth-child(3) { animation-delay: .24s; } .cprev .cp-hearts svg:nth-child(4) { animation-delay: .36s; }
   .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(6px * var(--k)); margin-top: calc(6px * var(--k)); }
   .sw { display: grid; justify-items: center; gap: calc(4px * var(--k)); background: none; border: 0; padding: 0; cursor: pointer; font: 600 calc(11px * var(--k))/1.1 Inter, sans-serif; color: #1C2024; text-align: center; }
   .sw i { width: 100%; aspect-ratio: 1; border-radius: calc(10px * var(--k)); border: calc(1.5px * var(--k)) solid #1C2024; box-shadow: 0 calc(3px * var(--k)) 0 var(--glow, #236225); }
@@ -2047,9 +2048,9 @@ function askBuy(kind, key, el) {
     }
     if (isLook) {
       sfx('buy'); wallet.coins -= price; (wallet.owned[lk] ||= []).push(lkey); saveWallet();
-      look[lk] = lkey; saveLook(); applyGlow(); render(0);
+      look[lk] = lkey; saveLook(); applyGlow(); window.custCheer = 1; render(0);
       phone.querySelector('.coins')?.classList.add('pop');
-      toast(lk === "glow" || lk === "scroll" ? `your ${lookName(lk, lkey)} is on!` : `the ${lookName(lk, lkey)} is on your home!`);
+      toast(lk === "glow" || lk === "scroll" ? `your ${lookName(lk, lkey)} is on!` : `the ${lookName(lk, lkey)} is on your home!`); buyPop('new look!', 'sparkles');
       return;
     }
     if (isMatch) { applyMatch(); return; }
@@ -2949,7 +2950,7 @@ const BRUSH = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 5 L35 14
   <path d="M11 20 L20 29 C18 35 11 37 5 35 C8 32 6 27 11 20 Z" fill="#30A46C" stroke="#1C2024" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
 function useLook(kind, key, el) {
   if (!owns(kind, key)) { askBuy('look', kind + ':' + key, el); return; }
-  look[kind] = key; saveLook(); applyGlow(); render(0);
+  look[kind] = key; saveLook(); applyGlow(); window.custCheer = 1; render(0);   // capi in the preview cheers for his new look
 }
 // match capi: the sky + land made for the outfit he's wearing
 function matchInfo() {
@@ -2974,8 +2975,8 @@ function applyMatch() {
   sfx('buy'); wallet.coins -= m.cost;
   if (!owns('bg', m.bg)) (wallet.owned.bg ||= []).push(m.bg);
   if (!owns('land', m.land)) (wallet.owned.land ||= []).push(m.land);
-  look.bg = m.bg; look.land = m.land; saveWallet(); saveLook(); render(0);
-  toast(`home matched to ${matchWho()}!`);
+  look.bg = m.bg; look.land = m.land; saveWallet(); saveLook(); window.custCheer = 1; render(0);
+  toast(`home matched to ${matchWho()}!`); buyPop('home matched!', 'sparkles');
 }
 function buildCustomize(screen) {
   const wrap = document.createElement('div');
@@ -3014,7 +3015,8 @@ function buildCustomize(screen) {
   wrap.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => useLook('glow', b.dataset.g, b));
   wrap.querySelectorAll('[data-sb]').forEach((b) => b.onclick = () => useLook('scroll', b.dataset.sb, b));
   wrap.querySelector('.cta').onclick = () => go('closet');
-  { const cc = wrap.querySelector(".cp-capi"), t = capiRig(cc, equipped, [8, 0, 84]); cc.onclick = t; }   // 2026-12-23: Capi sways in the preview, tap = his trick (the cog turns via stillLot)
+  { const cc = wrap.querySelector(".cp-capi"), t = capiRig(cc, equipped, [8, 0, 84]); cc.onclick = t;
+    if (window.custCheer) { window.custCheer = 0; setTimeout(() => cc.isConnected && t(), 350); } }   // 2026-12-23: Capi sways in the preview, tap = his trick (the cog turns via stillLot)
   screen.appendChild(wrap);
 }
 // ---- time's up: sad capi, which apps are locked, and how to get time back ----
@@ -6559,7 +6561,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223172516';
+window.BUILD = '20261223172720';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
