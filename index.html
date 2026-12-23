@@ -132,6 +132,7 @@
   .rp-sub .ob-lot.sub-flame { display: inline-block; vertical-align: middle; width: calc(20px * var(--k)); height: calc(20px * var(--k)); margin: calc(-6px * var(--k)) calc(2px * var(--k)) calc(-4px * var(--k)) 0; }
   .ex-3 .ex-row.ex-hd b { font-size: calc(11px * var(--k)); text-align: right; }
   .ex-nm .ex-pic { grid-row: span 2; width: calc(32px * var(--k)) !important; height: calc(32px * var(--k)) !important; object-fit: contain; position: relative; }
+  .rc-spark { position: absolute; translate: -50% -50%; pointer-events: none; z-index: 6; }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -2652,6 +2653,7 @@ function stillLot(img) {
   if (img.closest('.pro-hero')) anim.addEventListener('DOMLoaded', () => lotFollow(anim, box, [...img.parentElement.querySelectorAll('.crown')]));   // the premium diamond stays on his head
   anim.addEventListener('data_failed', () => { box.remove(); stillAnims.delete(anim); img.classList.remove('lot-on'); });
   const ages = img.closest('.ob-ages');
+  img._trick = () => { if (Lp) anim.playSegments([[Lp, anim.animationData.op - 1], [0, Lp]], true); };   // play the trick from code (camera cheer)
   (ages || img).addEventListener('click', () => {
     if (!Lp || (ages && box.style.opacity !== '1')) return;
     anim.playSegments([[Lp, anim.animationData.op - 1], [0, Lp]], true);
@@ -6153,6 +6155,8 @@ function render(dir) {
     Object.assign(pal.querySelector('img').style, { position: 'absolute', left: 0, top: 0, width: 70 * k + 'px', height: 'auto' });
     Object.assign(pal.querySelector('.cheer-say').style, { position: 'absolute', left: 72 * k + 'px', top: 14 * k + 'px', fontSize: 15 * k + 'px', padding: `${6 * k}px ${12 * k}px`, borderRadius: 14 * k + 'px' });
     content.appendChild(pal);
+    const repSpark = () => { if (!c.isConnected) return; const sp = document.createElement('div'); sp.className = 'ob-lot rc-spark'; sp.dataset.lot = 'sparkles';
+      Object.assign(sp.style, { left: '50%', top: (22 + 33) * k + 'px', width: 200 * k + 'px', height: 120 * k + 'px' }); content.appendChild(sp); startLot(sp); setTimeout(() => sp.remove(), 1800); };
     const best = (sec ? wallet.stats.bestPlank : wallet.stats.bestReps) || 0, word = window.exercise === 'shadow boxing' ? 'punch' : 'rep';
     let palT = 0;
     const cheer = (n) => {
@@ -6161,6 +6165,7 @@ function render(dir) {
         : best && n === best + 1 ? 'new record! 🏆' : n === 1 ? `first ${word}! 🎉` : n % 5 === 0 ? pick(["you're doing so good!", 'keep it up 💪', 'so strong!', 'look at you go!', "you're on fire 🔥"]) : null;
       if (!line || !pal.isConnected) return;
       pal.querySelector('.cheer-say').textContent = line; pal.classList.remove('talk'); void pal.offsetWidth; pal.classList.add('talk');
+      pal.querySelector('img')._trick?.(); repSpark();   // 2026-12-23: Capi does his flip and sparkles burst round the count
       clearTimeout(palT); palT = setTimeout(() => pal.classList.remove('talk'), 2400);
     };
     const bump = () => { n++; window.repsDone = n; show(); drawRing(); cheer(n); sfx('tap', sec ? (n % 5 ? 0 : 7) : (n - 1) % 12); if (sec && n === GOAL) toast('45 second plank! keep going'); if (!sec) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); bigPop(content, n); } try { navigator.vibrate?.(sec ? 0 : 18); } catch (e) {} };   // rep pitch climbs like a combo, plank ticks
@@ -6598,7 +6603,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223174513';
+window.BUILD = '20261223174728';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
