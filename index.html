@@ -517,6 +517,37 @@
     font: 500 calc(16px * var(--k)) Fredoka, sans-serif; color: #1C2024; cursor: pointer; }
   .qt-sw .tog { display: block; flex: none; }
   .set.quiet { gap: calc(12px * var(--k)); }
+  /* the chat with capi looks like a messaging app (the user: "more like whatsapp"), in HS colours */
+  .set.ob[data-id="ob-hi"] { padding: 0; background: #F3EBDD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23E2D5BE' stroke-width='2'%3E%3Ccircle cx='15' cy='15' r='6'/%3E%3Cpath d='M60 10 q5 -6 10 0 q5 -6 10 0 q0 8 -10 14 q-10 -6 -10 -14z'/%3E%3Cpath d='M20 60 l6 -10 l6 10 z'/%3E%3Cpath d='M62 62 q8 -10 16 0 M66 70 h8'/%3E%3C/g%3E%3C/svg%3E") repeat; background-size: calc(90px * var(--k)); }
+  [data-id="ob-hi"] .ob-top, [data-id="ob-hi"] .ob-foot { display: none; }
+  [data-id="ob-hi"] .ob-mid { padding: 0; gap: 0; }
+  .wa-head { display: flex; align-items: center; gap: calc(8px * var(--k)); background: #236225; padding: calc(12px * var(--k)) calc(12px * var(--k)) calc(10px * var(--k)) calc(6px * var(--k)); color: #fff; flex: none; }
+  .wa-back { all: unset; cursor: pointer; width: calc(30px * var(--k)); height: calc(30px * var(--k)); display: grid; place-items: center; }
+  .wa-back svg { width: calc(24px * var(--k)); height: calc(24px * var(--k)); }
+  .wa-head img { width: calc(42px * var(--k)); height: calc(42px * var(--k)); border-radius: 50%; background: #FDF2DE; object-fit: contain; padding: calc(2px * var(--k)); box-sizing: border-box; flex: none; }
+  .wa-who { flex: 1; display: grid; line-height: 1.15; } .wa-who b { font-size: calc(18px * var(--k)); color: #fff; } .wa-st { font-size: calc(13px * var(--k)); color: #D7EEDD; }
+  .wa-ic { width: calc(24px * var(--k)); height: calc(24px * var(--k)); flex: none; margin-left: calc(10px * var(--k)); }
+  .wa-prog { height: calc(4px * var(--k)); background: rgba(35, 98, 37, .2); flex: none; } .wa-prog i { display: block; height: 100%; background: #30A46C; }
+  [data-id="ob-hi"] .chat-log { padding: calc(8px * var(--k)) calc(12px * var(--k)); gap: calc(3px * var(--k)); }
+  .wa-day { align-self: center; background: #FDF2DE; color: #4b5446; font-size: calc(12px * var(--k)); padding: calc(3px * var(--k)) calc(10px * var(--k)); border-radius: calc(8px * var(--k)); box-shadow: 0 1px 1px rgba(0,0,0,.08); margin-bottom: calc(6px * var(--k)); }
+  [data-id="ob-hi"] .cb { border: 0; border-radius: calc(10px * var(--k)); box-shadow: 0 1px 1px rgba(0, 0, 0, .14); padding: calc(6px * var(--k)) calc(9px * var(--k)) calc(6px * var(--k)) calc(11px * var(--k));
+    font-size: calc(16px * var(--k)); position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: calc(8px * var(--k)); }
+  [data-id="ob-hi"] .cb.tail { margin-top: calc(6px * var(--k)); border-top-left-radius: 0; }
+  [data-id="ob-hi"] .cb.tail::before { content: ''; position: absolute; top: 0; left: calc(-7px * var(--k)); width: calc(8px * var(--k)); height: calc(10px * var(--k)); background: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  [data-id="ob-hi"] .cb.me { background: #D9F5C8; color: #1C2024; }
+  [data-id="ob-hi"] .cb.me.tail { border-top-left-radius: calc(10px * var(--k)); border-top-right-radius: 0; }
+  [data-id="ob-hi"] .cb.me.tail::before { left: auto; right: calc(-7px * var(--k)); background: #D9F5C8; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .cb-t { margin-left: auto; font-size: calc(11px * var(--k)); color: #7a8580; line-height: 1; padding-top: calc(4px * var(--k)); white-space: nowrap; }
+  .cb-t .tick { font-style: normal; color: #30A46C; letter-spacing: -.25em; margin-left: calc(2px * var(--k)); }
+  [data-id="ob-hi"] .cb.dots { padding-block: calc(11px * var(--k)); }
+  [data-id="ob-hi"] .chat-chips { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; min-height: calc(50px * var(--k)); padding: calc(6px * var(--k)) calc(12px * var(--k)); }
+  [data-id="ob-hi"] .chip-r { box-shadow: 0 calc(3px * var(--k)) 0 #236225; border-color: #30A46C; }
+  .wa-bar { display: flex; align-items: center; gap: calc(8px * var(--k)); padding: calc(6px * var(--k)) calc(8px * var(--k)) calc(14px * var(--k)); flex: none; }
+  .wa-in { flex: 1; display: flex; align-items: center; gap: calc(8px * var(--k)); background: #fff; border-radius: 999px; padding: calc(9px * var(--k)) calc(12px * var(--k)); box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+  .wa-in em { flex: 1; font-style: normal; font-size: calc(15px * var(--k)); color: #8C958A; }
+  .wa-in svg { width: calc(22px * var(--k)); height: calc(22px * var(--k)); flex: none; }
+  .wa-mic { width: calc(44px * var(--k)); height: calc(44px * var(--k)); border-radius: 50%; background: #30A46C; display: grid; place-items: center; flex: none; box-shadow: 0 1px 1px rgba(0,0,0,.15); }
+  .wa-mic svg { width: calc(22px * var(--k)); height: calc(22px * var(--k)); }
   /* training program */
   .tr-focus { display: flex; align-items: center; gap: calc(12px * var(--k)); background: #E6F4EA; }
   .tr-focus img { width: calc(46px * var(--k)); height: calc(46px * var(--k)); border-radius: 50%; background: #FDF2DE; border: calc(1.5px * var(--k)) solid #1C2024; object-fit: contain; padding: calc(2px * var(--k)); box-sizing: border-box; flex: none; }
@@ -3089,7 +3120,16 @@ function buildOnboard(screen, id) {
   }[id] || '';
   const V = {
     'ob-who': [art('capi/friends.webp', 150), 'Who is setting up?', 'so capi knows who he is talking to', `<div class="ob-list">${WHO.map(([t, w]) => opt(ob.who === w, `data-who="${w}"`, t)).join('')}</div>`, 'continue', ob.who == null],
-    'ob-hi': ['', '', '', `<div class="chat-head"><img src="img/ob/head-sm.webp" alt=""><div><b>Capi</b><span>online</span></div></div><div class="chat-log" aria-live="polite"></div><div class="chat-chips"></div>`, "let's go"],
+    'ob-hi': ['', '', '', `<div class="wa-head"><button type="button" class="wa-back" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <img src="img/ob/head-sm.webp" alt=""><div class="wa-who"><b>Capi</b><span class="wa-st">online</span></div>
+        <svg class="wa-ic" viewBox="0 0 28 24" aria-hidden="true"><rect x="2" y="6" width="16" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M18 10.5 L25 6.5 V17.5 L18 13.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+        <svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5 L9.5 3.5 L11 8 L8.8 9.6 C9.8 11.8 12.2 14.2 14.4 15.2 L16 13 L20.5 14.5 V17.5 C20.5 19 19 20.5 17.5 20.5 C10 20 4 14 3.5 6.5 C3.5 5 5 3.5 6.5 3.5 Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+      <div class="wa-prog"><i style="width:${(i + 1) / OB.length * 100}%"></i></div>
+      <div class="chat-log" aria-live="polite"><div class="wa-day">today</div></div><div class="chat-chips"></div>
+      <div class="wa-bar"><span class="wa-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#7a8580" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="#7a8580"/><circle cx="15" cy="10" r="1.3" fill="#7a8580"/><path d="M8 14.5 Q12 18 16 14.5" fill="none" stroke="#7a8580" stroke-width="2" stroke-linecap="round"/></svg><em>tap a reply above</em>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13 L14 7 A3 3 0 0 1 18 11 L11 18 A5 5 0 0 1 4 11 L10 5" fill="none" stroke="#7a8580" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="#7a8580" stroke-width="2"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="#7a8580" stroke-width="2"/><path d="M8 7 L9.5 4.5 H14.5 L16 7" fill="none" stroke="#7a8580" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <span class="wa-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11 A6 6 0 0 0 18 11 M12 17 V21" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span></div>`, "let's go"],
     'ob-feel': ['', forKid ? 'Does this sound like your kid?' : 'Does this sound like you?', '', '<div class="feel-host"></div>', 'continue', true],
     'ob-train': ['', forKid ? 'What should your kid get better at?' : 'What do you want to get better at?', 'pick as many as you like. capi builds your workout plan',
       `<div class="ob-list">${TRAIN.map(([t, g]) => opt(ob.train.includes(g), `data-tr="${g}"`, t)).join('')}</div>`, 'continue', !ob.train.length],
@@ -3139,23 +3179,27 @@ function buildOnboard(screen, id) {
       [['does your kid pick up their phone "for one sec"', '…and then an hour is gone?'], ['yep, all the time', 'sometimes']],
       [["don't worry, it's not their fault", 'apps are made to keep everyone scrolling'], ['wait, what?', "that's sneaky"]],
       [["so here's the deal:", 'they move, read or go outside → they earn coins', 'coins buy their scroll time 🪙'], ["i'm in!"]],
-      [["yay! let's set it up 🎉"], null]] : [
+      [["yay! let's set it up 🎉"], ["let's go! 🎉"]]] : [
       [["hey! i'm capi 👋", 'quick question…'], ['ok?']],
       [['you pick up your phone "for one sec"', '…and then an hour is gone?'], ["yep, that's me 😅", 'sometimes']],
       [["don't worry, it's not your fault", 'apps are made to keep you scrolling'], ['wait, what?', "that's sneaky"]],
       [["so here's the deal:", 'move, read or go outside → earn coins', 'coins buy your scroll time 🪙'], ["i'm in!"]],
-      [["yay! let's set you up 🎉"], null]];
+      [["yay! let's set you up 🎉"], ["let's go! 🎉"]]];
     let si = 0;
-    const add = (t, me) => { const b = document.createElement('div'); b.className = 'cb' + (me ? ' me' : ''); b.textContent = t; log.appendChild(b); log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); return b; };
+    const st = wrap.querySelector('.wa-st'), now = () => { const d = new Date(); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'am' : 'pm'}`; };
+    const stamp = (b, me) => { const t = document.createElement('small'); t.className = 'cb-t'; t.innerHTML = now() + (me ? ' <i class="tick">✓✓</i>' : ''); b.appendChild(t); };
+    const add = (t, me) => { const last = log.lastElementChild, b = document.createElement('div');
+      b.className = 'cb' + (me ? ' me' : '') + (!last?.classList.contains('cb') || last.classList.contains('me') !== !!me ? ' tail' : '');
+      if (t) { b.append(t); stamp(b, me); } log.appendChild(b); log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); return b; };
+    wrap.querySelector('.wa-back').onclick = back;
     const say = (lines, done) => {
       if (!lines.length) return done();
-      const d = add('', false); d.classList.add('dots'); d.innerHTML = '<i></i><i></i><i></i>';
-      setTimeout(() => { if (!wrap.isConnected) return; d.classList.remove('dots'); d.textContent = lines[0]; log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); setTimeout(() => say(lines.slice(1), done), 420); }, 700);
+      const d = add('', false); d.classList.add('dots'); d.innerHTML = '<i></i><i></i><i></i>'; st.textContent = 'typing…';
+      setTimeout(() => { if (!wrap.isConnected) return; d.classList.remove('dots'); d.textContent = lines[0]; stamp(d, false); st.textContent = 'online'; log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); setTimeout(() => say(lines.slice(1), done), 420); }, 700);
     };
     const step = () => { const [lines, replies] = S[si++]; say(lines, () => {
-      if (!replies) { goBtn.classList.add('show'); return; }
       chips.innerHTML = replies.map((r) => `<button type="button" class="chip-r">${r}</button>`).join('');
-      chips.querySelectorAll('button').forEach((b) => b.onclick = () => { chips.innerHTML = ''; add(b.textContent, true); setTimeout(step, 400); }); }); };
+      chips.querySelectorAll('button').forEach((b) => b.onclick = () => { chips.innerHTML = ''; add(b.textContent, true); setTimeout(si < S.length ? step : next, si < S.length ? 400 : 650); }); }); };
     step();
   }
   if (id === 'ob-feel') {   // "does this sound like you?": three cards, tap no or yes, the card flies off
@@ -7061,7 +7105,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223212609';
+window.BUILD = '20261223212820';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
