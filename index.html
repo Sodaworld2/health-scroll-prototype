@@ -119,6 +119,9 @@
   .nrow img.n-capi { display: inline-block; vertical-align: middle; width: calc(24px * var(--k)) !important; height: calc(24px * var(--k)) !important; object-fit: contain; margin: calc(-6px * var(--k)) 0 calc(-4px * var(--k)) calc(5px * var(--k)); border-radius: 0 !important; }
   .card-spark { position: absolute; z-index: 4; pointer-events: none; }
   .modal .opic { position: relative; cursor: pointer; overflow: hidden; } .modal .opic .rig img.capi { object-fit: initial; } .op-spark { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .ios-note small { display: grid; justify-items: end; } .ios-note .in-bell { width: calc(26px * var(--k)); height: calc(26px * var(--k)); margin-top: calc(2px * var(--k)); pointer-events: none; }
+  .nrow.n-pop { animation: nPop .45s cubic-bezier(.3, 1.6, .5, 1); } .nrow.n-pop .n-lot, .nrow.n-pop .n-capi { animation: nJump .6s ease-out; }
+  @keyframes nPop { 40% { scale: 1.04; } } @keyframes nJump { 30% { translate: 0 calc(-8px * var(--k)); scale: 1.25; } 60% { translate: 0 0; } }
   .tu-lbl { display: flex; align-items: center; justify-content: space-between; } .tu-jail { width: calc(48px * var(--k)); height: calc(48px * var(--k)); margin: calc(-16px * var(--k)) 0; pointer-events: none; }
   .set-card.rp { position: relative; } .rp-lot { position: absolute; right: calc(2px * var(--k)); top: calc(2px * var(--k)); width: calc(30px * var(--k)); height: calc(30px * var(--k)); pointer-events: none; }
   .trick-pop { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(28, 32, 36, .25); animation: tpIn .2s ease; }
@@ -4615,8 +4618,8 @@ const NOTE_NAMES = { low: 'time running low', streak: 'streak about to end', hea
 function iosNote(text) {
   phone.querySelector('.ios-note')?.remove();
   const n = document.createElement('div'); n.className = 'ios-note'; n.style.setProperty('--k', k);
-  n.innerHTML = `<img src="${iconSrc()}" alt=""><div><b>Health Scroll</b><span>${text}</span></div><small>now</small>`;
-  n.onclick = () => n.remove(); phone.appendChild(n); setTimeout(() => n.classList.add('out'), 3600); setTimeout(() => n.remove(), 4100);
+  n.innerHTML = `<img src="${iconSrc()}" alt=""><div><b>Health Scroll</b><span>${text}</span></div><small>now<span class="ob-lot in-bell" data-lot="bell"></span></small>`;
+  n.onclick = () => n.remove(); phone.appendChild(n); startLot(n.querySelector('.in-bell'));   // 2026-12-23: a ringing bell in the banner setTimeout(() => n.classList.add('out'), 3600); setTimeout(() => n.remove(), 4100);
 }
 function buildNotify(screen) {
   const st = wallet.settings; st.notes ||= { low: true, streak: true, heal: true, morning: false, friend: true }; st.quiet ||= { school: true, night: true };
@@ -4629,7 +4632,8 @@ function buildNotify(screen) {
     <div class="set-card"><div class="lbl">quiet times</div><div class="chips"><button type="button" class="chip${st.quiet.school ? ' on' : ''}" data-q="school">school 8am–3pm</button><button type="button" class="chip${st.quiet.night ? ' on' : ''}" data-q="night">night 9pm–7am</button></div></div>
     <button type="button" class="set-card cta go">send me a test</button>`;
   wrap.querySelector('.set-back').onclick = back;
-  wrap.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { if (off) { toast(offMsg); return; } st.notes[b.dataset.n] = !st.notes[b.dataset.n]; saveWallet(); render(0); });
+  wrap.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { if (off) { toast(offMsg); return; } st.notes[b.dataset.n] = !st.notes[b.dataset.n]; saveWallet(); render(0);
+    if (st.notes[b.dataset.n]) phone.querySelector(`.tog[data-n="${b.dataset.n}"]`)?.closest('.nrow')?.classList.add('n-pop'); });   // switched on: the row pops and its icon jumps
   wrap.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { st.quiet[b.dataset.q] = !st.quiet[b.dataset.q]; saveWallet(); render(0); });
   wrap.querySelector('.cta').onclick = () => { if (off) { toast('notifications are off, so no test · turn them on in settings'); return; } const on = NOTES.filter(([key]) => st.notes[key]); iosNote((on[Math.floor(Math.random() * on.length)] || NOTES[0])[1]); buyPop('test sent!', 'bell'); };
   wrap.querySelectorAll('.n-lot').forEach((el) => startLot(el));
@@ -6571,7 +6575,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223173124';
+window.BUILD = '20261223173322';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
