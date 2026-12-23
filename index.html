@@ -77,7 +77,7 @@
   .day i { width: calc(30px * var(--k)); height: calc(30px * var(--k)); border-radius: 50%; border: calc(1.2px * var(--k)) solid #1C2024; background: #fff;
     display: grid; place-items: center; font-style: normal; font-size: calc(16px * var(--k)); color: #fff; box-shadow: 0 calc(2px * var(--k)) 0 var(--glow, #236225); }
   .day.on i { background: #F28C28; }
-  .day.on i:has(.day-flame) { background: #FFF1DC; overflow: visible; } .day-flame { width: calc(40px * var(--k)); height: calc(40px * var(--k)); margin: calc(-12px * var(--k)) 0 0 calc(-5px * var(--k)); pointer-events: none; }
+  .day.on i:has(.day-flame) { background: #FFF1DC; overflow: hidden; display: grid; place-items: center; } .day-flame { display: block; width: calc(25px * var(--k)); height: calc(25px * var(--k)); margin: calc(-2px * var(--k)) 0 0; pointer-events: none; }   /* 2026-12-23: fits inside its circle */
   .day.today span { color: #236225; text-decoration: underline; text-decoration-thickness: 2px; }
   .set-card.two { grid-template-columns: 1fr 1fr; align-items: center; }
   .streak .val { font: 600 calc(20px * var(--k))/1.2 Fredoka, Inter, sans-serif; color: #1C2024; word-break: normal; }
@@ -325,7 +325,6 @@
   .ob-lot svg { display: block; }
   .ob-lot[data-lot="graph"], .ob-lot[data-lot="jail"], .ob-lot[data-lot="bell"], .ob-lot[data-lot="hold"] { cursor: pointer; }
   .ob-graph-note { margin: calc(-6px * var(--k)) 0 0; font-size: calc(13px * var(--k)); opacity: .7; }
-  .ob-typing .ob-title, .ob-typing .ob-p { visibility: hidden; }
   [data-id="ob-commit"] .ob-go { visibility: hidden; }
   /* hold: the fire starts at nothing and grows as you hold; an orange wash spreads from the button over the whole screen (2026-12-23) */
   [data-id="ob-commit"]::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #FF8A3D;
@@ -339,11 +338,11 @@
   [data-id="ob-commit"].lit .set-back { opacity: 0; transition: opacity .3s; }
   .ob-lock svg { width: calc(130px * var(--k)); height: auto; display: block; }
   .ob-title { margin: 0; text-align: center; font: 700 calc(28px * var(--k))/1.15 Inter, -apple-system, sans-serif; color: #1F2A2E; text-wrap: balance; }
-  .ob-p { margin: 0; text-align: center; font: 600 calc(16px * var(--k))/1.4 Inter, -apple-system, sans-serif; color: #1F2A2E; text-wrap: pretty; max-width: 92%; }
+  .ob-p { margin: 0; text-align: center; font: 500 calc(16px * var(--k))/1.4 Inter, -apple-system, sans-serif; color: #1F2A2E; text-wrap: pretty; max-width: 92%; }
   .ob-list { display: grid; gap: calc(12px * var(--k)); width: 100%; }
   .ob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--k)); width: 100%; }
   .ob-btn { width: 100%; background: #fff; color: #1C2024; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(12px * var(--k)); box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225);
-    padding: calc(11px * var(--k)) calc(12px * var(--k)); font: 700 calc(20px * var(--k))/1.15 Inter, -apple-system, sans-serif; text-align: center; cursor: pointer; }
+    padding: calc(11px * var(--k)) calc(12px * var(--k)); font: 600 calc(20px * var(--k))/1.15 Inter, -apple-system, sans-serif; text-align: center; cursor: pointer; }
   .ob-btn em { font-style: normal; font-weight: 600; font-size: .7em; color: #4b5446; margin-left: .3em; }
   .ob-btn.on { background: #30A46C; color: #fff; }
   .ob-wheelbox { position: relative; width: 100%; background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(14px * var(--k));
@@ -356,10 +355,10 @@
   .ob-wheel::-webkit-scrollbar { display: none; }
   .ob-wheel:active { cursor: grabbing; }
   .ob-wheelbox:focus-within { box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225), 0 0 0 3px #FDF2DE; }
-  .wi { height: calc(46px * var(--k)); display: grid; place-items: center; scroll-snap-align: center; font: 700 calc(20px * var(--k)) Inter, -apple-system, sans-serif;
+  .wi { height: calc(46px * var(--k)); display: grid; place-items: center; scroll-snap-align: center; font: 600 calc(20px * var(--k)) Inter, -apple-system, sans-serif;
     color: #8C958A; user-select: none; transition: color .15s; font-size: calc(25px * var(--k)); will-change: transform, opacity; }
   .wi.on { color: #1C2024; }
-  .ob-vibe { font: 600 calc(17px * var(--k)) Inter, -apple-system, sans-serif; color: #1F2A2E; display: flex; align-items: center; gap: calc(8px * var(--k)); flex-wrap: wrap; justify-content: center; }
+  .ob-vibe { font: 500 calc(17px * var(--k)) Inter, -apple-system, sans-serif; color: #1F2A2E; display: flex; align-items: center; gap: calc(8px * var(--k)); flex-wrap: wrap; justify-content: center; }
   .ob-vibe .tag { color: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(3px * var(--k)) calc(12px * var(--k)); font-size: calc(15px * var(--k)); }
   .tag.chill { background: #5B9BD5; } .tag.regular { background: #30A46C; } .tag.serious { background: #F28C28; } .tag.hardcore { background: #C62828; }
   .ob-grid [data-app="other"], .ob-input { grid-column: 1 / -1; }
@@ -369,7 +368,7 @@
   .ob-btn.on em { color: #E6F4EA; }
   .ob-btn:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
   .ob-card { display: grid; justify-items: center; gap: calc(2px * var(--k)); background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(12px * var(--k));
-    box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); padding: calc(12px * var(--k)); font: 600 calc(15px * var(--k))/1.3 Inter, -apple-system, sans-serif; color: #4b5446; text-align: center; }
+    box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); padding: calc(12px * var(--k)); font: 500 calc(15px * var(--k))/1.3 Inter, -apple-system, sans-serif; color: #4b5446; text-align: center; }
   .ob-card span:first-child { font-weight: 700; color: #1C2024; }
   .ob-card.ob-after { justify-items: stretch; text-align: center; }
   /* "With Health Scroll": now vs with capi, two bars (2026-12-23) */
@@ -418,6 +417,131 @@
   .ob-row img { width: calc(64px * var(--k)) !important; height: calc(64px * var(--k)); object-fit: contain; flex: none; border-radius: 22%; }
   .ob-row img.coin { width: calc(44px * var(--k)) !important; height: calc(44px * var(--k)); margin-inline: calc(10px * var(--k)); }
   .ob-foot { display: grid; gap: calc(4px * var(--k)); }
+  /* ---- onboarding 2026-12-23: capi asks in a chat bubble and answers back; tick cards; chat, "sounds like you?", quiet times, plan loader.
+     Ideas from BitePal, Unrot and Duolingo (the user's videos), drawn in Health Scroll's own colours. ---- */
+  .ob.chat .ob-mid { justify-content: flex-start; align-items: stretch; gap: calc(8px * var(--k)); }
+  .ob-ask { display: flex; align-items: flex-end; gap: calc(8px * var(--k)); }
+  .ob-av { width: calc(52px * var(--k)); height: calc(52px * var(--k)); flex: none; border-radius: 50%; background: #FDF2DE; border: calc(1.5px * var(--k)) solid #1C2024;
+    object-fit: contain; padding: calc(3px * var(--k)); box-sizing: border-box; }
+  .ob-ask .ob-av { width: calc(52px * var(--k)) !important; max-width: none; }
+  .ob-ask .ob-bub { flex: 1 1 auto; min-width: 0; }
+  .ob-ask.re .ob-bub { flex: 0 1 auto; }
+  .ob-ask.re .ob-av { visibility: hidden; height: 0 !important; }
+  .ob-bub { background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(18px * var(--k)) calc(18px * var(--k)) calc(18px * var(--k)) calc(4px * var(--k));
+    padding: calc(10px * var(--k)) calc(14px * var(--k)); box-shadow: 0 calc(3px * var(--k)) 0 #236225; display: grid; gap: calc(3px * var(--k)); }
+  .ob.chat .ob-title { text-align: left; font-size: calc(21px * var(--k)); line-height: 1.2; }
+  .ob.chat .ob-p { text-align: left; max-width: none; font-size: calc(14px * var(--k)); color: #4b5446; }
+  .ob-bub.typing > * { display: none; }
+  .ob-bub.typing::after { content: ''; width: calc(42px * var(--k)); height: calc(26px * var(--k));
+    background: radial-gradient(circle, #8C958A 40%, transparent 45%) 0 50% / calc(14px * var(--k)) calc(14px * var(--k)) repeat-x; animation: dotsPulse .5s ease-in-out infinite alternate; }
+  .ob-bub:not(.typing) > * { animation: bubIn .25s ease-out; }
+  .ob-bub.re { background: #E6F4EA; font: 500 calc(16px * var(--k))/1.3 Fredoka, sans-serif; color: #1C2024; }
+  .ob-bub.re.pop { animation: bubPop .4s cubic-bezier(.3, 1.5, .5, 1); transform-origin: 0 100%; }
+  @keyframes bubPop { from { transform: scale(.5); opacity: 0; } }
+  @keyframes bubIn { from { opacity: 0; transform: translateY(4px); } }
+  @keyframes dotsPulse { to { opacity: .35; } }
+  .ob-body { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14px * var(--k)); padding-top: calc(8px * var(--k)); }
+  .ob.first .ob-body .ob-list > *, .ob.first .ob-body .ob-grid > * { animation: optIn .38s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: .62s; }
+  .ob.first .ob-body :is(.ob-list, .ob-grid) > :nth-child(2) { animation-delay: .68s; } .ob.first .ob-body :is(.ob-list, .ob-grid) > :nth-child(3) { animation-delay: .74s; }
+  .ob.first .ob-body :is(.ob-list, .ob-grid) > :nth-child(4) { animation-delay: .8s; } .ob.first .ob-body :is(.ob-list, .ob-grid) > :nth-child(5) { animation-delay: .86s; }
+  .ob.first .ob-body :is(.ob-list, .ob-grid) > :nth-child(n+6) { animation-delay: .92s; }
+  @keyframes optIn { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+  /* answer cards: text on the left, a tick circle on the right */
+  .ob-btn:has(.ob-tick) { display: flex; align-items: center; justify-content: space-between; gap: calc(10px * var(--k)); text-align: left; padding-inline: calc(16px * var(--k)) calc(14px * var(--k)); }
+  .ob-tick { width: calc(24px * var(--k)); height: calc(24px * var(--k)); flex: none; border-radius: 50%; border: calc(1.5px * var(--k)) solid #B9C2B5; background: #fff; box-sizing: border-box; display: grid; place-items: center; }
+  .ob-btn.on .ob-tick { border-color: #1C2024; animation: tickPop .3s cubic-bezier(.3, 1.6, .5, 1); }
+  .ob-btn.on .ob-tick::after { content: ''; width: 32%; height: 58%; border: solid #30A46C; border-width: 0 calc(3px * var(--k)) calc(3px * var(--k)) 0; transform: translateY(-12%) rotate(45deg); }
+  @keyframes tickPop { from { transform: scale(.4); } }
+  /* the chat with capi */
+  [data-id="ob-hi"] .ob-mid { flex: 1 1 0; min-height: 0; justify-content: flex-start; align-items: stretch; gap: calc(8px * var(--k)); padding-bottom: calc(4px * var(--k)); }
+  .chat-head { display: flex; align-items: center; gap: calc(10px * var(--k)); padding-bottom: calc(10px * var(--k)); border-bottom: calc(1.5px * var(--k)) solid rgba(28, 32, 36, .18); }
+  .chat-head img { width: calc(48px * var(--k)); height: calc(48px * var(--k)); border-radius: 50%; background: #FDF2DE; border: calc(1.5px * var(--k)) solid #1C2024; object-fit: contain; padding: calc(3px * var(--k)); box-sizing: border-box; }
+  .chat-head b { display: block; font: 700 calc(20px * var(--k))/1.1 Fredoka, sans-serif; color: #1C2024; }
+  .chat-head span { font: 500 calc(14px * var(--k)) Fredoka, sans-serif; color: #1C2024; opacity: .75; }
+  .chat-head span::before { content: ''; display: inline-block; width: calc(8px * var(--k)); height: calc(8px * var(--k)); border-radius: 50%; background: #30A46C; border: 1px solid #1C2024; margin-right: calc(5px * var(--k)); vertical-align: 1px; }
+  .chat-log { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: calc(7px * var(--k)); padding: calc(6px * var(--k)) calc(2px * var(--k)); scrollbar-width: none; }
+  .chat-log::-webkit-scrollbar { display: none; }
+  .chat-log > :first-child { margin-top: auto; }
+  .cb { align-self: flex-start; max-width: 82%; background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(18px * var(--k)) calc(18px * var(--k)) calc(18px * var(--k)) calc(4px * var(--k));
+    padding: calc(8px * var(--k)) calc(14px * var(--k)); font: 500 calc(17px * var(--k))/1.3 Fredoka, sans-serif; color: #1C2024; animation: cbIn .3s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 0 100%; flex: none; }
+  .cb.me { align-self: flex-end; background: #30A46C; color: #fff; border-radius: calc(18px * var(--k)) calc(18px * var(--k)) calc(4px * var(--k)) calc(18px * var(--k)); transform-origin: 100% 100%; }
+  .cb.dots { display: flex; gap: calc(5px * var(--k)); padding-block: calc(13px * var(--k)); }
+  .cb.dots i { width: calc(8px * var(--k)); height: calc(8px * var(--k)); border-radius: 50%; background: #8C958A; animation: dotJump .9s infinite; }
+  .cb.dots i:nth-child(2) { animation-delay: .15s; } .cb.dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dotJump { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(calc(-4px * var(--k))); } }
+  @keyframes cbIn { from { transform: scale(.5); opacity: 0; } }
+  .chat-chips { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: calc(8px * var(--k)); min-height: calc(98px * var(--k)); }
+  .chip-r { background: #fff; color: #236225; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(9px * var(--k)) calc(20px * var(--k));
+    font: 600 calc(17px * var(--k)) Fredoka, sans-serif; box-shadow: 0 calc(3px * var(--k)) 0 #236225; cursor: pointer; animation: cbIn .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .chip-r:nth-child(2) { animation-delay: .08s; }
+  .chip-r:active { transform: translateY(calc(2px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 #236225; }
+  [data-id="ob-hi"] .ob-go:not(.show) { visibility: hidden; }
+  [data-id="ob-hi"] .ob-go.show { animation: cbIn .35s cubic-bezier(.3, 1.4, .5, 1); }
+  /* does this sound like you? */
+  .feel-host { width: 100%; display: grid; gap: calc(16px * var(--k)); justify-items: center; }
+  .feel-card { width: 100%; box-sizing: border-box; background: var(--bg); border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(20px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 #236225;
+    padding: calc(14px * var(--k)) calc(18px * var(--k)) calc(12px * var(--k)); display: grid; justify-items: center; gap: calc(10px * var(--k)); position: relative;
+    animation: cardIn .38s cubic-bezier(.3, 1.4, .5, 1); transition: transform .32s ease-in, opacity .32s ease-in; }
+  .feel-card small { justify-self: start; font: 500 calc(13px * var(--k)) Fredoka, sans-serif; color: #4b5446; }
+  .feel-card b { font: 700 calc(22px * var(--k))/1.22 Fredoka, sans-serif; color: #1C2024; text-align: center; text-wrap: balance; }
+  .feel-card img { height: calc(150px * var(--k)); width: auto; max-width: 100%; display: block; }
+  .feel-card.fly-l { transform: translateX(-125%) rotate(-12deg); opacity: 0; }
+  .feel-card.fly-r { transform: translateX(125%) rotate(12deg); opacity: 0; }
+  @keyframes cardIn { from { transform: scale(.85) translateY(calc(20px * var(--k))); opacity: 0; } }
+  .feel-btns { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--k)); width: 100%; }
+  .feel-btns .feel-yes { background: #30A46C; color: #fff; }
+  .feel-done { display: grid; justify-items: center; gap: calc(6px * var(--k)); text-align: center; animation: cardIn .4s cubic-bezier(.3, 1.4, .5, 1); }
+  .feel-done img { height: calc(180px * var(--k)); width: auto; }
+  .feel-done b { font: 700 calc(30px * var(--k)) Fredoka, sans-serif; color: #1C2024; }
+  .feel-done span { font: 500 calc(17px * var(--k))/1.35 Fredoka, sans-serif; color: #1C2024; max-width: 92%; }
+  /* quiet times: school / night tabs, start + finish wheels */
+  .qt-host { width: 100%; display: grid; gap: calc(14px * var(--k)); }
+  .qt-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--k)); }
+  .qt-tab { background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(12px * var(--k)); box-shadow: 0 calc(4px * var(--k)) 0 #236225; padding: calc(8px * var(--k));
+    display: grid; gap: calc(1px * var(--k)); cursor: pointer; color: #1C2024; font-family: Fredoka, sans-serif; }
+  .qt-tab b { font-size: calc(18px * var(--k)); font-weight: 700; } .qt-tab span { font-size: calc(13px * var(--k)); font-weight: 500; color: #4b5446; }
+  .qt-tab.on { background: #30A46C; color: #fff; } .qt-tab.on span { color: #fff; }
+  .qt-tab:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 #236225; }
+  .qt-card { background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(16px * var(--k)); box-shadow: 0 calc(4px * var(--k)) 0 #236225; padding: calc(12px * var(--k)); display: grid; gap: calc(10px * var(--k)); }
+  .qt-wheels { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: calc(8px * var(--k)); transition: opacity .2s; }
+  .qt-col { display: grid; gap: calc(6px * var(--k)); justify-items: center; min-width: 0; }
+  .qt-col > span { font: 500 calc(14px * var(--k)) Fredoka, sans-serif; color: #4b5446; }
+  .qt-to { font: 500 calc(15px * var(--k)) Fredoka, sans-serif; color: #4b5446; padding-bottom: calc(52px * var(--k)); }
+  .ob-wheelbox.mwb { box-shadow: none; border-radius: calc(12px * var(--k)); }
+  .mwb .ob-band { height: calc(40px * var(--k)); left: calc(5px * var(--k)); right: calc(5px * var(--k)); }
+  .ob-wheel.mw { height: calc(40px * 3 * var(--k)); padding-block: calc(40px * var(--k));
+    -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+  .ob-wheel.mw .wi { height: calc(40px * var(--k)); font-size: calc(20px * var(--k)); }
+  .qt-card.off .qt-wheels { opacity: .35; }
+  .qt-sw { display: flex; align-items: center; justify-content: space-between; background: none; border: 0; border-top: calc(1px * var(--k)) solid #E3E7E0; padding: calc(10px * var(--k)) calc(2px * var(--k)) 0;
+    font: 500 calc(16px * var(--k)) Fredoka, sans-serif; color: #1C2024; cursor: pointer; }
+  .qt-sw .tog { display: block; flex: none; }
+  .set.quiet { gap: calc(12px * var(--k)); }
+  .qt-link { display: flex; align-items: center; justify-content: space-between; gap: calc(10px * var(--k)); text-align: left; cursor: pointer; }
+  .qt-link > span { display: grid; gap: calc(4px * var(--k)); }
+  .qt-sum { font: 500 calc(14px * var(--k)) Fredoka, sans-serif; color: #4b5446; }
+  .qt-link svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); flex: none; }
+  .qt-note { margin: 0; font: 500 calc(15px * var(--k)) Fredoka, sans-serif; color: #fff; text-align: center; }
+  /* building your plan */
+  .plan-host { width: 100%; display: grid; gap: calc(16px * var(--k)); justify-items: center; }
+  .plan-list { width: 100%; display: grid; gap: calc(14px * var(--k)); background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(16px * var(--k));
+    box-shadow: 0 calc(4px * var(--k)) 0 #236225; padding: calc(16px * var(--k)); box-sizing: border-box; }
+  .plan-top { display: flex; justify-content: space-between; gap: calc(8px * var(--k)); font: 500 calc(16px * var(--k)) Fredoka, sans-serif; color: #1C2024; margin-bottom: calc(6px * var(--k)); }
+  .plan-top em { font-style: normal; font-weight: 600; color: #236225; }
+  .plan-bar { height: calc(10px * var(--k)); background: #E6EBE3; border-radius: 999px; overflow: hidden; }
+  .plan-bar i { display: block; height: 100%; width: 0; background: #30A46C; border-radius: 999px; }
+  .plan-row:not(.done) ~ .plan-row { opacity: .4; }
+  .plan-row.done em { animation: tickPop .3s cubic-bezier(.3, 1.6, .5, 1); }
+  .plan-capi { height: calc(160px * var(--k)); width: auto; }
+  .plan-ready { width: 100%; display: grid; gap: calc(10px * var(--k)); }
+  .plan-item { display: flex; align-items: center; gap: calc(12px * var(--k)); background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(14px * var(--k));
+    box-shadow: 0 calc(4px * var(--k)) 0 #236225; padding: calc(10px * var(--k)) calc(14px * var(--k)); animation: optIn .45s cubic-bezier(.3, 1.4, .5, 1) var(--d) backwards; }
+  .plan-item img { width: calc(44px * var(--k)); height: calc(44px * var(--k)); object-fit: contain; flex: none; }
+  .plan-item small { display: block; font: 500 calc(13px * var(--k)) Fredoka, sans-serif; color: #4b5446; }
+  .plan-item b { font: 700 calc(18px * var(--k))/1.2 Fredoka, sans-serif; color: #1C2024; }
+  /* the last page is one big colour, like the end of the videos */
+  .set.ob[data-id="ob-gift"] { background: #30A46C; }
+  [data-id="ob-gift"] .ob-title, [data-id="ob-gift"] .ob-p { color: #fff; }
   .ob-go { font-size: calc(26px * var(--k)); padding-block: calc(13px * var(--k)); }
   .ob-go:disabled { opacity: .45; cursor: default; transform: none; }
   .ob-skip { background: none; border: 0; font: 700 calc(17px * var(--k)) Inter, -apple-system, sans-serif; color: #1F2A2E; cursor: pointer; padding: calc(8px * var(--k)); }
@@ -694,14 +818,14 @@
   .tut-prize img { width: calc(30px * var(--k)); }
   .tut-end .mbtn { width: 100%; }
   /* ticked list */
-  .live-tabs { display: flex; justify-content: space-around; align-items: center; background: #FDF2DE; border-top: calc(1.5px * var(--k)) solid #6C7D5B; padding: 0 calc(10px * var(--k)) calc(6px * var(--k)); }
+  .live-tabs { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-items: center; background: #FDF2DE; border-top: calc(1.5px * var(--k)) solid #6C7D5B; padding: 0 calc(10px * var(--k)) calc(6px * var(--k)); }
   .live-tabs .tb { all: unset; cursor: pointer; display: grid; justify-items: center; gap: calc(2px * var(--k)); width: calc(80px * var(--k)); -webkit-tap-highlight-color: transparent; }
   .live-tabs .tb-ic { display: grid; place-items: center; width: calc(64px * var(--k)); height: calc(54px * var(--k)); border-radius: calc(16px * var(--k)); border: calc(1.5px * var(--k)) solid transparent; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
-  .live-tabs .tb-ic img { width: auto; height: auto; object-fit: contain; max-width: calc(50px * var(--k)); max-height: calc(42px * var(--k)); opacity: .55; transition: opacity .2s; }
-  .live-tabs .tb-l { font: 700 calc(12px * var(--k)) Inter, sans-serif; color: #6C7D5B; }
+  .live-tabs .tb-ic img { width: calc(44px * var(--k)); height: calc(40px * var(--k)); object-fit: contain; opacity: .55; transition: opacity .2s; }
+  .live-tabs .tb-l { font: 600 calc(13px * var(--k)) Inter, sans-serif; color: #6C7D5B; }
   .live-tabs .tb.on .tb-ic { background: #fff; border-color: #1C2024; box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); transform: translateY(calc(-3px * var(--k))); }
   .live-tabs .tb.on .tb-ic img { opacity: 1; }
-  .live-tabs .tb.on .tb-l { color: #1C2024; font-weight: 800; }
+  .live-tabs .tb.on .tb-l { color: #1C2024; }
   .live-tabs .tb:active .tb-ic { transform: translateY(calc(1px * var(--k))) scale(.96); }
   .live-tabs .tb:focus-visible .tb-ic { outline: 3px solid #30A46C; outline-offset: 2px; }
   .heart.empty { animation: none; filter: saturate(0); opacity: .6; }
@@ -1496,6 +1620,11 @@
   #safe-probe { position: fixed; top: 0; left: 0; height: env(safe-area-inset-top); width: env(safe-area-inset-bottom); visibility: hidden; pointer-events: none; }
   /* 2026-12-23: one font for the whole app (Fredoka, like the headings); the fake iPhone notification + typed fields keep the iPhone font */
   #phone, #phone *:not(.ios-note):not(.ios-note *):not(.field) { font-family: Fredoka, Inter, -apple-system, sans-serif !important; }
+  /* 2026-12-23, the user's rule: only main headings are bold. Text is Fredoka 500, buttons / labels / <b> 600, headings 700. */
+  #phone *:not(.ios-note):not(.ios-note *) { font-weight: 500 !important; }
+  #phone :is(b, strong, button, label, .lbl, .name, .tb-l, .hub-btn, .mbtn, .ob-btn):not(.ios-note):not(.ios-note *) { font-weight: 600 !important; }
+  #phone :is(.chip, .chip *, .chip-r, .qt-tab span, .plan-item small, .feel-card small):not(.ios-note):not(.ios-note *) { font-weight: 500 !important; }
+  #phone :is(h1, h2, h3, .ob-title, .feel-done b, .feel-card b, .tut-end b, .chat-head b, .plan-item b, .qt-tab b, .ob-card b, .ob-card .ob-col b):not(.ios-note):not(.ios-note *) { font-weight: 700 !important; }
   .set .lbl .lbl-ic { display: inline-grid; place-items: center; vertical-align: middle; width: calc(30px * var(--k)); height: calc(30px * var(--k)); margin: calc(-6px * var(--k)) calc(8px * var(--k)) calc(-4px * var(--k)) 0;
     background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 50%; box-shadow: 0 calc(2px * var(--k)) 0 var(--glow, #236225); }
   .set .lbl .lbl-ic svg { width: 70%; height: 70%; }
@@ -1537,12 +1666,13 @@ const S = {
   // 2026-12-15: the earn buttons are built icon cards (what each earns; 'Exercise' spelt right) over the drawn ones,
   // plus a one-tap row: your last exercise again, read, market
   // 2026-12-16: back to the drawn Side quests / Exercise / Read buttons (the emoji icon cards were for HS Food, not here)
-  p08: { img: 'home', h: 1012, btns: [[16, 845, 290, 64, 'Walk', 'walk']], tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'],
-    [16, 607, 290, 64, 'p31'], [16, 685, 290, 66, 'p19'], [16, 765, 290, 64, 'readset'], [10, 378, 290, 44, 'streak']] },
+  // 2026-12-23: all four are live buttons now (the drawn three used another font than Walk)
+  p08: { img: 'home', h: 1012, btns: [[16, 607, 290, 64, 'Side quests', 'p31'], [16, 685, 290, 66, 'Exercise', 'p19'], [16, 765, 290, 64, 'Read', 'readset'], [16, 845, 290, 64, 'Walk', 'walk']],
+    tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
-  p23: { btns: [[16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [[16, 124, 290, 64, 'p31'], [16, 202, 290, 66, 'p19'], [16, 282, 290, 64, 'readset'], ...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
   p38: { walk: true, btns: [[16, 606, 288, 62, 'end walk', 'p37']], taps: [] },   // live step counter + end walk
@@ -1588,6 +1718,7 @@ const S = {
   pro: { ui: 'pro' },
   friends: { ui: 'friends', tabbar: true },
   notify: { ui: 'notify' },
+  quiet: { ui: 'quiet' },               // quiet times: start + finish wheels (also a page in the onboarding)
   icon: { ui: 'icon' },
   playground: { ui: 'playground', tabbar: true },
   visit: { ui: 'visit', tabbar: true },
@@ -1874,7 +2005,7 @@ const planHome = (kind, key) => (kind === 'bg' || kind === 'land') && typeof isP
   && Object.entries(OUTFIT_HOME).some(([o, [b, l]]) => isPro(o) && hasOutfit(o) && (kind === 'bg' ? b : l) === key);
 const owns = (kind, key) => kind === 'fill' && FILLS[key]?.[3] ? !!wallet.pro : priceOf(kind, key) === 0 || (wallet.owned?.[kind] || []).includes(key) || planHome(kind, key);
 const saveLook = () => { try { localStorage.setItem('hs-home', JSON.stringify(look)); } catch (e) {} };
-const heartSVG = (c) => `<svg viewBox="0 0 60 54" aria-hidden="true"><path d="M30 50 C12 37 4 28 4 17 A12.5 12.5 0 0 1 30 11 A12.5 12.5 0 0 1 56 17 C56 28 48 37 30 50Z" style="fill:var(--glow, #236225)" transform="translate(0 3)"/>
+const heartSVG = (c) => `<svg viewBox="-1 -2 62 58" aria-hidden="true"><path d="M30 50 C12 37 4 28 4 17 A12.5 12.5 0 0 1 30 11 A12.5 12.5 0 0 1 56 17 C56 28 48 37 30 50Z" style="fill:var(--glow, #236225)" transform="translate(0 3)"/>
   <path d="M30 50 C12 37 4 28 4 17 A12.5 12.5 0 0 1 30 11 A12.5 12.5 0 0 1 56 17 C56 28 48 37 30 50Z" fill="${c}" stroke="#1C2024" stroke-width="3.2" stroke-linejoin="round"/>
   <path d="M12 19 C12 13 17 10 21 12" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".85"/></svg>`;
 let equipped = 'default';
@@ -2175,7 +2306,7 @@ function buyPowerup(key, el) {
   toast(msg); buyPop(key === 'freeze' ? 'freeze saved!' : 'power up on!', key === 'freeze' ? 'hourglass' : 'img:shop-power');
 }
 // ---- achievements: 8 sets of 3 medals, each counting one thing you do ----
-const MEDALS = [{"name": "new player", "stat": "streak", "goal": 3, "card": [10.0, 129.7, 84.3, 71.3], "sign": [52.5, 184.1, 27.5, 9.5], "reward": 25, "circle": [52.5, 165.5, 30.5], "img": "m00"}, {"name": "the grinder", "stat": "streak", "goal": 7, "card": [111.3, 131.0, 84.3, 71.0], "sign": [154.7, 185.8, 28.5, 9.8], "reward": 50, "circle": [154.7, 166.5, 31.7], "img": "m01"}, {"name": "streak beast", "stat": "streak", "goal": 14, "card": [211.0, 131.0, 84.3, 71.3], "sign": [252.7, 185.6, 28.2, 9.7], "reward": 100, "circle": [252.7, 166.5, 31.3], "img": "m02"}, {"name": "big back", "stat": "workouts", "goal": 25, "card": [12.0, 222.7, 84.3, 71.3], "sign": [54.7, 276.8, 27.0, 9.3], "reward": 25, "circle": [54.7, 258.5, 30.0], "img": "m03"}, {"name": "big boii", "stat": "workouts", "goal": 50, "card": [110.7, 224.3, 84.3, 71.3], "sign": [152.7, 279.1, 27.9, 9.6], "reward": 50, "circle": [152.7, 260.2, 31.0], "img": "m04"}, {"name": "gym bro", "stat": "workouts", "goal": 100, "card": [213.0, 225.0, 84.3, 71.0], "sign": [255.3, 279.2, 28.5, 9.8], "reward": 100, "circle": [255.3, 259.8, 31.7], "img": "m05"}, {"name": "look ma im reading", "stat": "readMins", "goal": 30, "card": [9.0, 316.7, 84.7, 71.3], "sign": [50.7, 371.9, 28.8, 9.9], "reward": 25, "circle": [50.7, 352.3, 32.0], "img": "m06"}, {"name": "reading arc", "stat": "readMins", "goal": 60, "card": [110.0, 318.0, 84.3, 71.0], "sign": [152.0, 372.2, 27.9, 9.6], "reward": 50, "circle": [152.0, 353.3, 31.0], "img": "m07"}, {"name": "nerd", "stat": "readMins", "goal": 120, "card": [209.7, 318.0, 84.3, 71.0], "sign": [251.3, 371.7, 27.9, 9.6], "reward": 100, "circle": [251.3, 352.8, 31.0], "img": "m08"}, {"name": "npc behavior", "stat": "sideQuests", "goal": 10, "card": [9.0, 408.3, 84.3, 71.0], "sign": [50.8, 462.9, 27.2, 9.4], "reward": 25, "circle": [50.8, 444.5, 30.2], "img": "m09"}, {"name": "certified side quester", "stat": "sideQuests", "goal": 20, "card": [110.0, 409.3, 84.3, 71.3], "sign": [152.8, 465.7, 27.2, 9.4], "reward": 50, "circle": [152.8, 447.3, 30.2], "img": "m10"}, {"name": "main character energy", "stat": "sideQuests", "goal": 40, "card": [209.7, 409.7, 84.3, 70.7], "sign": [252.3, 464.8, 28.5, 9.8], "reward": 100, "circle": [252.3, 445.5, 31.7], "img": "m11"}, {"name": "brother eww", "stat": "outfits", "goal": 3, "card": [6.0, 503.3, 84.3, 71.0], "sign": [49.2, 556.5, 26.8, 9.2], "reward": 25, "circle": [49.2, 536.8, 29.8], "img": "m12"}, {"name": "cool i guess", "stat": "outfits", "goal": 7, "card": [107.3, 504.3, 84.0, 71.0], "sign": [150.7, 558.9, 26.4, 9.1], "reward": 50, "circle": [150.7, 541.0, 29.3], "img": "m13"}, {"name": "the skin goblin", "stat": "outfits", "goal": 17, "card": [206.7, 504.7, 84.3, 71.0], "sign": [249.0, 558.4, 27.9, 9.6], "reward": 100, "circle": [249.0, 539.5, 31.0], "img": "m14"}, {"name": "tutorial survivor", "stat": "grass", "goal": 5, "card": [9.7, 620.3, 84.3, 71.0], "sign": [51.8, 674.6, 27.8, 9.6], "reward": 25, "circle": [51.8, 655.8, 30.8], "img": "m15"}, {"name": "touching levels", "stat": "grass", "goal": 15, "card": [111.0, 621.3, 84.3, 71.3], "sign": [155.0, 674.9, 27.9, 9.6], "reward": 50, "circle": [155.0, 656.0, 31.0], "img": "m16"}, {"name": "touch grass", "stat": "grass", "goal": 45, "card": [210.7, 621.7, 84.3, 71.0], "sign": [252.7, 674.5, 27.3, 9.4], "reward": 100, "circle": [252.7, 656.0, 30.3], "img": "m17"}, {"name": "just a chill guy", "stat": "friends", "goal": 5, "card": [10.0, 719.7, 84.3, 71.3], "sign": [50.2, 772.8, 26.0, 8.9], "reward": 25, "circle": [50.2, 755.2, 28.8], "img": "m18"}, {"name": "bff", "stat": "friends", "goal": 10, "card": [111.3, 721.0, 84.3, 71.0], "sign": [150.5, 774.0, 26.8, 9.2], "reward": 50, "circle": [150.5, 755.8, 29.8], "img": "m19"}, {"name": "we share one braincell", "stat": "friends", "goal": 25, "card": [211.0, 721.0, 84.3, 71.3], "sign": [251.3, 773.8, 27.3, 9.4], "reward": 100, "circle": [251.3, 755.3, 30.3], "img": "m20"}, {"name": "mom said no", "stat": "boughtMins", "goal": 30, "card": [5.7, 813.3, 84.3, 71.0], "sign": [50.2, 867.1, 27.2, 9.4], "reward": 25, "circle": [50.2, 848.7, 30.2], "img": "m21"}, {"name": "shopkeeper knows me", "stat": "boughtMins", "goal": 120, "card": [106.7, 814.3, 84.3, 71.3], "sign": [149.2, 868.7, 26.8, 9.2], "reward": 50, "circle": [149.2, 850.5, 29.8], "img": "m22"}, {"name": "i am the economy", "stat": "boughtMins", "goal": 300, "card": [206.3, 814.7, 84.3, 71.0], "sign": [249.2, 865.5, 27.6, 9.5], "reward": 100, "circle": [249.2, 846.8, 30.7], "img": "m23"}];
+const MEDALS = [{"name": "new player", "stat": "streak", "goal": 3, "card": [14.0, 130.0, 86.0, 72.0], "sign": [57.0, 184.9, 28.0, 9.7], "reward": 25, "circle": [57.0, 166.0, 31.0], "img": "m00"}, {"name": "the grinder", "stat": "streak", "goal": 7, "card": [117.0, 130.0, 86.0, 72.0], "sign": [160.0, 184.9, 27.9, 9.6], "reward": 50, "circle": [160.0, 166.0, 31.0], "img": "m01"}, {"name": "streak beast", "stat": "streak", "goal": 14, "card": [220.0, 130.0, 86.0, 72.0], "sign": [263.0, 184.9, 27.9, 9.6], "reward": 100, "circle": [263.0, 166.0, 31.0], "img": "m02"}, {"name": "big back", "stat": "workouts", "goal": 25, "card": [14.0, 223.5, 86.0, 72.0], "sign": [57.0, 278.4, 27.9, 9.6], "reward": 25, "circle": [57.0, 259.5, 31.0], "img": "m03"}, {"name": "big boii", "stat": "workouts", "goal": 50, "card": [117.0, 223.5, 86.0, 72.0], "sign": [160.0, 278.4, 27.9, 9.6], "reward": 50, "circle": [160.0, 259.5, 31.0], "img": "m04"}, {"name": "gym bro", "stat": "workouts", "goal": 100, "card": [220.0, 223.5, 86.0, 72.0], "sign": [263.0, 278.5, 27.9, 9.6], "reward": 100, "circle": [263.0, 259.5, 31.0], "img": "m05"}, {"name": "look ma im reading", "stat": "readMins", "goal": 30, "card": [14.0, 317.0, 86.0, 72.0], "sign": [57.0, 372.0, 27.9, 9.6], "reward": 25, "circle": [57.0, 353.0, 31.0], "img": "m06"}, {"name": "reading arc", "stat": "readMins", "goal": 60, "card": [117.0, 317.0, 86.0, 72.0], "sign": [160.0, 371.9, 27.9, 9.6], "reward": 50, "circle": [160.0, 353.0, 31.0], "img": "m07"}, {"name": "nerd", "stat": "readMins", "goal": 120, "card": [220.0, 317.0, 86.0, 72.0], "sign": [263.0, 371.9, 27.9, 9.6], "reward": 100, "circle": [263.0, 353.0, 31.0], "img": "m08"}, {"name": "npc behavior", "stat": "sideQuests", "goal": 10, "card": [14.0, 410.5, 86.0, 72.0], "sign": [57.0, 465.4, 27.9, 9.6], "reward": 25, "circle": [57.0, 446.5, 31.0], "img": "m09"}, {"name": "certified side quester", "stat": "sideQuests", "goal": 20, "card": [117.0, 410.5, 86.0, 72.0], "sign": [160.0, 465.4, 27.9, 9.6], "reward": 50, "circle": [160.0, 446.5, 31.0], "img": "m10"}, {"name": "main character energy", "stat": "sideQuests", "goal": 40, "card": [220.0, 410.5, 86.0, 72.0], "sign": [263.0, 465.4, 27.9, 9.6], "reward": 100, "circle": [263.0, 446.5, 31.0], "img": "m11"}, {"name": "brother eww", "stat": "outfits", "goal": 3, "card": [14.0, 504.0, 86.0, 72.0], "sign": [57.0, 560.5, 27.9, 9.6], "reward": 25, "circle": [57.0, 540.0, 31.0], "img": "m12"}, {"name": "cool i guess", "stat": "outfits", "goal": 7, "card": [117.0, 504.0, 86.0, 72.0], "sign": [160.0, 558.9, 27.9, 9.6], "reward": 50, "circle": [160.0, 540.0, 31.0], "img": "m13"}, {"name": "the skin goblin", "stat": "outfits", "goal": 17, "card": [220.0, 504.0, 86.0, 72.0], "sign": [263.0, 558.9, 27.9, 9.6], "reward": 100, "circle": [263.0, 540.0, 31.0], "img": "m14"}, {"name": "tutorial survivor", "stat": "grass", "goal": 5, "card": [14.0, 597.5, 86.0, 72.0], "sign": [57.0, 652.4, 28.0, 9.7], "reward": 25, "circle": [57.0, 633.5, 31.0], "img": "m15"}, {"name": "touching levels", "stat": "grass", "goal": 15, "card": [117.0, 597.5, 86.0, 72.0], "sign": [160.0, 652.4, 27.9, 9.6], "reward": 50, "circle": [160.0, 633.5, 31.0], "img": "m16"}, {"name": "touch grass", "stat": "grass", "goal": 45, "card": [220.0, 597.5, 86.0, 72.0], "sign": [263.0, 652.4, 27.9, 9.6], "reward": 100, "circle": [263.0, 633.5, 31.0], "img": "m17"}, {"name": "just a chill guy", "stat": "friends", "goal": 5, "card": [14.0, 691.0, 86.0, 72.0], "sign": [57.0, 745.9, 28.0, 9.6], "reward": 25, "circle": [57.0, 727.0, 31.0], "img": "m18"}, {"name": "bff", "stat": "friends", "goal": 10, "card": [117.0, 691.0, 86.0, 72.0], "sign": [160.0, 745.9, 27.9, 9.6], "reward": 50, "circle": [160.0, 727.0, 31.0], "img": "m19"}, {"name": "we share one braincell", "stat": "friends", "goal": 25, "card": [220.0, 691.0, 86.0, 72.0], "sign": [263.0, 745.9, 27.9, 9.6], "reward": 100, "circle": [263.0, 727.0, 31.0], "img": "m20"}, {"name": "mom said no", "stat": "boughtMins", "goal": 30, "card": [14.0, 784.5, 86.0, 72.0], "sign": [57.0, 839.4, 27.9, 9.6], "reward": 25, "circle": [57.0, 820.5, 31.0], "img": "m21"}, {"name": "shopkeeper knows me", "stat": "boughtMins", "goal": 120, "card": [117.0, 784.5, 86.0, 72.0], "sign": [160.0, 839.4, 27.9, 9.6], "reward": 50, "circle": [160.0, 820.5, 31.0], "img": "m22"}, {"name": "i am the economy", "stat": "boughtMins", "goal": 300, "card": [220.0, 784.5, 86.0, 72.0], "sign": [263.0, 839.4, 27.9, 9.6], "reward": 100, "circle": [263.0, 820.5, 31.0], "img": "m23"}];
 const HOW = { streak: (g) => `Use the app ${g} days in a row`, workouts: (g) => `Do ${g} workouts`, readMins: (g) => `Read for ${g} mins`,
   sideQuests: (g) => `Finish ${g} side quests`, outfits: (g) => `Wear ${g} different outfits`, grass: (g) => `Touch grass ${g} times`,
   friends: (g) => `Meet a friend ${g} times`, boughtMins: (g) => `Buy ${g} mins in the shop`, art: (g) => `Finish the art side quest ${g} times`, steps: (g) => `Walk ${g} steps` };
@@ -2646,7 +2777,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -2671,7 +2802,61 @@ const wheelHTML = (id) => { const w = WHEELS[id], vals = wheelVals(w); return `<
 const vibe = (m) => m <= 45 ? 'chill' : m <= 105 ? 'regular' : m <= 225 ? 'serious' : 'hardcore';   // user's call: more scroll time = more hardcore
 // who is setting up: kid alone, grown-up alone, grown-up for their kid, or kid with their grown-up
 const WHO = [["I'm a kid", 'kid'], ["I'm a grown-up", 'adult'], ['Grown-up setting up for my kid', 'parent'], ['Kid setting up with my grown-up', 'kidwith']];
-const ob = { who: null, hours: null, apps: [], daily: null, other: '', age: null, limit: null };
+const ob = { who: null, hours: null, apps: [], daily: null, other: '', age: null, limit: null, feel: [] };
+// ---- quiet times (2026-12-23): when capi sends no reminders. Picked on start + finish wheels, like an alarm.
+const fmtClock = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+const CLOCK = Array.from({ length: 48 }, (_, i) => i * 30);
+const QUIET_DEF = { school: true, night: true, schoolFrom: 480, schoolTo: 900, nightFrom: 1260, nightTo: 420 };
+const quietOf = () => { const st = wallet.settings ||= DEFAULT_SETTINGS(); st.quiet = { ...QUIET_DEF, ...(st.quiet || {}) }; return st.quiet; };
+const quietTxt = (q, w) => `${fmtClock(q[w + 'From'])}–${fmtClock(q[w + 'To'])}`;
+// a small scroll wheel (3 rows): fills box, starts on cur, calls onPick(value) when it lands on a new one
+function miniWheel(box, values, cur, fmt, onPick, label) {
+  box.innerHTML = `<div class="ob-band"></div><div class="ob-wheel mw" tabindex="0" role="slider" aria-label="${label}">${values.map((v) => `<div class="wi">${fmt(v)}</div>`).join('')}</div>`;
+  const wh = box.querySelector('.ob-wheel'), items = [...wh.children], rowH = () => items[0].offsetHeight || 1;
+  let idx = Math.max(0, values.indexOf(cur)), raf = 0, drag = null, justDragged = false;
+  const shade = () => { const c = wh.scrollTop / rowH(); items.forEach((el, j) => { const d = Math.min(2, Math.abs(j - c)); el.style.opacity = (1 - d * .38).toFixed(3); el.style.transform = `scale(${(1 - d * .14).toFixed(3)})`; el.classList.toggle('on', j === Math.round(c)); }); };
+  const pick = (j) => { j = Math.max(0, Math.min(values.length - 1, j)); wh.setAttribute('aria-valuetext', fmt(values[j])); if (j !== idx) { idx = j; onPick(values[j]); } };
+  const snapTo = (j, smooth) => { j = Math.max(0, Math.min(values.length - 1, j)); wh.scrollTo({ top: j * rowH(), behavior: smooth ? 'smooth' : 'auto' }); pick(j); };
+  wh.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { shade(); pick(Math.round(wh.scrollTop / rowH())); }); }, { passive: true });
+  items.forEach((el, j) => el.addEventListener('click', () => { if (!justDragged) snapTo(j, true); }));
+  wh.addEventListener('keydown', (e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); snapTo(idx + d, true); } });
+  wh.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; drag = { y: e.clientY, top: wh.scrollTop, moved: false }; wh.style.scrollSnapType = 'none'; wh.setPointerCapture(e.pointerId); });
+  wh.addEventListener('pointermove', (e) => { if (!drag) return; const dy = e.clientY - drag.y; if (Math.abs(dy) > 3) drag.moved = true; wh.scrollTop = drag.top - dy; });
+  const end = () => { if (!drag) return; const moved = drag.moved; drag = null; wh.style.scrollSnapType = ''; if (moved) { justDragged = true; setTimeout(() => { justDragged = false; }, 0); snapTo(Math.round(wh.scrollTop / rowH()), true); } };
+  wh.addEventListener('pointerup', end); wh.addEventListener('pointercancel', end);
+  const set = () => { wh.scrollTop = idx * rowH(); shade(); };
+  requestAnimationFrame(set);
+  return set;
+}
+// school / night tabs, each with a start and a finish wheel. Used by the onboarding and the quiet times page.
+function quietPicker(host) {
+  const q = quietOf(); let w = host._w || 'school';
+  const draw = () => {
+    host._w = w;
+    const L = w === 'school' ? ['school starts', 'school ends'] : ['bedtime', 'wake up'];
+    host.innerHTML = `<div class="qt-tabs">${['school', 'night'].map((x) => `<button type="button" class="qt-tab${x === w ? ' on' : ''}" data-w="${x}"><b>${x}</b><span>${q[x] ? quietTxt(q, x) : 'off'}</span></button>`).join('')}</div>
+      <div class="qt-card${q[w] ? '' : ' off'}">
+        <div class="qt-wheels"><div class="qt-col"><span>${L[0]}</span><div class="ob-wheelbox mwb" data-f="From"></div></div><b class="qt-to">to</b><div class="qt-col"><span>${L[1]}</span><div class="ob-wheelbox mwb" data-f="To"></div></div></div>
+        <button type="button" class="qt-sw" aria-pressed="${q[w]}"><span>quiet at ${w === 'school' ? 'school' : 'night'}</span><i class="tog${q[w] ? ' on' : ''}"><i></i></i></button></div>`;
+    const sets = [...host.querySelectorAll('.mwb')].map((box) => miniWheel(box, CLOCK, q[w + box.dataset.f], fmtClock, (v) => {
+      q[w + box.dataset.f] = v; q[w] = true; saveWallet();
+      host.querySelector('.qt-tab.on span').textContent = quietTxt(q, w); host.querySelector('.qt-card').classList.remove('off');
+      host.querySelector('.qt-sw .tog').classList.add('on'); }, `${w} ${box.dataset.f === 'From' ? 'start' : 'end'}`));
+    host._snap = () => sets.forEach((f) => f());
+    host.querySelectorAll('.qt-tab').forEach((b) => b.onclick = () => { w = b.dataset.w; draw(); });
+    host.querySelector('.qt-sw').onclick = () => { q[w] = !q[w]; saveWallet(); draw(); };
+  };
+  draw();
+}
+function buildQuiet(screen) {
+  const wrap = document.createElement('div'); wrap.className = 'set quiet'; wrap.style.setProperty('--k', k);
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="pu-head"><h1>quiet times</h1><img src="img/capi/phonedown.webp" alt=""></div>
+    <p class="qt-note">capi sends no reminders in these times</p><div class="qt-host"></div>`;
+  wrap.querySelector('.set-back').onclick = back;
+  quietPicker(wrap.querySelector('.qt-host'));
+  screen.appendChild(wrap);
+}
 function sysAlert(title, text, ok, next, onNo = next) {         // looks like the iPhone's own permission pop-up
   const bg = document.createElement('div'); bg.className = 'modal-bg sys';
   bg.innerHTML = `<div class="sysbox" role="alertdialog"><b>${title}</b><p>${text}</p><div class="sysbtns"><button type="button">Don't Allow</button><button type="button" class="ok">${ok}</button></div></div>`;
@@ -2824,14 +3009,23 @@ function buildOnboard(screen, id) {
     savedTxt = savedH >= 24 * 14 ? `${Math.round(savedH / 24 / 7)} weeks` : `${Math.round(savedH / 24)} day${Math.round(savedH / 24) === 1 ? '' : 's'}`, barPct = Math.min(100, Math.max(6, Math.round(goalH / hrs * 100))),
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
   const forKid = ob.who === 'parent';
-  const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}>${html}</button>`;
+  const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}><span>${html}</span><i class="ob-tick"></i></button>`;
+  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-quiet'];   // capi asks in a chat bubble (BitePal / Duolingo style)
+  const REACT = {   // capi answers what you picked
+    'ob-who': { kid: 'yay, a new friend! 🎉', adult: "nice! let's win back your time", parent: 'aww, a helper! your kid is lucky', kidwith: 'teamwork! 🤝' }[ob.who],
+    'ob-hours': { 1.5: 'not bad at all! 👍', 3: "that's pretty normal. let's still win some back", 5: "oof, that's a lot 😬 we've got this", 7: "woah! okay, let's fix that together" }[ob.hours],
+    'ob-apps': ob.apps.length ? (ob.apps.length >= 3 ? 'those are the sneaky ones 👀' : `got it. capi will keep an eye on ${ob.apps.length > 1 ? 'them' : 'that one'} 👀`) : '',
+  }[id] || '';
   const V = {
     'ob-who': [art('capi/friends.webp', 150), 'Who is setting up?', 'so capi knows who he is talking to', `<div class="ob-list">${WHO.map(([t, w]) => opt(ob.who === w, `data-who="${w}"`, t)).join('')}</div>`, 'continue', ob.who == null],
-    'ob-hi': [art('capi/hello.webp', 150) + lotHTML('typing', 104, 'data-say'), "Hi! I'm Capi", 'move, read and go outside to earn coins. coins buy your scroll time.', '', 'Nice to meet you'],
+    'ob-hi': ['', '', '', `<div class="chat-head"><img src="img/ob/head-sm.webp" alt=""><div><b>Capi</b><span>online</span></div></div><div class="chat-log" aria-live="polite"></div><div class="chat-chips"></div>`, "let's go"],
+    'ob-feel': ['', forKid ? 'Does this sound like your kid?' : 'Does this sound like you?', '', '<div class="feel-host"></div>', 'continue', true],
+    'ob-quiet': ['', 'When should Capi stay quiet?', forKid ? 'no reminders at school or while your kid sleeps' : 'no reminders at school or while you sleep', '<div class="qt-host"></div>', 'continue'],
+    'ob-plan': ['', 'Building your plan', '', '<div class="plan-host"></div>', 'continue', true],
     'ob-hours': [lotHTML('clock', 150), forKid ? 'How long is your kid on their phone each day?' : 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [lotHTML('apps', 150), forKid ? "Which apps eat your kid's time?" : 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
-    'ob-age': [`<div class="ob-art ob-ages" style="width:${141 * k}px">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="img/capi/age${i}.webp" alt="">`).join('')}</div>`, forKid ? 'How old is your kid?' : 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
+    'ob-age': [`<div class="ob-art ob-ages" style="width:${118 * k}px">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="img/capi/age${i}.webp" alt="">`).join('')}</div>`, forKid ? 'How old is your kid?' : 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
     'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
         <div class="ob-card"><span>you spend</span><b>${yearHrs} hours</b><span>every year on your phone</span></div>
         <div class="ob-card"><span>if you keep this up, that's about</span><b>${lifeTxt}</b><span>of your life on your phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of your time awake!</span></div></div>`, "let's fix it"],
@@ -2850,15 +3044,88 @@ function buildOnboard(screen, id) {
     'ob-gift': [`<div class="spark-host">${lotHTML('coin', 290)}<div class="ob-lot spark-over" data-lot="sparkles"></div></div>`, "You're all set!", "here's <b>10 free minutes</b> to start. go earn the rest!", '', "let's go"],
   }[id];
   const [top, title, text, body, cta, locked] = V;
+  const chat = CHAT.includes(id), first = window.obSeen !== id; window.obSeen = id;
+  const newReact = REACT && REACT !== window.obReact; window.obReact = REACT;
+  if (chat) wrap.classList.add('chat'); if (first) wrap.classList.add('first');
+  const ask = `<div class="ob-ask"><img class="ob-av" src="img/ob/head-sm.webp" alt="Capi"><div class="ob-bub${first ? ' typing' : ''}"><h2 class="ob-title">${title}</h2>${text ? `<p class="ob-p">${text}</p>` : ''}</div></div>
+      ${REACT ? `<div class="ob-ask re"><span class="ob-av"></span><div class="ob-bub re${newReact ? ' pop' : ''}">${REACT}</div></div>` : ''}`;
   wrap.innerHTML = `
     <div class="ob-top">${i ? '<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '<span class="ob-gap"></span>'}
       <div class="ob-prog"><div style="width:${(window.obPrev ?? i / OB.length) * 100}%" data-to="${(i + 1) / OB.length}"></div></div></div>
-    <div class="ob-mid">${top}<h2 class="ob-title">${title}</h2>${text ? `<p class="ob-p">${text}</p>` : ''}${body}</div>
+    <div class="ob-mid">${chat ? `${ask}<div class="ob-body">${top}${body}</div>` : `${top}${title ? `<h2 class="ob-title">${title}</h2>` : ''}${text ? `<p class="ob-p">${text}</p>` : ''}${body}`}</div>
     <div class="ob-foot"><button type="button" class="ob-btn ob-go"${locked ? ' disabled' : ''}>${cta}</button>${id === 'ob-notify' ? '<button type="button" class="ob-skip">not now</button>' : ''}</div>`;
   wrap.querySelector('.set-back')?.addEventListener('click', back);
   wireLots(wrap, () => wrap.querySelector('.ob-go')?.click());
-  const say = wrap.querySelector('[data-say]');   // hi screen: capi "types" first, then says hi
-  if (say) { wrap.classList.add('ob-typing'); setTimeout(() => { say.remove(); wrap.classList.remove('ob-typing'); }, 1500); }
+  const bub = wrap.querySelector('.ob-bub.typing');   // capi "types" his question first (only the first time you land on the page)
+  if (bub) setTimeout(() => bub.classList.remove('typing'), 650);
+  const goBtn = wrap.querySelector('.ob-go');
+  if (id === 'ob-hi') {   // a text chat with capi, like the brain app: his messages pop in, you tap a reply
+    const log = wrap.querySelector('.chat-log'), chips = wrap.querySelector('.chat-chips');
+    const S = forKid ? [
+      [["hey! i'm capi 👋", 'quick question…'], ['ok?']],
+      [['does your kid pick up their phone "for one sec"', '…and then an hour is gone?'], ['yep, all the time', 'sometimes']],
+      [["don't worry, it's not their fault", 'apps are made to keep everyone scrolling'], ['wait, what?', "that's sneaky"]],
+      [["so here's the deal:", 'they move, read or go outside → they earn coins', 'coins buy their scroll time 🪙'], ["i'm in!"]],
+      [["yay! let's set it up 🎉"], null]] : [
+      [["hey! i'm capi 👋", 'quick question…'], ['ok?']],
+      [['you pick up your phone "for one sec"', '…and then an hour is gone?'], ["yep, that's me 😅", 'sometimes']],
+      [["don't worry, it's not your fault", 'apps are made to keep you scrolling'], ['wait, what?', "that's sneaky"]],
+      [["so here's the deal:", 'move, read or go outside → earn coins', 'coins buy your scroll time 🪙'], ["i'm in!"]],
+      [["yay! let's set you up 🎉"], null]];
+    let si = 0;
+    const add = (t, me) => { const b = document.createElement('div'); b.className = 'cb' + (me ? ' me' : ''); b.textContent = t; log.appendChild(b); log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); return b; };
+    const say = (lines, done) => {
+      if (!lines.length) return done();
+      const d = add('', false); d.classList.add('dots'); d.innerHTML = '<i></i><i></i><i></i>';
+      setTimeout(() => { if (!wrap.isConnected) return; d.classList.remove('dots'); d.textContent = lines[0]; log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); setTimeout(() => say(lines.slice(1), done), 420); }, 700);
+    };
+    const step = () => { const [lines, replies] = S[si++]; say(lines, () => {
+      if (!replies) { goBtn.classList.add('show'); return; }
+      chips.innerHTML = replies.map((r) => `<button type="button" class="chip-r">${r}</button>`).join('');
+      chips.querySelectorAll('button').forEach((b) => b.onclick = () => { chips.innerHTML = ''; add(b.textContent, true); setTimeout(step, 400); }); }); };
+    step();
+  }
+  if (id === 'ob-feel') {   // "does this sound like you?": three cards, tap no or yes, the card flies off
+    const host = wrap.querySelector('.feel-host');
+    const F = forKid ? [['They pick up their phone "for one sec" and lose an hour', 'confused', '#FDF2DE'], ['They get grumpy when it\'s time to stop', 'timesup', '#E6F4EA'], ['They say "five more minutes" a lot', 'alarm', '#FBE3D3']]
+      : [['I pick up my phone "for one sec" and lose an hour', 'confused', '#FDF2DE'], ['I feel kinda worse after scrolling', 'phonedown', '#E6F4EA'], ["I keep saying I'll stop tomorrow", 'alarm', '#FBE3D3']];
+    let fi = 0; ob.feel = [];
+    const card = () => {
+      if (fi >= F.length) { const n = ob.feel.filter(Boolean).length;
+        host.innerHTML = `<div class="feel-done"><img src="img/capi/cheer.webp" alt=""><b>${n ? `${n} out of ${F.length}` : `0 out of ${F.length}`}</b><span>${n ? "you're not alone. that's exactly what capi is here for 💪" : "nice! capi will help keep it that way 💪"}</span></div>`;
+        goBtn.disabled = false; return; }
+      const [t, pic, bg] = F[fi];
+      host.innerHTML = `<div class="feel-card" style="--bg:${bg}"><small>${fi + 1} of ${F.length}</small><b>${t}</b><img src="img/capi/${pic}.webp" alt=""></div>
+        <div class="feel-btns"><button type="button" class="ob-btn feel-no">✕ no</button><button type="button" class="ob-btn feel-yes">✓ yes</button></div>`;
+      host.querySelectorAll('.feel-btns button').forEach((b) => b.onclick = () => {
+        const yes = b.classList.contains('feel-yes'); ob.feel[fi] = yes; host.querySelectorAll('.feel-btns button').forEach((x) => x.disabled = true);
+        host.querySelector('.feel-card').classList.add(yes ? 'fly-r' : 'fly-l'); setTimeout(() => { if (wrap.isConnected) { fi++; card(); } }, 320); });
+    };
+    card();
+  }
+  if (id === 'ob-quiet') { const h = wrap.querySelector('.qt-host'); quietPicker(h); wrap._snap = () => h._snap?.(); }
+  if (id === 'ob-plan') {   // "building your plan": four bars fill one after another, then the plan
+    const host = wrap.querySelector('.plan-host'), q = quietOf();
+    const showPlan = () => {
+      wrap.querySelector('.ob-title').textContent = 'Your plan is ready!'; window.obPlanDone = true;
+      const qt = [q.school && `school ${quietTxt(q, 'school')}`, q.night && `night ${quietTxt(q, 'night')}`].filter(Boolean).join(' · ') || 'none';
+      host.innerHTML = `<div class="plan-ready">${[['ic-hourglass', 'scroll time a day', fmtMins(ob.daily ?? 60)], ['ic-phone', 'capi locks', appsTxt], ['ic-clock', 'quiet times', qt], ['ic-flame', 'first goal', 'start a 1 day streak']]
+        .map(([ic, a, b], j) => `<div class="plan-item" style="--d:${j * .12}s"><img src="img/ic/${ic}.webp" alt=""><span><small>${a}</small><b>${b}</b></span></div>`).join('')}</div>`;
+      goBtn.disabled = false; };
+    if (window.obPlanDone) showPlan();
+    else {
+      const steps = ['looking at your phone time', 'picking your workouts', 'setting your quiet times', 'getting your streak ready'];
+      host.innerHTML = `<div class="plan-list">${steps.map((t) => `<div class="plan-row"><div class="plan-top"><span>${t}</span><em>0%</em></div><div class="plan-bar"><i></i></div></div>`).join('')}</div><img class="plan-capi" src="img/capi/report.webp" alt="">`;
+      const rows = [...host.querySelectorAll('.plan-row')]; let r = 0, p = 0;
+      const iv = setInterval(() => {
+        if (!wrap.isConnected) { clearInterval(iv); return; }
+        p = Math.min(100, p + (r === 1 ? 3 : 5)); const row = rows[r];
+        row.querySelector('i').style.width = p + '%'; row.querySelector('em').textContent = p + '%';
+        if (p >= 100) { row.classList.add('done'); row.querySelector('em').textContent = '✓'; r++; p = 0;
+          if (r >= rows.length) { clearInterval(iv); setTimeout(() => wrap.isConnected && showPlan(), 450); } }
+      }, 40);
+    }
+  }
   // short phones (SE) or the "other app" box: if the page is taller than the screen, shrink it a little (same look) so the button always shows
   const k0 = k; let fk = 1;
   const fitOb = () => {
@@ -2876,7 +3143,7 @@ function buildOnboard(screen, id) {
   wrap.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { ob.hours = +b.dataset.h; render(0); });
   wrap.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { ob.who = b.dataset.who; render(0); });
   wrap.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => { const a = b.dataset.app; ob.apps = ob.apps.includes(a) ? ob.apps.filter((x) => x !== a) : [...ob.apps, a]; render(0); });
-  const wh = wrap.querySelector('.ob-wheel');
+  const wh = wrap.querySelector('.ob-wheel:not(.mw)');
   if (wh) {
     const W = WHEELS[id], V = wheelVals(W);
     if (ob[W.key] == null || !V.includes(ob[W.key])) ob[W.key] = V.includes(W.def) ? W.def : V.at(-1);
@@ -2941,7 +3208,7 @@ function buildShop(screen) {
   const price = (n) => `<span class="price"><b>${n}</b><img src="img/coin.webp" alt="coins"></span>`;
   wrap.innerHTML = `
     <div class="shop-top"><div class="bal coins"><span>${fmtCoins(wallet.coins)}</span><img src="img/coin.webp" alt="coins"></div></div>
-    <img class="stall" src="img/capi/shop-stall.webp" alt="Capy's Goods">
+    <img class="stall" src="img/capi/shop-stall.webp" alt="market">
     ${(() => { const need = fillNeed(), pct = Math.min(100, wallet.mins / tank() * 100);
       return `<button type="button" class="set-card fillbuy${need ? '' : ' full'}"><span class="fb-top"><b>fill my bar</b>${need ? price(fillPrice()) : '<span class="fb-full">full ✓</span>'}</span>
         <span class="fb-bar"><i style="width:${pct}%;background:${fillColor()}"></i>${need ? `<em style="left:${pct}%"></em>` : ''}</span>
@@ -3756,13 +4023,15 @@ function testTap(content, hint, fn) {
 // ---- tutorial (Roblox-tycoon style): a bouncing arrow on the next thing to tap, one short line from Capi, learn by doing ----
 // each step: which screen, what to point at (design-unit rect, or a CSS selector), what Capi says, and how it moves on
 // reveal: scroll the target into view above the tab bar · up: the arrow sits under the target · sayAbove: Capi's line sits just above this element
+const tutGoal = () => timed() ? 10 : 3;   // plank counts seconds. 2026-12-23: the tutorial lets you pick any exercise (not everyone can do push ups)
 const TUT = [
   { on: 'p08', reveal: true, up: true, rect: [9, 513, 289, 62], say: 'this is your scroll time. when it runs out, your apps lock.', btn: 'got it' },
   { on: 'p08', scroll: 'down', rect: [16, 685, 290, 66], say: 'earn more time by moving. tap Exercise!', next: 'p19' },
-  { on: 'p19', rect: () => { const b = document.querySelector('.ex-howto .ex-go') || document.querySelector('.ex-card'); if (!b) return null; const r = b.getBoundingClientRect(), o = b.closest('.screen').getBoundingClientRect(); return [(r.left - o.left) / k, (r.top - o.top) / k, r.width / k, r.height / k]; },
-    say: () => document.querySelector('.ex-howto') ? 'tap start!' : 'start with push ups', next: 'p26' },
-  { on: 'p26', sayAbove: '.hub-btn', rect: () => (window.repsDone || 0) >= 3 ? [16, 598, 288, 62] : null, say: () => (window.repsDone || 0) >= 3 ? 'nice! now tap done' : `do 3 push ups (${window.repsDone || 0}/3)`, next: 'p22' },
-  { on: 'p22', sayAbove: '.live.reward', say: 'you earned coins! 1 rep = 3 coins. tap to go home', next: 'p08' },
+  { on: 'p19', rect: () => { const b = document.querySelector('.ex-howto .ex-go'); if (!b) return null; const r = b.getBoundingClientRect(), o = b.closest('.screen').getBoundingClientRect(); return [(r.left - o.left) / k, (r.top - o.top) / k, r.width / k, r.height / k]; },
+    say: () => document.querySelector('.ex-howto') ? 'tap start!' : 'pick any exercise you can do!', next: 'p26' },
+  { on: 'p26', sayAbove: '.hub-btn', rect: () => (window.repsDone || 0) >= tutGoal() ? [16, 598, 288, 62] : null,
+    say: () => (window.repsDone || 0) >= tutGoal() ? 'nice! now tap done' : timed() ? `hold the plank 10 seconds (${window.repsDone || 0}/10)` : `do 3 ${window.exercise || 'reps'} (${window.repsDone || 0}/3)`, next: 'p22' },
+  { on: 'p22', sayAbove: '.live.reward', say: () => `you earned coins! ${timed() ? '10 secs' : '1 rep'} = 3 coins. tap to go home`, next: 'p08' },
   { on: 'p08', sel: '.tabbar .tb:nth-of-type(2) .tb-ic', say: 'now spend your coins. tap the market', next: 'shop' },
   { on: 'shop', sel: '[data-mins="5"]', say: () => tutNoBuy() || 'buy 5 mins of scroll time', btn: () => tutNoBuy() && 'got it', done: () => wallet.stats.boughtMins > tutBought },
   { on: '*', end: true },
@@ -4756,19 +5025,19 @@ function iosNote(text) {
   n.onclick = () => n.remove(); phone.appendChild(n); startLot(n.querySelector('.in-bell'));   // 2026-12-23: a ringing bell in the banner setTimeout(() => n.classList.add('out'), 3600); setTimeout(() => n.remove(), 4100);
 }
 function buildNotify(screen) {
-  const st = wallet.settings; st.notes ||= { low: true, streak: true, heal: true, morning: false, friend: true }; st.quiet ||= { school: true, night: true };
+  const st = wallet.settings; st.notes ||= { low: true, streak: true, heal: true, morning: false, friend: true }; quietOf();
   const off = !st.notifications, offMsg = 'notifications are off · turn them on in settings';   // the notifications switch in settings mutes every reminder
   const wrap = document.createElement('div'); wrap.className = 'set notify';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pu-head"><h1>reminders</h1><img src="img/capi/alarm.webp" alt=""></div>
     ${off ? `<p class="off-note">${offMsg}</p>` : ''}
     ${NOTES.map(([key, text]) => `<div class="set-card nrow"><div class="npre"><img src="${iconSrc()}" alt=""><div><b>${NOTE_NAMES[key]}${NOTE_LOT[key]}</b><span>"${text}"</span></div></div><button type="button" class="tog${st.notes[key] && !off ? ' on' : ''}${off ? ' dis' : ''}" data-n="${key}" aria-pressed="${st.notes[key] && !off}"${off ? ' aria-disabled="true"' : ''} aria-label="${NOTE_NAMES[key]}"><i></i></button></div>`).join('')}
-    <div class="set-card"><div class="lbl">quiet times</div><div class="chips"><button type="button" class="chip${st.quiet.school ? ' on' : ''}" data-q="school">school 8am–3pm</button><button type="button" class="chip${st.quiet.night ? ' on' : ''}" data-q="night">night 9pm–7am</button></div></div>
+    ${(() => { const q = quietOf(); return `<button type="button" class="set-card qt-link"><span><span class="lbl">quiet times</span><span class="qt-sum">${['school', 'night'].map((w) => `${w} ${q[w] ? quietTxt(q, w) : 'off'}`).join(' · ')}</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; })()}
     <button type="button" class="set-card cta go">send me a test</button>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { if (off) { toast(offMsg); return; } st.notes[b.dataset.n] = !st.notes[b.dataset.n]; saveWallet(); render(0);
     if (st.notes[b.dataset.n]) phone.querySelector(`.tog[data-n="${b.dataset.n}"]`)?.closest('.nrow')?.classList.add('n-pop'); });   // switched on: the row pops and its icon jumps
-  wrap.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { st.quiet[b.dataset.q] = !st.quiet[b.dataset.q]; saveWallet(); render(0); });
+  wrap.querySelector('.qt-link').onclick = () => go('quiet');
   wrap.querySelector('.cta').onclick = () => { if (off) { toast('notifications are off, so no test · turn them on in settings'); return; } const on = NOTES.filter(([key]) => st.notes[key]); iosNote((on[Math.floor(Math.random() * on.length)] || NOTES[0])[1]); buyPop('test sent!', 'bell'); };
   wrap.querySelectorAll('.n-lot').forEach((el) => startLot(el));
   screen.appendChild(wrap);
@@ -6199,6 +6468,7 @@ function render(dir) {
   if (s.ui === 'pro') buildPro(screen);
   if (s.ui === 'friends') buildFriends(screen);
   if (s.ui === 'notify') buildNotify(screen);
+  if (s.ui === 'quiet') buildQuiet(screen);
   if (s.ui === 'icon') buildIcon(screen);
   if (s.ui === 'playground') buildPlayground(screen);
   if (s.ui === 'visit') buildPlayground(screen, true);
@@ -6711,7 +6981,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223201845';
+window.BUILD = '20261223211523';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
