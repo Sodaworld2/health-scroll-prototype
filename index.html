@@ -2497,7 +2497,7 @@ function track(id) {
   if (id === 'p22') {
     const r = window.repsDone || 0;
     wallet.stats.bestBy = wallet.stats.bestBy || {}; if (window.exercise) wallet.stats.bestBy[window.exercise] = Math.max(wallet.stats.bestBy[window.exercise] || 0, r);   // the picker's 'best'
-    const prevBest = (timed() ? wallet.stats.bestPlank : wallet.stats.bestReps) || 0; window.newRecord = prevBest > 0 && r > prevBest;   // for the "new record!" badge
+    const prevBest = (wallet.stats.bestBy || {})[window.exercise] || 0;   // the record for THIS exercise window.newRecord = prevBest > 0 && r > prevBest;   // for the "new record!" badge
     if (timed()) { logIt('plankSecs', r, window.exercise || 'plank'); wallet.stats.bestPlank = Math.max(wallet.stats.bestPlank || 0, r); }
     else { logIt('reps', r, window.exercise); wallet.stats.bestReps = Math.max(wallet.stats.bestReps || 0, r); }
   }
@@ -2625,7 +2625,7 @@ function earn(id) {
   const lim = wallet.settings.coinLimit || 0;
   if (wallet.earned?.d !== today()) wallet.earned = { d: today(), n: 0 };
   const room = lim ? Math.max(0, lim - wallet.earned.n) : Infinity, capped = lastReward > room;
-  if (capped) { lastReward = room; if (!room) b = null;
+  if (capped) { lastReward = room; b = null;   // a cut-short reward doesn't use up your 2x / 3x boost
     setTimeout(() => toast(room ? `daily coin limit: here are your last ${room} coins for today` : `you hit today's coin limit (${lim}). this still counts for your streak!`), 600); }
   wallet.earned.n += lastReward;
   wallet.coins += lastReward;
@@ -3162,14 +3162,14 @@ function buildOnboard(screen, id) {
         ${ob.apps.includes('other') ? `<input class="ob-input" type="text" maxlength="24" placeholder="which app?" aria-label="other app" enterkeyhint="done" value="${ob.other.replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !ob.apps.length],
     'ob-age': [`<div class="ob-art ob-ages" style="width:${118 * k}px">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="img/capi/age${i}.webp" alt="">`).join('')}</div>`, forKid ? 'How old is your kid?' : 'How old are you?', 'drag the wheel', wheelHTML('ob-age'), 'continue'],
     'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
-        <div class="ob-card"><span>you spend</span><b>${yearHrs} hours</b><span>every year on your phone</span></div>
-        <div class="ob-card"><span>if you keep this up, that's about</span><b>${lifeTxt}</b><span>of your life on your phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of your time awake!</span></div></div>`, "let's fix it"],
+        <div class="ob-card"><span>${forKid ? 'your kid spends' : 'you spend'}</span><b>${yearHrs} hours</b><span>every year on ${forKid ? 'their' : 'your'} phone</span></div>
+        <div class="ob-card"><span>${forKid ? 'if this keeps up' : 'if you keep this up'}, that's about</span><b>${lifeTxt}</b><span>of ${forKid ? 'their' : 'your'} life on ${forKid ? 'their' : 'your'} phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of ${forKid ? 'their' : 'your'} time awake!</span></div></div>`, "let's fix it"],
     'ob-how': ['', 'How it works', 'do a workout, read or a side quest to earn coins. spend them on scroll time in the market.', lotHTML('how', 350), 'got it'],
-    'ob-after': ['', 'With Health Scroll', 'your phone time each day', `<div class="ob-list"><div class="ob-card ob-cmp">
+    'ob-after': ['', 'With Health Scroll', forKid ? 'their phone time each day' : 'your phone time each day', `<div class="ob-list"><div class="ob-card ob-cmp">
         <div class="cmp-row"><span>now</span><div class="cmp-bar"><i class="bad" style="--w:100%"></i></div><b>${hrs >= 7 ? '7+' : hrs} hrs</b></div>
         <div class="cmp-row"><span>with capi</span><div class="cmp-bar"><i class="good" style="--w:${barPct}%"></i></div><b>${fmtMins(ob.daily ?? 60)}</b></div></div>
-      ${savedH >= 24 ? `<div class="ob-card"><span>that's</span><b>${savedTxt}</b><span>of your life back every year to get healthy and jacked 💪</span></div>`
-        : `<div class="ob-card"><span>nice!</span><b>no extra time</b><span>you'll earn every minute by moving, so you still get healthy and jacked 💪</span></div>`}</div>`, "let's do it"],
+      ${savedH >= 24 ? `<div class="ob-card"><span>that's</span><b>${savedTxt}</b><span>of ${forKid ? 'their' : 'your'} life back every year to get healthy and jacked 💪</span></div>`
+        : `<div class="ob-card"><span>nice!</span><b>no extra time</b><span>${forKid ? 'they' : 'you'}'ll earn every minute by moving, so ${forKid ? 'they' : 'you'} still get healthy and jacked 💪</span></div>`}</div>`, "let's do it"],
     'ob-goal': [lotHTML('goal', 150), forKid ? 'How much scroll time a day for your kid?' : 'How much scroll time a day?', 'drag the wheel', wheelHTML('ob-goal'), "I'm committed"],
     'ob-limit': [lotHTML('limit', 150), 'Grown-up: set a coin limit', 'the most coins activities can earn each day. after that they still count for streaks.', wheelHTML('ob-limit'), 'set limit'],
     'ob-screentime': [lotHTML('jail', 270), 'Let Capi lock your apps', `when your time runs out, capi locks ${appsTxt} until you earn more. we never see what you do in them.`, '', 'allow screen time'],
@@ -3221,7 +3221,7 @@ function buildOnboard(screen, id) {
     };
     const step = () => { const [lines, replies] = S[si++]; say(lines, () => {
       chips.innerHTML = replies.map((r) => `<button type="button" class="chip-r">${r}</button>`).join('');
-      chips.querySelectorAll('button').forEach((b) => b.onclick = () => { chips.innerHTML = ''; add(b.textContent, true); setTimeout(si < S.length ? step : next, si < S.length ? 400 : 650); }); }); };
+      chips.querySelectorAll('button').forEach((b) => b.onclick = () => { chips.innerHTML = ''; add(b.textContent, true); setTimeout(() => wrap.isConnected && stack.at(-1) === 'ob-hi' && (si < S.length ? step() : next()), si < S.length ? 400 : 650); }); }); };
     step();
   }
   if (id === 'ob-feel') {   // "does this sound like you?": three cards, tap no or yes, the card flies off
@@ -3413,7 +3413,7 @@ function buildStreak(screen) {
     <div class="set-card">
       <div class="lbl">this week</div>
       <div class="week">${week.map((d) => {
-        const key = d.toISOString().slice(0, 10), on = days.has(key), isToday = key === today();
+        const key = dayKey(d), on = days.has(key), isToday = key === today();
         const ice = (wallet.stats.frozen || []).includes(key);
         return `<div class="day${on ? ' on' : ''}${ice ? ' ice' : ''}${isToday ? ' today' : ''}"><span>${'smtwtfs'[d.getDay()]}</span><i>${ice ? '❄' : on ? '<span class="ob-lot day-flame" data-lot="flame"></span>' : ''}</i></div>`;
       }).join('')}</div>
@@ -3558,7 +3558,7 @@ function buildTimesUp(screen) {
 }
 // ---- all-time + weekly report: your design's 6 cards, now counting for real ----
 function weekStats() {
-  const from = now(); from.setDate(from.getDate() - 6); const start = from.toISOString().slice(0, 10);
+  const start = daysAgo(6);
   const t = { workouts: 0, readMins: 0, reps: 0, boughtMins: 0, sideQuests: 0, best: 0 };
   (wallet.stats.log || []).filter((e) => e.d >= start).forEach((e) => { if (e.k in t) t[e.k] += e.n; if (e.k === 'reps') t.best = Math.max(t.best, e.n); });
   t.days = [...new Set(wallet.stats.days)].filter((d) => d >= start && d <= today()).length;
@@ -6119,7 +6119,7 @@ const STICKERS = ['⭐', '❤️', '🔥', '👍', '🎉', '🐸'];
 function friendStickers() {                                            // stickers friends left on your playground today
   return (wallet.friends || []).map((f) => { const h = nameSeed(f.n + today()); return h % 3 === 0 ? null : { n: f.n, s: STICKERS[h % STICKERS.length], x: .1 + (h % 80) / 100, y: .42 + ((h >>> 4) % 50) / 100 }; }).filter(Boolean);
 }
-const weekKey = () => { const d = now(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+const weekKey = () => { const d = now(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); };
 function squad() {
   const goal = 60, wk = weekKey(), dayN = (now().getDay() + 6) % 7 + 1;
   const mine = (wallet.stats.log || []).filter((e) => e.d >= wk && ['reps', 'plankSecs', 'grass', 'sideQuests', 'readMins', 'steps'].includes(e.k)).length;
@@ -6690,7 +6690,7 @@ function render(dir) {
     content.appendChild(pal);
     const repSpark = () => { if (!c.isConnected) return; const sp = document.createElement('div'); sp.className = 'ob-lot rc-spark'; sp.dataset.lot = 'sparkles';
       Object.assign(sp.style, { left: '50%', top: (22 + 33) * k + 'px', width: 200 * k + 'px', height: 120 * k + 'px' }); content.appendChild(sp); startLot(sp); setTimeout(() => sp.remove(), 1800); };
-    const best = (sec ? wallet.stats.bestPlank : wallet.stats.bestReps) || 0, word = window.exercise === 'shadow boxing' ? 'punch' : 'rep';
+    const best = (wallet.stats.bestBy || {})[window.exercise] || 0, word = window.exercise === 'shadow boxing' ? 'punch' : 'rep';
     let palT = 0;
     const cheer = (n) => {
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -7084,7 +7084,7 @@ let lastPH = 0;
 new ResizeObserver(() => { const h = phone.clientHeight; if (Math.abs(h - lastPH) < 2 || document.activeElement?.tagName === 'INPUT') return; const first = !lastPH; lastPH = h; if (!first && phoneMode()) render(0); }).observe(phone);
 addEventListener('resize', () => {
   if (document.activeElement?.tagName === 'INPUT' || (innerWidth === lastW && matchMedia('(pointer: coarse)').matches)) return;
-  lastW = innerWidth; fit(); render(0);
+  lastW = innerWidth; fit(); if (!EARNING.includes(stack.at(-1))) render(0);   // never mid-workout: it would reset your reps
 });
 
 // ---- the colour at the very top and bottom of what's on screen, for the strips around the app on a phone ----
@@ -7144,7 +7144,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261224103840';
+window.BUILD = '20261224105125';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {

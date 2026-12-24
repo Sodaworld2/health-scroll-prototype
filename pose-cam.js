@@ -122,11 +122,11 @@
     onState?.('loading');
     window.__hsPoseState = (s) => {
       if (stopped || !s) return;
-      if (s.state === 'nocam' || s.state === 'error') { onState?.(s.state, s.why || 'no camera'); post({ hs: 'pose', op: 'stop' }); }
+      if (s.state === 'nocam' || s.state === 'error') { clearTimeout(slow); document.documentElement.classList.remove('native-cam'); onState?.(s.state, s.why || 'no camera'); post({ hs: 'pose', op: 'stop' }); }
     };
     window.__hsPose = (f) => {
       if (stopped || !f) return;
-      if (!started) { started = true; onState?.('stream'); onState?.('ready'); }
+      if (!started) { started = true; clearTimeout(slow); onState?.('stream'); onState?.('ready'); }
       const raw = f.kp && f.kp.length === 17 && f.kp.some((p) => p.score > 0) ? f.kp : null;
       const kp = raw ? steady(raw, prevKp) : null; prevKp = kp;
       const fps = f.fps || 15, dt = 1000 / fps, env = { light: f.light && f.light.mean != null ? f.light : null, fps }, aspect = (f.w || 3) / (f.h || 4);
@@ -135,8 +135,10 @@
       window.__pose = { kp, out, n: (window.__pose?.n || 0) + 1, native: true };
       onUpdate?.(out, kp);
     };
+    // no picture after 8 s (the camera is busy, or something went wrong): say so and fall back to tapping
+    const slow = setTimeout(() => { if (!started && !stopped) window.__hsPoseState({ state: 'error', why: 'the camera did not start' }); }, 8000);
     post({ hs: 'pose', op: 'start', facing });
-    return () => { stopped = true; window.__hsPose = window.__hsPoseState = null; post({ hs: 'pose', op: 'stop' }); document.documentElement.classList.remove('native-cam'); };
+    return () => { stopped = true; clearTimeout(slow); window.__hsPose = window.__hsPoseState = null; post({ hs: 'pose', op: 'stop' }); document.documentElement.classList.remove('native-cam'); };
   }
 
   function start(opts) {

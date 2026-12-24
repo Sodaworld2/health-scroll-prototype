@@ -281,12 +281,13 @@ function sidePoint(kp, l, r) {
   if (!pts.length) return null;
   return { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length };
 }
-function bodyHorizontal(kp) {
+function bodyHorizontal(kp, aspect = 0, steep = 1) {
   const sh = sidePoint(kp, KP.leftShoulder, KP.rightShoulder), hip = sidePoint(kp, KP.leftHip, KP.rightHip);
   if (!sh || !hip) return null;
   const sx = sh.x, sy = sh.y, hx = hip.x, hy = hip.y;
-  // torso runs more sideways than up/down → horizontal
-  return Math.abs(sx - hx) > Math.abs(sy - hy);
+  // torso runs more sideways than up/down → horizontal. With aspect (width/height) the sideways part is in true
+  // proportions, and steep > 1 asks for a bigger lean (squats: a normal forward lean of 40–50° is fine, 2026-12-24)
+  return Math.abs(sx - hx) * (aspect || 1) > Math.abs(sy - hy) * steep;
 }
 
 // Are the hips down at floor level, by the feet (sit ups), rather than held up high on standing
@@ -650,9 +651,8 @@ function makePoseTracker(exercise, options = {}) {
     if (recipe.positionFn) return recipe.positionFn(kp) === false ? recipe.positionTip : null;
     if (recipe.requireLow) return bodyLow(kp) === false ? recipe.positionTip : null;
     if (!recipe.requireHorizontal && !recipe.requireUpright) return null;
-    const h = bodyHorizontal(kp);
-    if (recipe.requireHorizontal && h !== true) return recipe.positionTip;
-    if (recipe.requireUpright && h === true) return recipe.positionTip;
+    if (recipe.requireHorizontal && bodyHorizontal(kp) !== true) return recipe.positionTip;
+    if (recipe.requireUpright && bodyHorizontal(kp, aspect, 1.73) === true) return recipe.positionTip;   // bent over past ~60°
     return null;
   }
 
@@ -808,8 +808,11 @@ function makePoseTracker(exercise, options = {}) {
     }
     framesSinceRep += 1;
 
-    const lKneeUp = kp[KP.leftKnee].y < kp[KP.leftHip].y; // knee above hip (smaller y = higher)
-    const rKneeUp = kp[KP.rightKnee].y < kp[KP.rightHip].y;
+    // knee up to (about) hip height (smaller y = higher). A little under the hip still counts: slow phones (5–8 checks a
+    // second) often miss the very top of a step (2026-12-24)
+    const torsoH = Math.abs((kp[KP.leftHip].y + kp[KP.rightHip].y) / 2 - (kp[KP.leftShoulder].y + kp[KP.rightShoulder].y) / 2) || 0.2;
+    const lKneeUp = kp[KP.leftKnee].y < kp[KP.leftHip].y + torsoH * 0.12;
+    const rKneeUp = kp[KP.rightKnee].y < kp[KP.rightHip].y + torsoH * 0.12;
     // the lifted leg's foot must be clearly higher than the planted foot
     const lFootLifted = kp[KP.leftAnkle].y < kp[KP.rightAnkle].y - footLift;
     const rFootLifted = kp[KP.rightAnkle].y < kp[KP.leftAnkle].y - footLift;
@@ -820,12 +823,12 @@ function makePoseTracker(exercise, options = {}) {
     let goodForm = true;
     let message = 'pose.kneesUp';
     let counted = false;
-    if (leftValid && !leftUp && lastLeg !== 'L' && framesSinceRep >= MIN_REP_GAP_FRAMES) {
+    if (leftValid && !leftUp && framesSinceRep >= MIN_REP_GAP_FRAMES) {
       count += 1;
       framesSinceRep = 0;
       lastLeg = 'L';
       counted = true;
-    } else if (rightValid && !rightUp && lastLeg !== 'R' && framesSinceRep >= MIN_REP_GAP_FRAMES) {
+    } else if (rightValid && !rightUp && framesSinceRep >= MIN_REP_GAP_FRAMES) {
       count += 1;
       framesSinceRep = 0;
       lastLeg = 'R';
@@ -884,7 +887,7 @@ function makePoseTracker(exercise, options = {}) {
       // shoulder, punch −0.05…+0.1, fist just above the shoulder (the phone looks up from the floor). Arms raised
       // overhead put the fist way above the head; arms out to the side put it far out: neither counts here.
       if (facing) {
-        if (elDy >= recipe.frontGuardElbow && dy > -0.3) { st.fguard = true; }
+        if (elDy >= recipe.frontGuardElbow && dy > -0.3 && ang < 115) { st.fguard = true; }
         else if (st.fguard && elDy <= recipe.frontPunchElbow && dy >= -0.6 && dy <= 0.2 && dx <= 0.5) {
           st.fguard = false; st.guard = false;
           if (elLow - elDy < recipe.snapReach) { goodForm = false; message = 'pose.tip.boxing.snap'; continue; }
@@ -895,11 +898,11 @@ function makePoseTracker(exercise, options = {}) {
           continue;
         }
       }
-      if (reach <= recipe.guardReach && dy > -recipe.heightFrac) { st.guard = true; continue; }
+      if (reach <= recipe.guardReach && dy > -recipe.heightFrac) { st.guard = true; st.gdx = dx; st.gt = punchClock; continue; }
       if (!st.guard || dx < recipe.punchReach) continue;
       // the fist is out in front, coming from the guard
       if (Math.abs(dy) > recipe.heightFrac) { st.guard = false; goodForm = false; message = 'pose.tip.boxing.level'; continue; }
-      if (dx - minRecent < recipe.snapReach) { st.guard = false; goodForm = false; message = 'pose.tip.boxing.snap'; continue; }
+      if (dx - Math.min(minRecent, st.gdx ?? minRecent) < recipe.snapReach) { if (punchClock - (st.gt ?? 0) <= recipe.snapMs * 1.5) continue; st.guard = false; goodForm = false; message = 'pose.tip.boxing.snap'; continue; }   // still on its way out: wait a frame
       if (ang < recipe.minElbow) continue;   // still bent: wait for the arm to open (the next frame)
       st.guard = false;
       if (punchClock - lastPunchAt < recipe.minGapMs) continue;   // the same punch seen on both arms' points
@@ -915,6 +918,7 @@ function makePoseTracker(exercise, options = {}) {
   // Jumping jacks: a rep is a full closed→open cycle. "Open" requires arms up AND legs wide at
   // the same time; "closed" requires arms down AND feet together. Requiring all four limbs in the
   // right place rejects arms-only flapping, feet-only stepping, and bobbing in place.
+  let jackTip = null;   // jacks: what went wrong in this try (said only if it closes again without opening)
   function jacksUpdate(kp) {
     if (!visible(kp, KP.leftWrist, KP.rightWrist, KP.leftShoulder, KP.rightShoulder, KP.leftAnkle, KP.rightAnkle)) {
       return { count, goodForm: true, message: 'pose.stepback', visible: false, done };
@@ -944,16 +948,16 @@ function makePoseTracker(exercise, options = {}) {
       framesSinceRep = 0;
       phase = 'open';
       message = count >= target ? 'pose.lastOne' : 'pose.niceShort';
+      jackTip = null;
     } else if (open) {
-      phase = 'open';
+      phase = 'open'; jackTip = null;
     } else if (closed) {
-      phase = 'closed';
+      if (phase === 'closed' && jackTip) { goodForm = false; message = jackTip; }
+      phase = 'closed'; jackTip = null;
     } else if (legsWide && !armsUp) {
-      goodForm = false;
-      message = recipe.armsUpTip;
+      if (phase === 'closed') jackTip = recipe.armsUpTip;
     } else if (armsUp && !legsWide) {
-      goodForm = false;
-      message = recipe.feetTip;
+      if (phase === 'closed') jackTip = recipe.feetTip;
     }
 
     if (count >= target) done = true;
