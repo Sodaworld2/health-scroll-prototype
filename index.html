@@ -907,7 +907,7 @@
   .forgot .fp-capi { width: 42%; align-self: center; margin-top: calc(6px * var(--k)); }
   .forgot .fp-txt { margin: 0; text-align: center; color: #FDF2DE; font-weight: 600; font-size: calc(16px * var(--k)); line-height: 1.4; padding: 0 calc(8px * var(--k)); }
   .forgot .fp-in { font: 600 calc(18px * var(--k)) Inter, sans-serif; text-align: center; padding: calc(14px * var(--k)); outline: none; color: #1C2024; }
-  .forgot-link { all: unset; position: absolute; z-index: 3; cursor: pointer; transform: translateX(-50%); color: #FDF2DE; font: 700 calc(15px * var(--k)) Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+  .forgot-link { all: unset; position: absolute; z-index: 3; cursor: pointer; transform: translate(-50%, calc(-12px * var(--k))); padding: calc(12px * var(--k)) calc(18px * var(--k));   /* bigger finger target */ color: #FDF2DE; font: 700 calc(15px * var(--k)) Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
   /* the camera fills the WHOLE phone glass (under the notch and home bar too), behind everything; the buttons float on top */
   .cam { position: fixed; inset: 0; z-index: -1; background: #1C2024; pointer-events: none; }
   .cam-v { width: 100%; height: 100%; object-fit: contain; display: block; }   /* the WHOLE camera picture, like the iPhone camera app (cover cropped it = "extremely zoomed in", 2026-12-05) */
@@ -1473,11 +1473,11 @@
   .plan.on { outline: calc(3px * var(--k)) solid #30A46C; background: #EAF6EF; } .plan b { font: 700 calc(17px * var(--k)) Fredoka, sans-serif; } .plan span { font-weight: 800; font-size: calc(14px * var(--k)); } .plan small { color: #5B6355; font-weight: 600; font-size: calc(11px * var(--k)); }
   .plan em { position: absolute; top: calc(-11px * var(--k)); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 calc(11px * var(--k)) Fredoka, sans-serif; font-style: normal; background: #30A46C; color: #fff; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(1px * var(--k)) calc(8px * var(--k)); }
   .pro-fine { margin: calc(-6px * var(--k)) 0 0; text-align: center; color: #FDF2DE; opacity: .85; font-size: calc(11.5px * var(--k)); font-weight: 600; }
-  .pro-later { all: unset; justify-self: center; align-self: center; cursor: pointer; color: #FDF2DE; font-weight: 700; font-size: calc(14px * var(--k)); text-decoration: underline; }
+  .pro-later { all: unset; justify-self: center; align-self: center; cursor: pointer; padding: calc(12px * var(--k)) calc(22px * var(--k)); color: #FDF2DE; font-weight: 700; font-size: calc(14px * var(--k)); text-decoration: underline; }
   .pro-on { display: grid; justify-items: center; } .pro-on b { font: 700 calc(22px * var(--k)) Fredoka, sans-serif; color: #30A46C; }
   .friends .fcode, .friends .fadd { display: flex; align-items: center; justify-content: space-between; gap: calc(8px * var(--k)); }
   .friends .fcode b { font: 700 calc(22px * var(--k)) Fredoka, sans-serif; letter-spacing: .04em; }
-  .friends .fadd input { flex: 1; min-width: 0; border: 0; outline: 0; font: 700 calc(16px * var(--k)) Inter, sans-serif; color: #1C2024; background: transparent; }
+  .friends .fadd input { flex: 1; min-width: 0; align-self: stretch; padding: calc(10px * var(--k)) 0; border: 0; outline: 0; font: 700 calc(16px * var(--k)) Inter, sans-serif; color: #1C2024; background: transparent; }
   .frow { display: grid; grid-template-columns: calc(26px * var(--k)) calc(34px * var(--k)) 1fr auto auto auto; align-items: center; gap: calc(6px * var(--k)); padding: calc(6px * var(--k)) 0; border-top: 1px solid #E6EAE0; font-size: calc(15px * var(--k)); }
   .frow:first-of-type { border-top: 0; } .frow.me { background: #F0F7EA; border-radius: calc(10px * var(--k)); }
   .frow .rk { text-align: center; font-weight: 800; } .frow img { width: 100%; height: calc(40px * var(--k)); object-fit: contain; object-position: top; }
@@ -4985,7 +4985,7 @@ function buildReadChap(screen) {
     <div class="set-card"><div class="chap-step"><button type="button" data-d="-1" aria-label="fewer">−</button><b>${reading.chap}</b><button type="button" data-d="1" aria-label="more">+</button></div></div>
     ${last ? `<p class="read-note">last time you got to chapter ${last}. questions only come from new chapters</p>` : ''}
     <button type="button" class="set-card cta go">quiz me</button>
-    <button type="button" class="read-note skipq" style="all:unset;cursor:pointer;color:#FDF2DE;text-align:center;font-weight:600;font-size:calc(13px * var(--k));text-decoration:underline">skip the quiz (no bonus)</button>`;
+    <button type="button" class="read-note skipq" style="all:unset;cursor:pointer;padding:calc(12px * var(--k)) calc(18px * var(--k));align-self:center;color:#FDF2DE;text-align:center;font-weight:600;font-size:calc(13px * var(--k));text-decoration:underline">skip the quiz (no bonus)</button>`;
   const num = wrap.querySelector('.chap-step b');
   wrap.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { reading.chap = Math.max(1, Math.min(300, reading.chap + +b.dataset.d)); num.textContent = reading.chap; sfx('tab'); });
   wrap.querySelector('.cta').onclick = () => {
@@ -6590,7 +6590,7 @@ function render(dir) {
   if (id === 'p35') readTimer(content);
   if (id === 'p46') grassCam(content);
   if (id === 'p44') photoCam(content, [124, 573, 84, 82], 'shootArt', 'environment', art.phase === 'after' ? 'photo your drawing 🎨' : 'photo your blank page 📄');
-  if (id === 'p48') { photoCam(content, [132, 565, 84, 82], 'shootFriend', 'user', 'get you + your friend in the photo 👯'); camPal(content, 'rw-p47', [222, 540, 94]); loadFaces().catch(() => {}); }   // + the moving BFF Capis (2026-12-23)   // selfie: front camera
+  if (id === 'p48') { photoCam(content, [132, 565, 84, 82], 'shootFriend', 'user', 'get you + your friend in the photo 👯'); camPal(content, 'rw-p47', [214, 546, 78]); loadFaces().catch(() => {}); }   /* 2026-12-24: smaller + further in, both capis were cut off at the right edge */   // + the moving BFF Capis (2026-12-23)   // selfie: front camera
   if (id === 'p42') photoCam(content, [135, 585, 84, 82], 'shootBook', 'environment', 'photo your finished homework 📝');
   if (id === 'p30') hwTimer(content);
   if (id === 'p41') hwChecked(content);
@@ -7122,7 +7122,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261223222103';
+window.BUILD = '20261224102559';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
