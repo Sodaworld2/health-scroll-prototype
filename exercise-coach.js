@@ -52,7 +52,7 @@
     const blank = () => Array.from({ length: 17 }, () => ({ x: 0, y: 0, score: 0 }));
     let msg = { text: '', at: -1e9, prio: 0 };
     let level = null;   // the counter's depth number this frame (squats: hip drop)
-    let deep = false, peak = 0, lastElbow = null, tipUntil = 0, tip = null, low = 999;   // low: the most you bent since you were last all the way back
+    let deep = false, peak = 0, lastElbow = null, tipUntil = 0, tip = null, lastTipUntil = 0, low = 999, misses = 0, half = false;   // misses: tries in a row that didn't count   // low: the most you bent since you were last all the way back
 
     let envNow = null, lastOut = null;
     function frame(kp, dt, aspect = 0.75, env = null) {
@@ -225,12 +225,12 @@
           else say(count >= 45 ? 'amazing! keep going if you can' : 'hold it! keep your body straight', 0);
           if (count > before && count % 5 === 0) speak = count === 45 ? '45 seconds! amazing' : String(count);
         } else if (out.count > count) {                       // a rep!
-          count = out.count; deep = false; peak = 0; low = 999; if (tip === ex.partial) tip = null;   // a form tip (chest up…) still shows after the rep
+          count = out.count; misses = 0; half = false; deep = false; peak = 0; low = 999; if (tip === ex.partial) tip = null;   // a form tip (chest up…) still shows after the rep
           msg = { text: `${count}! ${count % 5 === 0 ? 'amazing!' : ex.rep || 'nice rep!'}`, at: t, prio: 2 };
           if (lastOut && lastOut.message === 'pose.kneeRep') msg.text = `${count}! 2 knee push ups = 1 rep`;
           speak = String(count);
         } else if (out.message === 'pose.kneeHalf') {
-          say('knee push up! one more = 1 rep', 2);
+          half = true; say('knee push up! one more = 1 rep', 2);
         } else if (!c.ok) {
           if (c.form) { tip = c.text; tipUntil = t + 2500; }   // form tips stay up long enough to read (the bottom of a rep is quick)
           say(c.text, 1);
@@ -253,6 +253,9 @@
             tip = ex.stand && out.message === 'pose.tip.stand' && c.angle != null && c.angle < 150 ? 'keep your chest up' : window.PoseCam.say(out.message, out.messageVars);
             tipUntil = t + 2500;
           }
+          // a new 'that didn't count' tip: after 3 in a row, say plainly that it didn't count, and why
+          if (tip && tipUntil > t && lastTipUntil <= t && tipUntil - t >= 2400) { misses++; if (misses >= 3) { tip = `3 in a row didn't count, ${tip}`; misses = 0; } }
+          lastTipUntil = tipUntil;
           if (tip && t < tipUntil) say(tip, 1);
           else {
             const m = (ex.words && ex.words[out.message]) || window.PoseCam.say(out.message, out.messageVars);
@@ -266,7 +269,7 @@
       const L2 = envNow && envNow.light;
       const dbg = `${envNow ? Math.round(envNow.fps) : '?'}/s · light ${L2 ? Math.round(L2.mean) : '?'}${L2 ? ` (middle ${Math.round(L2.center)} edge ${Math.round(L2.edge)})` : ''}`
         + (lastOut ? ` · ${ex.joint || 'reading'} ${lastOut.level != null ? Math.round(lastOut.level) : '-'}${ex.deep ? '/' + ex.deep : ''} · ${lastOut.message || ''}` : '') + ` · ${phase}`;
-      return { phase, text: msg.text, good, count, num, speak, dbg };
+      return { phase, text: msg.text, good, count, num, speak, dbg, half };
     }
     return { frame };
   }

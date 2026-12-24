@@ -158,7 +158,7 @@ const RECIPES = {
     joints: [KP.leftHip, KP.leftKnee, KP.leftAnkle],
     jointsR: [KP.rightHip, KP.rightKnee, KP.rightAnkle],
     downAngle: 110,
-    upAngle: 160,
+    upAngle: 148,   // 2026-12-24: side-on, legs going straight into the next lunge never quite passed 160 (1 of 10 counted)
     shallowTip: 'pose.tip.lunges.shallow',
     requireUpright: true, // must be standing/upright through the lunge
     positionTip: 'pose.tip.stand',
@@ -898,7 +898,8 @@ function makePoseTracker(exercise, options = {}) {
           continue;
         }
       }
-      if (reach <= recipe.guardReach && dy > -recipe.heightFrac) { st.guard = true; st.gdx = dx; st.gt = punchClock; continue; }
+      if ((reach <= recipe.guardReach || (ang <= 100 && reach <= 0.72)) && dy > -recipe.heightFrac) { st.guard = true;   // a bent arm held a bit further out is a guard too (2026-12-24)
+        st.gdx = dx; st.gt = punchClock; continue; }
       if (!st.guard || dx < recipe.punchReach) continue;
       // the fist is out in front, coming from the guard
       if (Math.abs(dy) > recipe.heightFrac) { st.guard = false; goodForm = false; message = 'pose.tip.boxing.level'; continue; }

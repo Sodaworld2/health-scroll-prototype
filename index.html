@@ -771,6 +771,7 @@
   .pbar { width: 100%; height: 22px; box-sizing: border-box; background: #fff; border: 2px solid #1C2024; border-radius: 12px; box-shadow: 0 3px 0 var(--glow, #236225); overflow: hidden; margin-top: 6px; }
   .pfill { height: 100%; background: #30A46C; border-right: 2px solid #1C2024; box-sizing: border-box; transition: width .5s ease; }
   .pfill[style*="width:0.00%"] { border-right: 0; }
+  .rep-half .rep-count b::after { content: '+½'; font-size: .45em; margin-left: .1em; opacity: .8; }
   .modal .count { font: 600 20px/1 Fredoka, Inter, sans-serif; font-variant-numeric: tabular-nums; }
   .modal .reward { margin: 0; font-size: 14px; color: #4b5446; font-weight: 600; }
   .mbtn { margin-top: 6px; width: 100%; padding: 12px; background: #fff; color: #1C2024; border: 2px solid #1C2024; border-radius: 12px; box-shadow: 0 4px 0 var(--glow, #236225);
@@ -4104,7 +4105,8 @@ function camReps(content, bump, fallback, id, sec) {
         if (st === 'nocam' || st === 'error') { cam.querySelector('video').remove(); cam.querySelector('canvas').remove(); flip.remove(); say.textContent = st === 'nocam' ? why.replace(/ \(.*\)/, '') : why; say.classList.add('bad'); fallback(); setTimeout(() => say.remove(), st === 'nocam' ? 3500 : 10000); }   // the tap hint takes over
       },
       onUpdate: (o) => {
-        while (shown < o.count) { shown++; bump(); }                // each real rep: the counter pops + the rep sound, like before
+        while (shown < o.count) { shown++; bump(); }
+        document.documentElement.classList.toggle('rep-half', !!o.half);   // a knee push up waiting for its partner: +½ by the counter                // each real rep: the counter pops + the rep sound, like before
         if (say.dataset.t !== o.text + o.good) {                  // tips: the first words BIG, the rest small (2026-12-15)
           say.dataset.t = o.text + o.good;
           const m = !o.good && /^([^,—]{3,28})[,—]\s*(.+)$/.exec(o.text || '');
@@ -7144,7 +7146,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261224105125';
+window.BUILD = '20261224105429';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
