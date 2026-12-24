@@ -915,6 +915,8 @@
 .cam-dbg { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 50; font: 600 11px/1.3 ui-monospace, Menlo, monospace; color: #fff; background: rgba(0,0,0,.55); padding: 4px 6px; border-radius: 6px; pointer-events: none; }
   html.cam-on, html.cam-on body, html.cam-on #stage, html.cam-on #phone, html.cam-on .screen, html.cam-on .scroll, html.cam-on .content { background: transparent !important; }
   html.cam-on { background: #1C2024 !important; }
+  /* inside the app the camera is the app's own, BEHIND the page: everything in front of it is see-through */
+  html.cam-on.native-cam, html.native-cam body, html.native-cam .cam { background: transparent !important; }
   html.cam-on .screen > .content > img, html.cam-on .screen > .scroll > .content > img { visibility: hidden; }   /* the example photo */ .cam-v.mirror { transform: scaleX(-1); }
   /* real camera screens: never the example photo (2026-12-05) */
   .content.photo-scr { background: #1C2024; }
@@ -7122,7 +7124,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261224102559';
+window.BUILD = '20261224103042';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {

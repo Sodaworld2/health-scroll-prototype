@@ -94,12 +94,14 @@
   }
 
   // draw the skeleton over the video, lined up with how the video is shown (object-fit: cover or contain, mirrored for the front camera)
+  // (the app's own camera: no <video>, so `video` is { videoWidth, videoHeight, fit } of the picture it shows)
   function draw(canvas, video, kp, mirror, good) {
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (canvas.width !== Math.round(r.width * dpr)) { canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); }
     const c = canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
     if (!kp) return;
-    const vw = video.videoWidth || 1, vh = video.videoHeight || 1, s = (getComputedStyle(video).objectFit === 'cover' ? Math.max : Math.min)(r.width / vw, r.height / vh), ox = (r.width - vw * s) / 2, oy = (r.height - vh * s) / 2;
+    const fit = video.fit || getComputedStyle(video).objectFit;
+    const vw = video.videoWidth || 1, vh = video.videoHeight || 1, s = (fit === 'cover' ? Math.max : Math.min)(r.width / vw, r.height / vh), ox = (r.width - vw * s) / 2, oy = (r.height - vh * s) / 2;
     const P = (p) => [mirror ? r.width - (ox + p.x * vw * s) : ox + p.x * vw * s, oy + p.y * vh * s];
     const col = good ? '#3DD8D4' : '#FFB347';   // the design's turquoise; orange while the form is off
     c.lineCap = 'round'; c.lineWidth = 5; c.strokeStyle = col;
@@ -108,7 +110,40 @@
   }
 
   // analyze(keypoints, dtMs, aspect) → { good, … }: a coach that takes over from the plain counter (push ups use pushup-coach.js)
-  function start({ video, canvas, exercise = 'pushups', target = 999, facing = 'user', analyze, onUpdate, onState }) {
+  // Inside the Health Scroll app (2026-12-24): the app's own camera sits behind the page and Apple's body tracking sends
+  // the 17 body points (same shape as below) about 15 times a second. Faster and steadier than tracking in the page.
+  const ZERO = MP_TO_COCO.map(() => ({ x: 0, y: 0, score: 0 }));
+  function startNative({ video, canvas, exercise, target, facing, analyze, onUpdate, onState }) {
+    let stopped = false, prevKp = null, started = false;
+    const post = (m) => { try { window.ReactNativeWebView.postMessage(JSON.stringify(m)); } catch (e) {} };
+    const tracker = analyze ? null : window.makePoseTracker({ id: exercise, target });
+    const mirror = facing !== 'environment';
+    document.documentElement.classList.add('native-cam'); if (video) video.style.visibility = 'hidden';
+    onState?.('loading');
+    window.__hsPoseState = (s) => {
+      if (stopped || !s) return;
+      if (s.state === 'nocam' || s.state === 'error') { onState?.(s.state, s.why || 'no camera'); post({ hs: 'pose', op: 'stop' }); }
+    };
+    window.__hsPose = (f) => {
+      if (stopped || !f) return;
+      if (!started) { started = true; onState?.('stream'); onState?.('ready'); }
+      const raw = f.kp && f.kp.length === 17 && f.kp.some((p) => p.score > 0) ? f.kp : null;
+      const kp = raw ? steady(raw, prevKp) : null; prevKp = kp;
+      const fps = f.fps || 15, dt = 1000 / fps, env = { light: f.light && f.light.mean != null ? f.light : null, fps }, aspect = (f.w || 3) / (f.h || 4);
+      const out = analyze ? analyze(kp, dt, aspect, env) : tracker.update(kp || ZERO, dt, aspect);
+      draw(canvas, { videoWidth: f.w, videoHeight: f.h, fit: 'contain' }, kp, mirror, analyze ? out.good : out.goodForm);
+      window.__pose = { kp, out, n: (window.__pose?.n || 0) + 1, native: true };
+      onUpdate?.(out, kp);
+    };
+    post({ hs: 'pose', op: 'start', facing });
+    return () => { stopped = true; window.__hsPose = window.__hsPoseState = null; post({ hs: 'pose', op: 'stop' }); document.documentElement.classList.remove('native-cam'); };
+  }
+
+  function start(opts) {
+    if (window.__hsNativePose && window.ReactNativeWebView) return startNative({ exercise: 'pushups', target: 999, facing: 'user', ...opts });
+    return startWeb(opts);
+  }
+  function startWeb({ video, canvas, exercise = 'pushups', target = 999, facing = 'user', analyze, onUpdate, onState }) {
     let stopped = false, stream = null, raf = 0, last = 0, prevKp = null, errs = 0;
     // what the camera sees besides you: how bright it is (to warn about dark rooms / a window behind you) and how
     // many checks a second this phone manages (shown in the test readout)
