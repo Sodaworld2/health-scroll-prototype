@@ -2397,7 +2397,8 @@ const hasOutfit = (n) => n === 'default' || (tierOf(n) === 'premium' ? !!wallet.
 if (!hasOutfit(equipped)) equipped = 'default';
 // TEST clock: the streak test button moves this forward a day at a time
 const now = () => new Date(Date.now() + (wallet.testDays || 0) * 864e5);
-const today = () => now().toISOString().slice(0, 10);
+const dayKey = (d) => d.toLocaleDateString('en-CA');                 // YYYY-MM-DD in the phone's own timezone (2026-12-24: was UTC, so late evenings landed on the wrong day)
+const today = () => dayKey(now());
 // ---- free daily time (2026-12-12): each new day the bar refills to your daily setting (Settings → scroll time, e.g. 30 mins).
 // saveWallet() tells Apple the new balance, so the locked apps open again with exactly that much. Earn coins to buy extra.
 // Only on a new day: changing the setting later the same day doesn't refill (that would make free time on demand).
@@ -2448,14 +2449,26 @@ function homeHello(content, top) {
 }
 function streakDays() {
   const days = new Set(wallet.stats.days); let n = 0; const d = now();
-  if (!days.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);   // today isn't over yet: the streak is still alive
-  while (days.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);   // today isn't over yet: the streak is still alive
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
 // missed days cost coins: 10 a day since your last activity (a streak freeze covers its day), at most 100 for one break, never below 0
 const FINE_PER_DAY = 10, FINE_MAX = 100;
+// real missed days use your streak freezes, oldest day first (2026-12-24: only the test button used them before)
+function useFreezes() {
+  const t = today(), last = wallet.stats.days.filter((d) => d < t).sort().at(-1);
+  if (!last || !(wallet.freezes > 0)) return;
+  const d = new Date(last + 'T12:00:00'); d.setDate(d.getDate() + 1);
+  const gap = []; while (dayKey(d) < t) { gap.push(dayKey(d)); d.setDate(d.getDate() + 1); }
+  if (!gap.length || gap.length > wallet.freezes) return;          // a freeze only helps if it saves the streak
+  gap.forEach((day) => { wallet.stats.days.push(day); (wallet.stats.frozen ||= []).push(day); });
+  wallet.freezes -= gap.length; saveWallet();
+  toast(`a streak freeze saved your streak 🧊${gap.length > 1 ? ' ×' + gap.length : ''}`);
+}
 function streakFine() {
   if (!wallet.onboarded) return 0;
+  useFreezes();
   const t = today(), last = wallet.stats.days.filter((d) => d < t).sort().at(-1);
   if (!last) return 0;
   const missed = Math.round((Date.parse(t) - Date.parse(last)) / 864e5) - 1;          // whole days between your last activity and today
@@ -3552,7 +3565,7 @@ function weekStats() {
   return t;
 }
 // ---- each exercise, counted per day / week / month / all time (from the activity log) ----
-const dayKey = (d) => d.toISOString().slice(0, 10);
+// (dayKey is defined with today(): the phone's own date)
 const daysAgo = (n) => { const d = now(); d.setDate(d.getDate() - n); return dayKey(d); };
 const exOf = (e) => e.x || (e.k === 'plankSecs' ? 'plank' : 'older workouts');
 const isEx = (e) => e.k === 'reps' || e.k === 'plankSecs';
@@ -4145,12 +4158,19 @@ const voiceUnlock = () => { if (voiceReady) return; try { const ss = window.spee
   const u = new SpeechSynthesisUtterance('hi'); u.volume = 0; u.onstart = () => { voiceReady = true; }; window.__capiUtt = u; ss.speak(u); } catch (e) {} };
 ['pointerdown', 'touchend', 'click'].forEach((ev) => addEventListener(ev, voiceUnlock, { capture: true, passive: true }));
 // TEST ONLY: the whole screen is a tap pad (the real app counts with the camera / Apple Fitness)
+// no camera for the plank (2026-12-24): it only counts while you keep a finger on the screen, never by itself (that was free coins)
+function holdTap(content, fn) {
+  const pad = testTap(content, 'no camera: keep a finger on the screen while you plank', () => {}), stop = () => { clearInterval(window.repTimer); window.repTimer = null; };
+  pad.addEventListener('pointerdown', () => { stop(); window.repTimer = setInterval(() => pad.isConnected ? fn() : stop(), 1000); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => pad.addEventListener(ev, stop));
+}
 function testTap(content, hint, fn) {
   const pad = document.createElement('div'); pad.className = 'test-pad';
   pad.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
   const h = document.createElement('div'); h.className = 'test-hint'; h.textContent = hint;
   Object.assign(h.style, { top: 92 * k + 'px', fontSize: 12.5 * k + 'px', padding: `${4 * k}px ${10 * k}px` });
   content.append(pad, h);
+  return pad;
 }
 // ---- tutorial (Roblox-tycoon style): a bouncing arrow on the next thing to tap, one short line from Capi, learn by doing ----
 // each step: which screen, what to point at (design-unit rect, or a CSS selector), what Capi says, and how it moves on
@@ -6682,9 +6702,9 @@ function render(dir) {
       clearTimeout(palT); palT = setTimeout(() => pal.classList.remove('talk'), 2400);
     };
     const bump = () => { n++; window.repsDone = n; show(); drawRing(); cheer(n); sfx('tap', sec ? (n % 5 ? 0 : 7) : (n - 1) % 12); if (sec && n === GOAL) toast('45 second plank! keep going'); if (!sec) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); bigPop(content, n); } try { navigator.vibrate?.(sec ? 0 : 18); } catch (e) {} };   // rep pitch climbs like a combo, plank ticks
-    if (CAM_EX[window.exercise] && window.PoseCam) camReps(content, bump, () => sec ? (window.repTimer = setInterval(bump, 1000)) : testTap(content, 'tap the screen = 1 rep', bump), CAM_EX[window.exercise], sec);   // the real camera counts
+    if (CAM_EX[window.exercise] && window.PoseCam) camReps(content, bump, () => sec ? holdTap(content, bump) : testTap(content, 'tap the screen = 1 rep', bump), CAM_EX[window.exercise], sec);   // the real camera counts
     else (window.PoseCam && camView(content), exIntro(content, () => {
-      if (sec) window.repTimer = setInterval(bump, 1000);             // plank is timed: counts by itself
+      if (sec) holdTap(content, bump);                                 // plank is timed: counts while your finger holds the screen
       else testTap(content, 'tap the screen = 1 rep', bump);         // TEST: each tap is a rep
     }));
   }
@@ -7124,7 +7144,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261224103042';
+window.BUILD = '20261224103840';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {

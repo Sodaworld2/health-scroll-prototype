@@ -777,7 +777,7 @@ function makePoseTracker(exercise, options = {}) {
     const straight = ang >= recipe.straightMin;
     const holding = !tip && straight;
     if (holding) {
-      heldMs += dtMs;
+      heldMs += Math.min(dtMs, 250);   // one late frame (the app was in the background) never adds the whole gap (2026-12-24)
     }
     const secs = Math.floor(heldMs / 1000);
     count = Math.min(target, secs);

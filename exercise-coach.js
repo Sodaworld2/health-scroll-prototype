@@ -44,7 +44,7 @@
 
   function makeCoach(id = 'pushups') {
     const ex = EX[id];
-    let phase = 'setup', goodFrames = 0, t = 0, cdStart = 0, tracker = null, count = 0;
+    let phase = 'setup', goodFrames = 0, t = 0, cdStart = 0, tracker = null, count = 0, holdSkip = 0;
     // squats: the counter runs from the very start, so it learns your standing size while you get into position
     // (you stand still then); only reps after "go" count (base = its count at that moment)
     let base = 0;
@@ -218,7 +218,8 @@
         const c = check(true);
         good = c.ok ? out.goodForm : !c.form;
         if (ex.hold) {                                 // plank: the counter adds seconds only while you hold it straight
-          const before = count; count = out.count;
+          // only seconds where the coach is happy too (knees off the floor…): the ones it isn't are skipped (2026-12-24)
+          const before = count; if (c.ok) count = Math.max(before, out.count - holdSkip); else holdSkip = out.count - before;
           if (!c.ok) say(c.text, 1);
           else if (!out.goodForm) say(window.PoseCam.say(out.message) || 'keep your body straight', 1);
           else say(count >= 45 ? 'amazing! keep going if you can' : 'hold it! keep your body straight', 0);
