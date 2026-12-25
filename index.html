@@ -3626,7 +3626,7 @@ function dayStats(d) {
 const LOG_SAY = { workouts: null, readMins: (n) => `read for ${n} ${n === 1 ? 'min' : 'mins'} 📖`, boughtMins: (n) => `got ${n} mins of scroll time ⏱`,
   sideQuests: () => null, steps: (n) => `walked ${n} steps 👟`, grass: () => 'touched grass 🌿', art: () => 'made some art 🎨', friends: () => 'met up with friends 👋' };
 // 2026-12-23: the moving exercise Capi next to each exercise in the all-time table (LottieFiles loop via stillLot)
-const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats'];
+const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats', 'starjumps', 'sumosquats', 'reverselunges', 'uppercuts'];
 const exPic = (x) => { const f = ((typeof EX_IMG !== 'undefined' && EX_IMG[x]) || x).replace(/[^a-z]/gi, '').toLowerCase(); return EX_PICS.includes(f) ? `<img class="ex-pic" src="img/capi/ex-${f}.webp" alt="">` : '<span class="ex-pic"></span>'; };
 function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
   const t0 = today();
@@ -4063,7 +4063,7 @@ const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the mo
 const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees', 'star jumps', 'sumo squats', 'reverse lunges', 'uppercuts'];
 // 2026-12-25: 4 EXTRA exercises for pro (the free 10 stay free). Each uses the camera counter of a move it's built like.
 const PRO_EX = ['star jumps', 'sumo squats', 'reverse lunges', 'uppercuts'];
-const EX_IMG = { 'star jumps': 'jumpingjacks', 'sumo squats': 'squats', 'reverse lunges': 'lunges', uppercuts: 'shadowboxing' };
+const EX_IMG = {};   // 2026-12-25: the 4 pro exercises have their own Gemini Capi pictures now
 const exImg = (n) => `img/capi/ex-${EX_IMG[n] || n.replace(/ /g, '')}.webp`;
 const isPunch = (n) => n === 'shadow boxing' || n === 'uppercuts';
 function exFigure(name, big) {
@@ -7380,7 +7380,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225112258';
+window.BUILD = '20261225113022';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
