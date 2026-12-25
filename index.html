@@ -883,6 +883,8 @@
     background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: calc(16px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 var(--glow, #236225); padding: calc(18px * var(--k)); pointer-events: auto; animation: tsay .4s ease both; }
   .tut-end > img { width: calc(130px * var(--k)); }
   .tut-top, .tut-say, .tut-arrow { z-index: 2; }
+  .modal.bk input.bk-in { display: block; height: auto; min-height: calc(48px * var(--k)); line-height: 1.2; width: 100%; box-sizing: border-box; margin: 0 0 calc(10px * var(--k)); padding: calc(12px * var(--k)); font: 600 calc(16px * var(--k)) Fredoka, sans-serif; border: 2px solid #1C2024; border-radius: calc(12px * var(--k)); background: #fff; }
+  .modal.bk .bk-err { min-height: 1.2em; margin: 0 0 calc(8px * var(--k)); font-size: calc(13px * var(--k)); color: #B42318; }
   .tut-ex .tr-link, .tut-ex .ex-sub { display: none; }   /* tutorial: just the exercises, with room under Capi's line */
   .tut-ex .screen h1 { visibility: hidden; margin-bottom: calc(64px * var(--k)); }
   .tut-end b { font: 600 calc(30px * var(--k))/1.1 Fredoka, Inter, sans-serif; color: #1C2024; }
@@ -2880,9 +2882,12 @@ function buildSettings(screen) {
     <button type="button" class="set-card row go-icon"><span class="lbl">app icon</span><span class="arrow"><img class="ic-mini" src="${iconSrc()}" alt=""> ›</span></button>
     <button type="button" class="set-card row go-notify"><span class="lbl">reminders</span><span class="arrow"><span class="ob-lot set-bell" data-lot="bell"></span>›</span></button>
     <div class="set-card"><div class="lbl">replay tutorial</div><div class="chips"><button type="button" class="chip" data-replay="app">📱 the app</button>${SHOW_PG ? '<button type="button" class="chip" data-replay="pg">🛝 playground game</button>' : ''}</div></div>
+    ${HS_API ? (wallet.acct?.token ? `<div class="set-card row"><div class="lbl">progress backed up ✓<small style="display:block;font-weight:500;opacity:.7;font-size:.75em">saved online${wallet.acct.email ? ' to ' + esc(wallet.acct.email) : ''} · log in on any phone to get it back</small></div></div>`
+      : '<button type="button" class="set-card row go-backup"><span class="lbl">back up my progress<small style="display:block;font-weight:500;opacity:.7;font-size:.75em">save your coins + time online so you never lose them</small></span><span class="arrow">›</span></button>') : ''}
     <button type="button" class="set-card logout">log out</button>
-    ${wallet.acct?.token ? '<button type="button" class="set-card delacct" style="color:#B42318">delete my account</button>' : ''}`;
+    ${wallet.acct?.token ? '<button type="button" class="set-card delacct" style="color:#B42318;font-size:calc(15px * var(--k));font-weight:600">delete my account</button>' : ''}`;
   wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelector('.go-backup')?.addEventListener('click', backupSheet);
   wrap.querySelector('.go-friends').onclick = () => go('friends');
   wrap.querySelector('.go-cust').onclick = () => go('customize');
   wrap.querySelectorAll('.lbl-lot').forEach((el) => startLot(el));   // 2026-12-23: a moving LottieFiles icon by each heading
@@ -6849,7 +6854,7 @@ const saveBlob = () => Object.fromEntries(SAVE_KEYS.map((k2) => [k2, localStorag
 function cloudSignup(email, password) {
   if (!HS_API || !password) return;
   acctCall('/acct/signup', { email, password }).then((r) => {
-    if (r.ok) { wallet.acct = { token: r.token }; wallet.accounts[email] = 'cloud'; saveWallet(); cloudPush(true); }
+    if (r.ok) { wallet.acct = { token: r.token, email }; wallet.accounts[email] = 'cloud'; saveWallet(); cloudPush(true); }
     else if (r.error === 'exists') toast('that email already has an account. log in with it to get its progress');
   }).catch(() => {});
 }
@@ -6865,11 +6870,38 @@ function cloudLogin(email, password) {
     (wallet.accounts ||= {})[email] = 'cloud';
     const data = r.save?.data;
     if (data) {   // bring this account's progress onto the phone (whatever was here is kept for its own owner)
-      try { localStorage.setItem('hs-save:' + email, JSON.stringify(data)); const w = JSON.parse(data['hs-wallet'] || '{}'); w.acct = { token: r.token }; data['hs-wallet'] = JSON.stringify(w); localStorage.setItem('hs-save:' + email, JSON.stringify(data)); } catch (e) {}
+      try { localStorage.setItem('hs-save:' + email, JSON.stringify(data)); const w = JSON.parse(data['hs-wallet'] || '{}'); w.acct = { token: r.token, email }; data['hs-wallet'] = JSON.stringify(w); localStorage.setItem('hs-save:' + email, JSON.stringify(data)); } catch (e) {}
       wallet.acct = { token: r.token }; saveWallet(); switchPlayer(email, 'p11'); return;
     }
-    wallet.acct = { token: r.token }; const t = logIn(email); cloudPush(true); if (t) go(t);
+    wallet.acct = { token: r.token, email }; const t = logIn(email); cloudPush(true); if (t) go(t);
   }).catch(() => { veil.remove(); toast("couldn't reach the server. check your internet"); });
+}
+// 2026-12-25: "back up my progress" in settings: makes an account that keeps THIS phone's progress (signing up from the
+// start screen would begin a new player instead)
+function backupSheet() {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq bk" role="dialog" aria-label="back up my progress"><h2>back up my progress</h2>
+    <p class="how">make an account so your coins, time and outfits are saved online. ask a grown-up to help.</p>
+    <input class="bk-in" type="email" style="display:block;width:100%;box-sizing:border-box;margin:0 0 .6em;padding:.7em .8em;font:600 1.05em Fredoka,sans-serif;border:2px solid #1C2024;border-radius:12px;background:#fff;color:#1C2024" placeholder="email" autocomplete="email" autocapitalize="off">
+    <input class="bk-in" type="password" style="display:block;width:100%;box-sizing:border-box;margin:0 0 .6em;padding:.7em .8em;font:600 1.05em Fredoka,sans-serif;border:2px solid #1C2024;border-radius:12px;background:#fff;color:#1C2024" placeholder="password (6+ letters)" autocomplete="new-password">
+    <p class="bk-err" style="min-height:1.2em;margin:0 0 .5em;font-size:.85em;color:#B42318"></p>
+    <button class="mbtn go" type="button">back up</button><button class="mbtn bk-no" type="button" style="background:none;border:0;box-shadow:none">not now</button></div>`;
+  const [em, pw] = bg.querySelectorAll('.bk-in'), err = bg.querySelector('.bk-err'), go1 = bg.querySelector('.go');
+  bg.querySelector('.bk-no').onclick = () => bg.remove();
+  go1.onclick = () => {
+    const email = em.value.trim().toLowerCase(), password = pw.value;
+    if (!/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'type a real email'; return; }
+    if (password.length < 6) { err.textContent = 'the password needs 6 or more letters'; return; }
+    go1.disabled = true; err.textContent = 'saving…';
+    acctCall('/acct/signup', { email, password }).then((r) => {
+      go1.disabled = false;
+      if (r.error === 'exists') { err.textContent = 'that email already has an account. try another email'; return; }
+      if (!r.ok) throw 0;
+      (wallet.accounts ||= {})[email] = 'cloud'; wallet.acct = { token: r.token, email }; wallet.owner = wallet.user = email; wallet.loggedOut = false;
+      saveWallet(); cloudPush(true); bg.remove(); toast('progress backed up ✓'); render(0);
+    }).catch(() => { go1.disabled = false; err.textContent = "couldn't reach the server. check your internet"; });
+  };
+  phone.appendChild(bg); setTimeout(() => em.focus(), 50);
 }
 function cloudLogout() { if (HS_API && wallet.acct?.token) acctCall('/acct/logout', {}).catch(() => {}); wallet.acct = null; }
 var cloudT = 0, cloudLast = '';
@@ -7548,7 +7580,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225221450';
+window.BUILD = '20261225222317';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
