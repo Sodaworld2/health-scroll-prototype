@@ -883,6 +883,8 @@
     background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: calc(16px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 var(--glow, #236225); padding: calc(18px * var(--k)); pointer-events: auto; animation: tsay .4s ease both; }
   .tut-end > img { width: calc(130px * var(--k)); }
   .tut-top, .tut-say, .tut-arrow { z-index: 2; }
+  .tut-ex .tr-link, .tut-ex .ex-sub { display: none; }   /* tutorial: just the exercises, with room under Capi's line */
+  .tut-ex .screen h1 { visibility: hidden; margin-bottom: calc(64px * var(--k)); }
   .tut-end b { font: 600 calc(30px * var(--k))/1.1 Fredoka, Inter, sans-serif; color: #1C2024; }
   .tut-end p { margin: 0; font-weight: 700; font-size: calc(15px * var(--k)); color: #4b5446; }
   .tut-prize { display: flex; align-items: center; gap: calc(6px * var(--k)); font: 700 calc(26px * var(--k)) Inter, sans-serif; color: #1C2024; }
@@ -1501,7 +1503,8 @@
   .nudge { font: 700 calc(11.5px * var(--k)) Inter, sans-serif; background: #fff; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(3px * var(--k)) calc(8px * var(--k)); cursor: pointer; color: #1C2024; }
   .home-btn2 { position: absolute; z-index: 2; display: grid; place-items: center; background: #fff; border: 1.5px solid #1C2024; border-radius: 50%; cursor: pointer; padding: 0; }
   .home-btn2 svg { width: 72%; }
-  .wk-pro { font-style: normal; font-size: .75em; background: #FFF0B8; border: 1.5px solid #1C2024; border-radius: 8px; padding: 0 .35em; margin-left: .3em; }
+  .tr-link b { white-space: nowrap; }
+  .wk-pro { font-style: normal; font-size: .7em; vertical-align: .1em; white-space: nowrap; background: #FFF0B8; border: 1.5px solid #1C2024; border-radius: 8px; padding: 0 .35em; margin-left: .3em; }
   .wkmake .wk-edit { min-width: 0; overflow: hidden; } .wkmake .wk-edit input.wk-name { box-sizing: border-box; width: 100%; height: calc(38px * var(--k)); border: 2px solid #E3DCCB; border-radius: 10px; padding: 0 .6em; font: 600 calc(15px * var(--k)) Fredoka, sans-serif; }
   .wk-row { display: grid; grid-template-columns: calc(34px * var(--k)) minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1.5px dashed #E3DCCB; }
   .wk-row img { grid-row: span 2; width: 100%; } .wk-row b { font-size: calc(15px * var(--k)); }
@@ -4149,7 +4152,7 @@ function buildExPick(screen) {
     <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
     ${(() => { const wk = trainWeek(), t = wk[(new Date().getDay() + 6) % 7]?.[1] || [];
       return `<button type="button" class="set-card tr-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>training program</b><small>${!wk.length ? 'pick your goals, get a plan for the week' : t.length ? `today: ${t.join(' + ')}` : 'today is a rest day 😴'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; })()}
-    <button type="button" class="set-card tr-link wk-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>my workouts ${planOf() === 'free' ? '<em class="wk-pro">👑 pro</em>' : ''}</b><small>${(wallet.workouts || []).length ? `${wallet.workouts.length} saved · tap to start one` : 'make your own workout: pick moves + how many'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="set-card tr-link wk-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>my workouts ${planOf() === 'free' ? '<em class="wk-pro">👑 pro</em>' : ''}</b><small>${(wallet.workouts || []).length ? `${wallet.workouts.length} saved · tap to start one` : 'build your own workout'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-grid">${(() => { const mine = trainEx(trainGoals()); return [...EX_ORDER].sort((x, y) => mine.includes(y) - mine.includes(x)).map((n) => { const [emo, lv] = EX_INFO[n];   // your plan's exercises first, tagged "for you"
       return `<button type="button" class="ex-card${mine.includes(n) ? ' mine' : ''}" data-ex="${n}">${mine.includes(n) ? '<em class="ex-mine">for you</em>' : PRO_EX.includes(n) ? `<em class="ex-mine ex-pro">${planOf() === 'free' ? '👑 pro' : '👑 extra'}</em>` : ''}<img class="exc" src="${exImg(n)}" alt=""><b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
@@ -4382,7 +4385,7 @@ function startTutorial() {
   tutTick();
 }
 function endTutorial(reward) {
-  tut = null; wallet.tutDone = true;
+  tut = null; wallet.tutDone = true; phone.classList.remove('tut-ex');
   if (reward && wallet.tutPaid) reward = false; else if (reward) { wallet.coins += 50; wallet.tutPaid = true; }
   saveWallet(); phone.querySelector('.tut')?.remove(); render(0);
   if (reward) toast('tutorial done! +50 coins');
@@ -4404,6 +4407,7 @@ function tutTick() {
     return;
   }
   const onScreen = st.on === here;
+  phone.classList.toggle('tut-ex', onScreen && st.on === 'p19');   // doc 2026-12-25: the tutorial felt cramped there
   if (layer.dataset.key !== key) {
     layer.dataset.key = key;
     const say = typeof st.say === 'function' ? st.say() : st.say, btn = typeof st.btn === 'function' ? st.btn() : st.btn;
@@ -7544,7 +7548,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225221233';
+window.BUILD = '20261225221450';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
