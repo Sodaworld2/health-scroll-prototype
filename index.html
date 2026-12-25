@@ -584,6 +584,7 @@
   .pq-big { width: auto; max-width: 60%; height: calc(250px * var(--k)); object-fit: contain; align-self: center; margin: calc(4px * var(--k)) 0; } .pq-clock { display: grid; place-items: center; cursor: pointer; }
   .pq-clock b { font-size: calc(40px * var(--k)); } .story-txt { max-height: 52vh; overflow-y: auto; text-align: left; line-height: 1.45; }
   .story-txt p { margin: 0 0 .7em; } .rs-sub { display: block; font-weight: 500; opacity: .7; font-size: .85em; }
+  .bugrep .set-card > b { display: block; font-size: calc(19px * var(--k)); margin-bottom: calc(4px * var(--k)); }
   .ex-mine.ex-pro { background: #1C2024; }
   .ex-mine { position: absolute; top: calc(6px * var(--k)); left: calc(6px * var(--k)); z-index: 2; font: 600 calc(11px * var(--k)) Fredoka, sans-serif; font-style: normal; color: #fff; background: #30A46C;
     border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(2px * var(--k)) calc(8px * var(--k)); }
@@ -1762,7 +1763,7 @@ const S = {
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
   ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
-  p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
+  p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset'], [16, 516, 290, 64, 'Report a bug', 'bugrep']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
   p38: { walk: true, btns: [[16, 606, 288, 62, 'end walk', 'p37']], taps: [] },   // live step counter + end walk
@@ -1783,6 +1784,7 @@ const S = {
   downset: { ui: 'downset' },          // phone down: how long (2026-12-05)
   downtime: { ui: 'downtime' },        // phone down: counts only while the phone lies face down
   downdone: { ui: 'downdone' },
+  bugrep: { ui: 'bugrep' },   // 2026-12-25: report a bug for 25 coins
   proquest: { ui: 'proquest' },  pqtime: { ui: 'pqtime' },  pqcheck: { ui: 'pqcheck' },  pqdone: { ui: 'pqdone' },   // 2026-12-25: extra side quests for pro              // homework: type how long (2026-12-05)
   p30: {},                              // the drawn "10 mins remaining": a real quiet countdown (hwTimer)
   p42: { taps: [[135, 585, 84, 82, 'shootBook']] },
@@ -2264,7 +2266,7 @@ function stStatus() {
 // your time runs down while the app is open (1 min per minute), like scrolling would use it
 // ...but never while you're earning: the earn hub, every activity, photo, reading + quiz, reward screens and time's up itself
 // (with real Screen Time on, it never runs down in here: only real use of the locked apps counts)
-const EARNING = ['p23', 'p19', 'p26', 'p22', 'p39', 'p38', 'p37', 'p31', 'p46', 'p45', 'p48', 'p47', 'p44', 'p43', 'p30', 'p42', 'p41', 'p29', 'downset', 'downtime', 'downdone', 'hwset', 'artset', 'arttime', 'readset', 'p35', 'readchap', 'quiz', 'p34', 'timesup', 'proquest', 'pqtime', 'pqcheck', 'pqdone'];
+const EARNING = ['p23', 'p19', 'p26', 'p22', 'p39', 'p38', 'p37', 'p31', 'p46', 'p45', 'p48', 'p47', 'p44', 'p43', 'p30', 'p42', 'p41', 'p29', 'downset', 'downtime', 'downdone', 'hwset', 'artset', 'arttime', 'readset', 'p35', 'readchap', 'quiz', 'p34', 'timesup', 'bugrep', 'proquest', 'pqtime', 'pqcheck', 'pqdone'];
 setInterval(() => {
   if (ST.on || wallet.mins <= 0 || EARNING.includes(stack[stack.length - 1])) return;
   wallet.mins = Math.max(0, wallet.mins - 1 / 60);
@@ -2667,7 +2669,7 @@ function tapMedal(m) {
 let pgFullKeep = null;   // which playground screen had full screen on, so a redraw (build, upgrade, gift…) keeps it
 let lastReward = BASE_REWARD;
 function earn(id) {
-  track(id);
+  track(id); hsCount('done:' + id);
   let b = wallet.boosts[0];
   // you get as many coins as you did: 1 per rep, 1 per min read, 1 per step (side quests stay 10)
   let amount = id === 'p22' ? (window.repsDone ?? BASE_REWARD) : id === 'p34' ? (window.readMinsDone ?? DONE_AMOUNT.p34) : id === 'p43' ? (window.artMinsDone ?? BASE_REWARD) : id === 'p29' ? (window.hwMinsDone ?? BASE_REWARD) : id === 'pqdone' ? (window.pqMinsDone ?? BASE_REWARD) : id === 'downdone' ? (window.downCoins ?? 0) : id === 'p37' ? (window.stepsDone ?? DONE_AMOUNT.p37) : (DONE_AMOUNT[id] ?? BASE_REWARD);
@@ -2870,6 +2872,7 @@ function buildSettings(screen) {
     </div>
     <div class="set-card row"><div class="lbl">sound</div><button type="button" class="tog${st.sound ? ' on' : ''}" data-tog="sound" aria-pressed="${st.sound}"><i></i></button></div>
     <div class="set-card row"><div class="lbl">notifications</div><button type="button" class="tog${st.notifications ? ' on' : ''}" data-tog="notifications" aria-pressed="${st.notifications}"><i></i></button></div>
+    <div class="set-card row"><div class="lbl">help improve the app<small style="display:block;font-weight:500;opacity:.7;font-size:.75em">sends anonymous counts of which screens get used. no names, nothing you type</small></div><button type="button" class="tog${st.share !== false ? ' on' : ''}" data-tog="share" aria-pressed="${st.share !== false}"><i></i></button></div>
     <button type="button" class="set-card row go-icon"><span class="lbl">app icon</span><span class="arrow"><img class="ic-mini" src="${iconSrc()}" alt=""> ›</span></button>
     <button type="button" class="set-card row go-notify"><span class="lbl">reminders</span><span class="arrow"><span class="ob-lot set-bell" data-lot="bell"></span>›</span></button>
     <div class="set-card"><div class="lbl">replay tutorial</div><div class="chips"><button type="button" class="chip" data-replay="app">📱 the app</button>${SHOW_PG ? '<button type="button" class="chip" data-replay="pg">🛝 playground game</button>' : ''}</div></div>
@@ -2900,7 +2903,7 @@ function buildSettings(screen) {
     const a = b.dataset.app; if (st.apps.length === 1 && st.apps[0] === a) { toast('pick at least 1 app to limit'); return; }
     st.apps = st.apps.includes(a) ? st.apps.filter((x) => x !== a) : [...st.apps, a]; saveWallet(); render(0);
   }));
-  wrap.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { st[b.dataset.tog] = !st[b.dataset.tog]; saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y; });   // keep the scroll spot
+  wrap.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { const tk = b.dataset.tog; st[tk] = !(tk === 'share' ? st[tk] !== false : st[tk]); saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y; });   // keep the scroll spot
   wrap.querySelectorAll('[data-units]').forEach((b) => b.onclick = () => { st.units = b.dataset.units; saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y;
     toast(isImp() ? 'walks now show miles 🇺🇸' : 'walks now show kilometres 📏'); });
   wrap.querySelector('.go-notify').onclick = () => go('notify');
@@ -6822,9 +6825,70 @@ setTimeout(() => { if (wallet.icon) setIcon(wallet.icon); weeklyFreeze(); }, 0);
 const PIC_FREE = {"p01": [34, 100], "p09": [31, 100], "p04": [23, 176], "p10": [23, 132], "p07": [40, 118], "p11": [40, 118], "p23": [110, 243], "p39": [275, 166], "p38": [10, 0], "p37": [94, 54], "p19": [94, 124], "p22": [192, 206], "p31": [111, 170], "p45": [66, 232], "p47": [76, 208], "p44": [28, 0], "p43": [101, 228], "p30": [194, 192], "p29": [58, 184], "p35": [206, 169], "p34": [90, 204], "stats": [72, 36]};
 let fitShrinkId = null;
 const PIC_BACK = ['p39', 'p38', 'p26', 'p46', 'p48', 'p44', 'p30', 'p42', 'p41', 'p35', 'achievements', 'closet'];   // drawn screens without a drawn back button
+// ---- Health Scroll API (2026-12-25): anonymous usage counts + bug reports for coins (server/hs-api/worker.js) ----
+// HS_API stays '' until the server is deployed: then counts are skipped and bug reports wait on the phone to be sent.
+const HS_API = '';
+const hsId = (() => { try { let v = localStorage.getItem('hs-iid'); if (!v) { v = 'hs_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join('') + Date.now().toString(36); localStorage.setItem('hs-iid', v); } return v; } catch (e) { return 'hs_anon000000000'; } })();
+const hsShare = () => wallet.settings?.share !== false;            // Settings → "help improve the app" (on by default, parents can turn it off)
+let hsCounts = {};
+function hsCount(name) { if (!hsShare()) return; hsCounts[name] = (hsCounts[name] || 0) + 1; }
+function hsFlush() {
+  if (!HS_API || !hsShare() || !Object.keys(hsCounts).length) return;
+  const body = JSON.stringify({ id: hsId, counts: hsCounts, meta: { build: window.BUILD || '', who: (typeof ob !== 'undefined' && ob.who) || '' } });
+  hsCounts = {};
+  try { fetch(HS_API + '/e', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch (e) {}
+}
+setInterval(hsFlush, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hsFlush(); });
+// bug reports: 25 coins, 1 a day. The server checks the rules (daily / weekly after a not-real report / off after 3 not-real);
+// the phone keeps a copy of the status to show it, and its own daily rule while there's no server yet.
+const BUG_COINS = 25, BUG_DAY = 864e5;
+const bugSt = () => wallet.bugSt || { level: 'daily', next: 0 };
+function bugRefresh() {
+  if (!HS_API) return Promise.resolve();
+  return fetch(`${HS_API}/status?id=${hsId}`).then((r) => r.json()).then((r) => { if (r.level) { wallet.bugSt = r; saveWallet(); } }).catch(() => {});
+}
+function bugSendQueued() {
+  if (!HS_API || !(wallet.bugQueue || []).length) return;
+  const q = wallet.bugQueue.shift(); saveWallet();
+  fetch(HS_API + '/bug', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: hsId, ...q }) })
+    .then((r) => r.json()).then((r) => { if (r.level) { wallet.bugSt = r; saveWallet(); } bugSendQueued(); }).catch(() => { wallet.bugQueue.unshift(q); saveWallet(); });
+}
+setTimeout(() => { bugRefresh(); bugSendQueued(); }, 3000);
+const bugWait = (ms) => { const h = Math.ceil(ms / 36e5); return h > 48 ? `${Math.ceil(h / 24)} days` : `${h} hour${h === 1 ? '' : 's'}`; };
+function buildBugRep(screen) {
+  const st = bugSt(), now = Date.now(), wait = st.level === 'blocked' ? Infinity : Math.max(0, (st.next || 0) - now);
+  const from = stack.length > 1 ? stack[stack.length - 2] : '';
+  const wrap = document.createElement('div'); wrap.className = 'set quiz bugrep';
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="pu-head"><h1>report a bug</h1><img src="img/capi/think.webp" alt=""></div>
+    ${st.level === 'blocked' ? `<div class="set-card"><b>bug reports are off for you</b><p class="read-note" style="color:#1C2024">the last few reports weren't real bugs. thanks for helping anyway!</p></div>`
+      : wait > 0 ? `<div class="set-card"><b>next report in ${bugWait(wait)}</b><p class="read-note" style="color:#1C2024">${st.level === 'weekly' ? "your last report wasn't a real bug, so it's 1 report a week for now. find a real one to get back to 1 a day!" : '1 report a day. come back tomorrow!'}</p></div>`
+      : `<div class="set-card"><div class="lbl">what went wrong?</div><textarea class="read-in bug-in" maxlength="1000" placeholder="e.g. on the walk screen the steps stopped counting when i locked my phone"></textarea></div>
+    <p class="read-note">+${BUG_COINS} coins for a report. we check every one: real bugs get fixed. made-up ones mean 1 report a week. don't write your name</p>
+    <button type="button" class="set-card cta go">send report (+${BUG_COINS} coins)</button>`}`;
+  wrap.querySelector('.set-back').onclick = back;
+  const ta = wrap.querySelector('.bug-in');
+  wrap.querySelector('.cta')?.addEventListener('click', () => {
+    const text = ta.value.trim();
+    if (text.split(/\s+/).filter((w) => w.length > 1).length < 5) { toast('tell us a bit more (what screen, what happened) ✏️'); ta.focus(); return; }
+    const rep = { text, screen: from, build: window.BUILD || '', device: navigator.userAgent.slice(0, 120) };
+    const pay = () => { wallet.coins += BUG_COINS; wallet.stats.bugs = (wallet.stats.bugs || 0) + 1; saveWallet(); sfx('coin'); toast(`thanks! +${BUG_COINS} coins 🐞`); go('home'); };
+    if (!HS_API) {   // no server yet: the phone keeps the daily rule and holds the report until it can be sent
+      (wallet.bugQueue ||= []).push(rep); wallet.bugSt = { ...st, next: Date.now() + BUG_DAY }; pay(); return; }
+    ta.blur(); const btn = wrap.querySelector('.cta'); btn.disabled = true; btn.textContent = 'sending…';
+    fetch(HS_API + '/bug', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: hsId, ...rep }) })
+      .then((r) => r.json()).then((r) => {
+        if (r.level) { wallet.bugSt = r; saveWallet(); }
+        if (r.ok) pay(); else { toast(r.error === 'short' ? 'tell us a bit more ✏️' : r.error === 'blocked' ? 'bug reports are off for you' : 'you already sent one. try again later'); render(0); }
+      }).catch(() => { btn.disabled = false; btn.textContent = `send report (+${BUG_COINS} coins)`; toast("couldn't send. check your internet and try again"); });
+  });
+  screen.appendChild(wrap);
+}
 function render(dir) {
   if (typeof pgCheck === 'function' && wallet.onboarded) pgCheck();
   const id = stack[stack.length - 1];
+  hsCount('screen:' + id);
   if (id === HOME && wallet.loggedOut) { wallet.loggedOut = false; saveWallet(); }   // signed back in: remember it again
   const old = phone.querySelector('.scroll');
   const keepScroll = !dir && old && old.dataset.id === id ? old.scrollTop : 0;
@@ -6861,6 +6925,7 @@ function render(dir) {
   if (s.ui === 'downtime') buildDownTime(screen);
   if (s.ui === 'downdone') buildDownDone(screen);
   if (s.ui === 'proquest') buildProQuest(screen);
+  if (s.ui === 'bugrep') buildBugRep(screen);
   if (s.ui === 'pqtime') buildPqTime(screen);
   if (s.ui === 'pqcheck') buildPqCheck(screen);
   if (s.ui === 'pqdone') buildPqDone(screen);
@@ -7431,7 +7496,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225212417';
+window.BUILD = '20261225215510';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
