@@ -3235,10 +3235,7 @@ function buildOnboard(screen, id) {
         <svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5 L9.5 3.5 L11 8 L8.8 9.6 C9.8 11.8 12.2 14.2 14.4 15.2 L16 13 L20.5 14.5 V17.5 C20.5 19 19 20.5 17.5 20.5 C10 20 4 14 3.5 6.5 C3.5 5 5 3.5 6.5 3.5 Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
       <div class="wa-prog"><i style="width:${(i + 1) / OB.length * 100}%"></i></div>
       <div class="chat-log" aria-live="polite"><div class="wa-day">today</div></div><div class="chat-chips"></div>
-      <div class="wa-bar"><span class="wa-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#7a8580" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="#7a8580"/><circle cx="15" cy="10" r="1.3" fill="#7a8580"/><path d="M8 14.5 Q12 18 16 14.5" fill="none" stroke="#7a8580" stroke-width="2" stroke-linecap="round"/></svg><em>tap a reply above</em>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13 L14 7 A3 3 0 0 1 18 11 L11 18 A5 5 0 0 1 4 11 L10 5" fill="none" stroke="#7a8580" stroke-width="2" stroke-linecap="round"/></svg>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="#7a8580" stroke-width="2"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="#7a8580" stroke-width="2"/><path d="M8 7 L9.5 4.5 H14.5 L16 7" fill="none" stroke="#7a8580" stroke-width="2" stroke-linejoin="round"/></svg></span>
-        <span class="wa-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11 A6 6 0 0 0 18 11 M12 17 V21" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span></div>`, "let's go"],
+`, "let's go"],
     'ob-feel': ['', forKid ? 'Does this sound like your kid?' : 'Does this sound like you?', '', '<div class="feel-host"></div>', 'continue', true],
     'ob-train': ['', forKid ? 'What should your kid get better at?' : 'What do you want to get better at?', 'pick as many as you like. capi builds your workout plan',
       `<div class="ob-list">${TRAIN.map(([t, g]) => opt(ob.train.includes(g), `data-tr="${g}"`, t)).join('')}</div>`, 'continue', !ob.train.length],
@@ -3283,17 +3280,29 @@ function buildOnboard(screen, id) {
   const goBtn = wrap.querySelector('.ob-go');
   if (id === 'ob-hi') {   // a text chat with capi, like the brain app: his messages pop in, you tap a reply
     const log = wrap.querySelector('.chat-log'), chips = wrap.querySelector('.chat-chips');
+    // 2026-12-25 (user's doc): every reply gets its OWN answer from capi, then the chat carries on. Cheeky but professional.
+    // each step: [capi's lines, [[your reply, capi's answer to it], ...]]
     const S = forKid ? [
-      [["hey! i'm capi 👋", 'quick question…'], ['ok?']],
-      [['does your kid pick up their phone "for one sec"', '…and then an hour is gone?'], ['yep, all the time', 'sometimes']],
-      [["don't worry, it's not their fault", 'apps are made to keep everyone scrolling'], ['wait, what?', "that's sneaky"]],
-      [["so here's the deal:", 'they move, read or go outside → they earn coins', 'coins buy their scroll time 🪙'], ["i'm in!"]],
-      [["yay! let's set it up 🎉"], ["let's go! 🎉"]]] : [
-      [["hey! i'm capi 👋", 'quick question…'], ['ok?']],
-      [['you pick up your phone "for one sec"', '…and then an hour is gone?'], ["yep, that's me 😅", 'sometimes']],
-      [["don't worry, it's not your fault", 'apps are made to keep you scrolling'], ['wait, what?', "that's sneaky"]],
-      [["so here's the deal:", 'move, read or go outside → earn coins', 'coins buy your scroll time 🪙'], ["i'm in!"]],
-      [["yay! let's set you up 🎉"], ["let's go! 🎉"]]];
+      [["hey! i'm capi 👋", "the capybara who's about to make screen time a lot more fun", 'quick question…'],
+        [['go on…', ['love the curiosity 😏']], ['who let a capybara in here?', ['the door was open. also, i bring snacks 🥕']]]],
+      [['does your kid pick up their phone "for one sec"', "…and then suddenly it's dinner time?"],
+        [['yep, all the time', ['thought so 😅', "you're definitely not the only one"]], ['sometimes', ['"sometimes" = most days, right? 😉', 'no judgement here']],
+         ["never, they're perfect", ['wow, a real-life unicorn 🦄', 'humour me for a sec anyway']]]],
+      [["here's the thing: it's not your fault 💚", 'apps are built by very clever people to keep everyone scrolling'],
+        [['wait, what?', ['yep. endless feeds, autoplay, little red dots…', "all designed to whisper \"just one more\" 🙃"]], ["that's sneaky", ['you know, right?! 😤', "so let's be sneakier back"]]]],
+      [["so here's the deal:", 'they move, read or go outside → they earn coins', 'coins buy their scroll time 🪙'],
+        [["i'm in!", ['great choice. my favourite kind of parent 🙌']], ["what's the catch?", ['no catch. earning is always free', 'the only side effect is a fitter, happier kid 💪']]]],
+      [["let's set it up 🎉"], [["let's go! 🎉", []]]]] : [
+      [["hey! i'm capi 👋", "the capybara who's about to make your screen time way more fun", 'quick question…'],
+        [['go on…', ['love the curiosity 😏']], ['why is a capybara texting me?', ["because i'm cooler than your group chat 😎"]]]],
+      [['you pick up your phone "for one sec"', '…and then an hour is gone?'],
+        [["yep, that's me 😅", ['same tbh 😅', "you're not alone, promise"]], ['sometimes', ['"sometimes" = every day? 😉', 'no judgement here']],
+         ['nope, never', ['sure… 👀', "let's pretend i believe you"]]]],
+      [["don't worry, it's not your fault 💚", 'apps are made by super smart people to keep you scrolling'],
+        [['wait, what?', ['yep. endless feeds, autoplay, little red dots…', "all designed to whisper \"just one more\" 🙃"]], ["that's sneaky", ['you know, right?! 😤', "so let's be sneakier back"]]]],
+      [["so here's the deal:", 'move, read or go outside → earn coins', 'coins buy your scroll time 🪙'],
+        [["i'm in!", ['legend 🙌']], ["what's the catch?", ['no catch. earning is always free', 'you just get stronger and smarter. tragic, i know 😏']]]],
+      [["yay! let's set you up 🎉"], [["let's go! 🎉", []]]]];
     let si = 0;
     const st = wrap.querySelector('.wa-st'), now = () => { const d = new Date(); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'am' : 'pm'}`; };
     const stamp = (b, me) => { const t = document.createElement('small'); t.className = 'cb-t'; t.innerHTML = now() + (me ? ' <i class="tick">✓✓</i>' : ''); b.appendChild(t); };
@@ -3307,8 +3316,10 @@ function buildOnboard(screen, id) {
       setTimeout(() => { if (!wrap.isConnected) return; d.classList.remove('dots'); d.textContent = lines[0]; stamp(d, false); st.textContent = 'online'; log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); setTimeout(() => say(lines.slice(1), done), 420); }, 700);
     };
     const step = () => { const [lines, replies] = S[si++]; say(lines, () => {
-      chips.innerHTML = replies.map((r) => `<button type="button" class="chip-r">${r}</button>`).join('');
-      chips.querySelectorAll('button').forEach((b) => b.onclick = () => { chips.innerHTML = ''; add(b.textContent, true); setTimeout(() => wrap.isConnected && stack.at(-1) === 'ob-hi' && (si < S.length ? step() : next()), si < S.length ? 400 : 650); }); }); };
+      chips.innerHTML = replies.map(([r], j) => `<button type="button" class="chip-r" data-j="${j}">${r}</button>`).join('');
+      chips.querySelectorAll('button').forEach((b) => b.onclick = () => { chips.innerHTML = ''; add(b.textContent, true);
+        const answer = replies[+b.dataset.j][1], here = () => wrap.isConnected && stack.at(-1) === 'ob-hi';
+        setTimeout(() => here() && say(answer, () => setTimeout(() => here() && (si < S.length ? step() : next()), si < S.length ? 500 : 650)), 400); }); }); };
     step();
   }
   if (id === 'ob-feel') {   // "does this sound like you?": three cards, tap no or yes, the card flies off
@@ -7427,7 +7438,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225211816';
+window.BUILD = '20261225212059';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
