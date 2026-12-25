@@ -1867,6 +1867,7 @@ const ACTIONS = {
     if (!vals.password) { toast('type a password first'); return null; }
     const e = vals.email.trim().toLowerCase(), pw = acctPw(e);
     vals.via = null;
+    if (HS_API && e !== DEMO.email && (pw == null || pw === 'cloud')) { cloudLogin(e, vals.password); return null; }   // 2026-12-25: real accounts
     if (pw == null) return newPlayer(e, { who: e, pw: vals.password });   // new email → sign up (a brand-new player)
     if (vals.password !== pw) return 'p10';
     return logIn(e);                                                       // the drawn account or one made here → log in
@@ -2302,7 +2303,7 @@ function lowCheck() {                                              // shake the 
 }
 const fillColor = () => { const f = wallet.mins / tank(), c = (FILLS[look.fill] && owns('fill', look.fill) ? FILLS[look.fill] : FILLS.traffic)[0]; return f > .5 ? c[0] : f > .2 ? c[1] : c[2]; };   // full, half, low colour of your fill bar
 const fillW = () => Math.min(1, wallet.mins / tank()) * 258.3;           // straight proportion: 60 mins = full, 0 = empty
-const saveWallet = () => { try { localStorage.setItem('hs-wallet', JSON.stringify(wallet)); } catch (e) {} stNudge(); };   // new balance → tell iOS
+const saveWallet = () => { try { localStorage.setItem('hs-wallet', JSON.stringify(wallet)); } catch (e) {} stNudge(); if (typeof cloudPush === 'function') cloudPush(); };   // new balance → tell iOS
 // deals bigger than your whole bar can't be bought (the bar holds your daily time from settings)
 const tooBig = (mins) => +mins > tank();
 const tooBigText = () => `your bar holds ${fmtMins(tank())} · change it in settings`;
@@ -2876,7 +2877,8 @@ function buildSettings(screen) {
     <button type="button" class="set-card row go-icon"><span class="lbl">app icon</span><span class="arrow"><img class="ic-mini" src="${iconSrc()}" alt=""> ›</span></button>
     <button type="button" class="set-card row go-notify"><span class="lbl">reminders</span><span class="arrow"><span class="ob-lot set-bell" data-lot="bell"></span>›</span></button>
     <div class="set-card"><div class="lbl">replay tutorial</div><div class="chips"><button type="button" class="chip" data-replay="app">📱 the app</button>${SHOW_PG ? '<button type="button" class="chip" data-replay="pg">🛝 playground game</button>' : ''}</div></div>
-    <button type="button" class="set-card logout">log out</button>`;
+    <button type="button" class="set-card logout">log out</button>
+    ${wallet.acct?.token ? '<button type="button" class="set-card delacct" style="color:#B42318">delete my account</button>' : ''}`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelector('.go-friends').onclick = () => go('friends');
   wrap.querySelector('.go-cust').onclick = () => go('customize');
@@ -2928,7 +2930,11 @@ function buildSettings(screen) {
   });
   wrap.querySelector('.go-icon').onclick = () => go('icon');
   wrap.querySelector('.go-pro').onclick = () => go('pro');
-  wrap.querySelector('.logout').onclick = () => { wallet.loggedOut = true; saveWallet(); stack = ['p01']; vals.email = vals.password = ''; render(-1); };
+  wrap.querySelector('.delacct')?.addEventListener('click', () => sysAlert('Delete your account?', 'Your saved progress online is deleted for good. This phone keeps its own copy.', 'Delete', () => {
+    fetch(HS_API + '/acct/delete', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + wallet.acct.token }, body: '{}' })
+      .then((r) => r.json()).then((r) => { if (!r.ok) throw 0; const e = wallet.owner; if (e && wallet.accounts?.[e] === 'cloud') delete wallet.accounts[e]; wallet.acct = null; saveWallet(); toast('account deleted'); render(0); })
+      .catch(() => toast("couldn't delete it. check your internet and try again")); }, () => {}));
+  wrap.querySelector('.logout').onclick = () => { cloudLogout(); wallet.loggedOut = true; saveWallet(); stack = ['p01']; vals.email = vals.password = ''; render(-1); };
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
@@ -3423,7 +3429,9 @@ function buildOnboard(screen, id) {
     if (id === 'ob-notify') return sysAlert('“Health Scroll” Would Like to Send You Notifications', 'Notifications may include alerts, sounds, and icon badges.', 'Allow', next);
     if (id === 'ob-gift') {   // sign-up done: remember the account so logging in again says welcome back
       const pd = wallet.pending || {}, who = vals.via || vals.email.trim().toLowerCase() || pd.who;
-      if (who) { (wallet.accounts ||= {})[who] = (vals.via || pd.via) ? true : (vals.password || pd.pw); wallet.user = who; wallet.owner = who; } wallet.pending = null;
+      if (who) { (wallet.accounts ||= {})[who] = (vals.via || pd.via) ? true : (vals.password || pd.pw); wallet.user = who; wallet.owner = who;
+        if (!(vals.via || pd.via) && who.includes('@')) cloudSignup(who, vals.password || pd.pw); }
+      wallet.pending = null;
       wallet.mins = Math.max(wallet.mins, 10); wallet.onboarded = true; saveWallet(); if (!wallet.tutDone) { startTutorial(); return; } go('home'); return; }
     next();
   };
@@ -6827,8 +6835,48 @@ let fitShrinkId = null;
 const PIC_BACK = ['p39', 'p38', 'p26', 'p46', 'p48', 'p44', 'p30', 'p42', 'p41', 'p35', 'achievements', 'closet'];   // drawn screens without a drawn back button
 // ---- Health Scroll API (2026-12-25): anonymous usage counts + bug reports for coins (server/hs-api/worker.js) ----
 // HS_API stays '' until the server is deployed: then counts are skipped and bug reports wait on the phone to be sent.
-const HS_API = '';
+const HS_API = 'https://hs-api.healthscroll.workers.dev';
 const hsId = (() => { try { let v = localStorage.getItem('hs-iid'); if (!v) { v = 'hs_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join('') + Date.now().toString(36); localStorage.setItem('hs-iid', v); } return v; } catch (e) { return 'hs_anon000000000'; } })();
+// accounts + cloud save (2026-12-25): progress lives online, so logging in on any phone brings it back.
+// The server keeps only a hash of the email and a salted hash of the password (see server/hs-api/worker.js).
+const acctCall = (path, body, method = 'POST') => fetch(HS_API + path, { method, headers: { 'content-type': 'application/json', ...(wallet.acct?.token ? { authorization: 'Bearer ' + wallet.acct.token } : {}) },
+  body: body ? JSON.stringify(body) : undefined }).then((r) => r.json());
+const saveBlob = () => Object.fromEntries(SAVE_KEYS.map((k2) => [k2, localStorage.getItem(k2)]));
+function cloudSignup(email, password) {
+  if (!HS_API || !password) return;
+  acctCall('/acct/signup', { email, password }).then((r) => {
+    if (r.ok) { wallet.acct = { token: r.token }; wallet.accounts[email] = 'cloud'; saveWallet(); cloudPush(true); }
+    else if (r.error === 'exists') toast('that email already has an account. log in with it to get its progress');
+  }).catch(() => {});
+}
+function cloudLogin(email, password) {
+  const veil = document.createElement('div'); veil.className = 'check-veil';
+  veil.innerHTML = '<div class="check-pill"><img src="img/ob/head.webp" alt=""><span>logging in…</span></div>'; phone.appendChild(veil);
+  acctCall('/acct/login', { email, password }).then((r) => {
+    veil.remove();
+    if (r.error === 'nouser') { const t = newPlayer(email, { who: email, pw: password }); if (t) go(t); return; }   // new email → sign up
+    if (r.error === 'wrong') { go('p10'); return; }
+    if (r.error === 'slow') { toast('too many tries. wait 15 minutes and try again'); return; }
+    if (!r.ok) throw 0;
+    (wallet.accounts ||= {})[email] = 'cloud';
+    const data = r.save?.data;
+    if (data) {   // bring this account's progress onto the phone (whatever was here is kept for its own owner)
+      try { localStorage.setItem('hs-save:' + email, JSON.stringify(data)); const w = JSON.parse(data['hs-wallet'] || '{}'); w.acct = { token: r.token }; data['hs-wallet'] = JSON.stringify(w); localStorage.setItem('hs-save:' + email, JSON.stringify(data)); } catch (e) {}
+      wallet.acct = { token: r.token }; saveWallet(); switchPlayer(email, 'p11'); return;
+    }
+    wallet.acct = { token: r.token }; const t = logIn(email); cloudPush(true); if (t) go(t);
+  }).catch(() => { veil.remove(); toast("couldn't reach the server. check your internet"); });
+}
+function cloudLogout() { if (HS_API && wallet.acct?.token) acctCall('/acct/logout', {}).catch(() => {}); wallet.acct = null; }
+var cloudT = 0, cloudLast = '';
+function cloudPush(now) {   // at most one upload every 8 s (saves happen every few seconds), right away when asked
+  try { if (!HS_API || !wallet.acct?.token || wallet.loggedOut) return; } catch (e) { return; }   // called before the page finished starting
+  if (cloudT && !now) return;
+  clearTimeout(cloudT);
+  cloudT = setTimeout(() => { cloudT = 0; const data = saveBlob(), js = JSON.stringify(data); if (js === cloudLast) return; cloudLast = js;
+    acctCall('/acct/save', { data }, 'PUT').then((r) => { if (r.error === 'signin') { wallet.acct = null; saveWallet(); } }).catch(() => { cloudLast = ''; }); }, now ? 300 : 8000);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudPush(true); });
 const hsShare = () => wallet.settings?.share !== false;            // Settings → "help improve the app" (on by default, parents can turn it off)
 let hsCounts = {};
 function hsCount(name) { if (!hsShare()) return; hsCounts[name] = (hsCounts[name] || 0) + 1; }
@@ -7496,7 +7544,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225215510';
+window.BUILD = '20261225221233';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
