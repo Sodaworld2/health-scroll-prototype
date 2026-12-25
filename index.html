@@ -574,6 +574,13 @@
   .tr-link b { font-size: calc(18px * var(--k)); color: #1C2024; } .tr-link small { font-size: calc(13px * var(--k)); color: #4b5446; }
   .tr-link svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); flex: none; }
   .ex-card { position: relative; }
+  .pq-q { display: grid; grid-template-columns: calc(54px * var(--k)) 1fr; gap: calc(12px * var(--k)); align-items: center; text-align: left; font: inherit; color: #1C2024; cursor: pointer; }
+  .pq-q img { width: 100%; height: calc(58px * var(--k)); object-fit: contain; } .pq-q b { display: block; font-size: calc(17px * var(--k)); }
+  .pq-q small { display: block; font-size: calc(12px * var(--k)); opacity: .7; line-height: 1.3; } .pq-q.on { outline: calc(3px * var(--k)) solid #30A46C; }
+  .pq-big { width: auto; max-width: 60%; height: calc(250px * var(--k)); object-fit: contain; align-self: center; margin: calc(4px * var(--k)) 0; } .pq-clock { display: grid; place-items: center; cursor: pointer; }
+  .pq-clock b { font-size: calc(40px * var(--k)); } .story-txt { max-height: 52vh; overflow-y: auto; text-align: left; line-height: 1.45; }
+  .story-txt p { margin: 0 0 .7em; } .rs-sub { display: block; font-weight: 500; opacity: .7; font-size: .85em; }
+  .ex-mine.ex-pro { background: #1C2024; }
   .ex-mine { position: absolute; top: calc(6px * var(--k)); left: calc(6px * var(--k)); z-index: 2; font: 600 calc(11px * var(--k)) Fredoka, sans-serif; font-style: normal; color: #fff; background: #30A46C;
     border: calc(1.2px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(2px * var(--k)) calc(8px * var(--k)); }
   .qt-link { display: flex; align-items: center; justify-content: space-between; gap: calc(10px * var(--k)); text-align: left; cursor: pointer; }
@@ -1761,7 +1768,7 @@ const S = {
   p26: { reps: true, btns: [[16, 598, 288, 62, 'done', 'p22']], taps: [] },   // camera: live rep counter + done
   p22: { any: 'home' },
   // side quests
-  p31: { taps: [[16, 126, 290, 62, 'p46'], [16, 202, 290, 62, 'p48'], [16, 278, 290, 62, 'artset'], [16, 354, 290, 64, 'hwset'], ...TABS(602)] },
+  p31: { btns: [[16, 438, 290, 64, 'More quests 👑', 'proquest']], taps: [[16, 126, 290, 62, 'p46'], [16, 202, 290, 62, 'p48'], [16, 278, 290, 62, 'artset'], [16, 354, 290, 64, 'hwset'], ...TABS(602)] },
   p46: { taps: [[115, 577, 82, 82, 'shootGrass']] },
   p45: { any: 'home' },
   p48: { taps: [[132, 565, 84, 82, 'shootFriend']] },
@@ -1771,7 +1778,8 @@ const S = {
   hwset: { ui: 'hwset' },
   downset: { ui: 'downset' },          // phone down: how long (2026-12-05)
   downtime: { ui: 'downtime' },        // phone down: counts only while the phone lies face down
-  downdone: { ui: 'downdone' },              // homework: type how long (2026-12-05)
+  downdone: { ui: 'downdone' },
+  proquest: { ui: 'proquest' },  pqtime: { ui: 'pqtime' },  pqcheck: { ui: 'pqcheck' },  pqdone: { ui: 'pqdone' },   // 2026-12-25: extra side quests for pro              // homework: type how long (2026-12-05)
   p30: {},                              // the drawn "10 mins remaining": a real quiet countdown (hwTimer)
   p42: { taps: [[135, 585, 84, 82, 'shootBook']] },
   p41: { any: 'p29' },
@@ -2227,7 +2235,7 @@ function stStatus() {
 // your time runs down while the app is open (1 min per minute), like scrolling would use it
 // ...but never while you're earning: the earn hub, every activity, photo, reading + quiz, reward screens and time's up itself
 // (with real Screen Time on, it never runs down in here: only real use of the locked apps counts)
-const EARNING = ['p23', 'p19', 'p26', 'p22', 'p39', 'p38', 'p37', 'p31', 'p46', 'p45', 'p48', 'p47', 'p44', 'p43', 'p30', 'p42', 'p41', 'p29', 'downset', 'downtime', 'downdone', 'hwset', 'artset', 'arttime', 'readset', 'p35', 'readchap', 'quiz', 'p34', 'timesup'];
+const EARNING = ['p23', 'p19', 'p26', 'p22', 'p39', 'p38', 'p37', 'p31', 'p46', 'p45', 'p48', 'p47', 'p44', 'p43', 'p30', 'p42', 'p41', 'p29', 'downset', 'downtime', 'downdone', 'hwset', 'artset', 'arttime', 'readset', 'p35', 'readchap', 'quiz', 'p34', 'timesup', 'proquest', 'pqtime', 'pqcheck', 'pqdone'];
 setInterval(() => {
   if (ST.on || wallet.mins <= 0 || EARNING.includes(stack[stack.length - 1])) return;
   wallet.mins = Math.max(0, wallet.mins - 1 / 60);
@@ -2507,7 +2515,7 @@ function statValue(stat) {
   return wallet.stats[stat] || 0;
 }
 // what each reward screen counts as
-const COUNTS = { p37: ['grass'], p22: ['workouts'], p34: ['readMins', 10], p29: ['sideQuests'], p43: ['sideQuests', 'art'], p45: ['sideQuests', 'grass'], p47: ['sideQuests', 'friends'] };
+const COUNTS = { p37: ['grass'], p22: ['workouts'], p34: ['readMins', 10], p29: ['sideQuests'], p43: ['sideQuests', 'art'], p45: ['sideQuests', 'grass'], p47: ['sideQuests', 'friends'], pqdone: ['sideQuests'] };
 function logIt(k, n = 1, x) { (wallet.stats.log ||= []).push({ d: today(), k, n, t: Date.now(), ...(x ? { x } : {}) }); }   // x = which exercise, t = when (for the today page)
 function track(id) {
   const c = id === 'p34' ? ['readMins', window.readMinsDone ?? 10] : COUNTS[id] || [];
@@ -2633,7 +2641,7 @@ function earn(id) {
   track(id);
   let b = wallet.boosts[0];
   // you get as many coins as you did: 1 per rep, 1 per min read, 1 per step (side quests stay 10)
-  let amount = id === 'p22' ? (window.repsDone ?? BASE_REWARD) : id === 'p34' ? (window.readMinsDone ?? DONE_AMOUNT.p34) : id === 'p43' ? (window.artMinsDone ?? BASE_REWARD) : id === 'p29' ? (window.hwMinsDone ?? BASE_REWARD) : id === 'downdone' ? (window.downCoins ?? 0) : id === 'p37' ? (window.stepsDone ?? DONE_AMOUNT.p37) : (DONE_AMOUNT[id] ?? BASE_REWARD);
+  let amount = id === 'p22' ? (window.repsDone ?? BASE_REWARD) : id === 'p34' ? (window.readMinsDone ?? DONE_AMOUNT.p34) : id === 'p43' ? (window.artMinsDone ?? BASE_REWARD) : id === 'p29' ? (window.hwMinsDone ?? BASE_REWARD) : id === 'pqdone' ? (window.pqMinsDone ?? BASE_REWARD) : id === 'downdone' ? (window.downCoins ?? 0) : id === 'p37' ? (window.stepsDone ?? DONE_AMOUNT.p37) : (DONE_AMOUNT[id] ?? BASE_REWARD);
   if (id === 'p22' && timed()) amount = Math.floor(amount / 10);    // plank: every 10 secs = 1 coin (30 secs = 3 coins)
   if (id === 'p22') amount *= EX_COINS;                               // (2026-12-16) exercises pay 3×: 1 rep = 3 coins, 10 secs of plank = 3
   if (id === 'p37') amount = amount > 0 ? Math.max(1, Math.floor(amount / 100)) : 0;            // walk: 100 steps = 1 coin
@@ -2641,7 +2649,7 @@ function earn(id) {
   const extra = homeMatched() ? Math.round(amount * 0.1) : 0; amount += extra;                   // matched home: +10%, only when it adds a coin
   if (!amount || tut != null) b = null;                                                          // nothing earned, or the tutorial: don't use up a double/triple boost
   if (extra) setTimeout(() => toast('matched home bonus: +10% coins ✨'), 1400);
-  window.repsDone = null; window.stepsDone = null; window.quizBonus = null; window.readMinsDone = null; window.artMinsDone = null; window.hwMinsDone = null;
+  window.repsDone = null; window.stepsDone = null; window.quizBonus = null; window.readMinsDone = null; window.artMinsDone = null; window.hwMinsDone = null; window.pqMinsDone = null;
   lastReward = amount * (b ? b.mult : 1);
   // the grown-up's daily coin limit (activities only): past it, activities still count for streaks but pay what's left, or 0
   const lim = wallet.settings.coinLimit || 0;
@@ -2932,7 +2940,7 @@ const trainGoals = () => { const st = wallet.settings || {}, txt = (st.trainText
 const trainFocus = () => { const g = trainGoals(), c = {}; g.forEach((x) => (TRAIN_EX[x] || []).forEach((n) => { c[n] = (c[n] || 0) + 1; }));
   return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 3); };
 const andList = (a) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
-const TR_SETS = (n) => n === 'plank' ? '3 × 20 secs' : n === 'shadow boxing' ? '3 × 30 punches' : '3 × 10';
+const TR_SETS = (n) => n === 'plank' ? '3 × 20 secs' : isPunch(n) ? '3 × 30 punches' : '3 × 10';
 function trainWeek() {            // mon..sun: two exercises a day from your goals, sunday off
   const ex = trainEx(trainGoals()); if (!ex.length) return [];
   return ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d, i) => [d, i === 6 ? [] : [...new Set([ex[(i * 2) % ex.length], ex[(i * 2 + 1) % ex.length]])]]);
@@ -3602,7 +3610,7 @@ function weekStats() {
 const daysAgo = (n) => { const d = now(); d.setDate(d.getDate() - n); return dayKey(d); };
 const exOf = (e) => e.x || (e.k === 'plankSecs' ? 'plank' : 'older workouts');
 const isEx = (e) => e.k === 'reps' || e.k === 'plankSecs';
-const exUnit = (x) => x === 'plank' ? 'seconds' : x === 'shadow boxing' ? 'punches' : x === 'older workouts' ? 'reps' : 'reps';
+const exUnit = (x) => x === 'plank' ? 'seconds' : isPunch(x) ? 'punches' : x === 'older workouts' ? 'reps' : 'reps';
 const exNum = (x, n, short) => x !== 'plank' ? `${n}` : n < 60 || short ? `${n}s` : n % 60 ? `${Math.floor(n / 60)}m ${n % 60}s` : `${n / 60}m`;
 function exTotals(from, to = today()) {   // { 'push ups': { n: total reps, sets: times done } }
   const t = {};
@@ -3619,7 +3627,7 @@ const LOG_SAY = { workouts: null, readMins: (n) => `read for ${n} ${n === 1 ? 'm
   sideQuests: () => null, steps: (n) => `walked ${n} steps 👟`, grass: () => 'touched grass 🌿', art: () => 'made some art 🎨', friends: () => 'met up with friends 👋' };
 // 2026-12-23: the moving exercise Capi next to each exercise in the all-time table (LottieFiles loop via stillLot)
 const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats'];
-const exPic = (x) => { const f = x.replace(/[^a-z]/gi, '').toLowerCase(); return EX_PICS.includes(f) ? `<img class="ex-pic" src="img/capi/ex-${f}.webp" alt="">` : '<span class="ex-pic"></span>'; };
+const exPic = (x) => { const f = ((typeof EX_IMG !== 'undefined' && EX_IMG[x]) || x).replace(/[^a-z]/gi, '').toLowerCase(); return EX_PICS.includes(f) ? `<img class="ex-pic" src="img/capi/ex-${f}.webp" alt="">` : '<span class="ex-pic"></span>'; };
 function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
   const t0 = today();
   if (kind === 'weekly') {
@@ -4016,6 +4024,9 @@ const EX_POSE = (() => {
   const kneeR = [[50,14],[50,24],[50,52],[47,70],[46,88],[60,52],[56,70],[42,40],[40,52],[58,32],[60,20]];
   const handsDn = [[36,52],[42,58],[58,60],[46,70],[50,88],[48,71],[52,88],[38,72],[34,88],[39,72],[35,88]];
   const plank = [[14,50],[22,56],[54,68],[71,75],[88,82],[71,75],[88,82],[24,82],[36,82],[25,82],[37,82]];
+  const sumoDn = [[50,32],[50,42],[50,66],[32,70],[30,88],[68,70],[70,88],[42,52],[48,58],[58,52],[52,58]];
+  const upR = [[50,14],[50,24],[50,52],[46,70],[44,88],[54,70],[56,88],[40,38],[44,22],[62,30],[58,8]];
+  const upL = [[50,14],[50,24],[50,52],[46,70],[44,88],[54,70],[56,88],[38,30],[42,8],[60,38],[56,22]];
   return {
     'push ups': { poses: [pushUp, pushDn, pushUp], dur: 1.8, floor: true },
     plank: { poses: [plank, plank.map(([x, y], i) => [x, y + (i === 2 ? 1.5 : 0)]), plank], dur: 2.4, floor: true },
@@ -4027,6 +4038,10 @@ const EX_POSE = (() => {
     'jumping jacks': { poses: [jackIn, jackOut, jackIn], dur: 1.1 },
     lunges: { poses: [stand, lunge, stand], dur: 2.2 },
     'high knees': { poses: [kneeL, kneeR, kneeL], dur: .8 },
+    'star jumps': { poses: [jackIn, squat.map(([x, y], i) => [x, y + 0]), jackOut.map(([x, y]) => [x, y - 10]), jackIn], dur: 1.4 },
+    'sumo squats': { poses: [stand.map(([x, y], i) => [i >= 3 && i <= 6 ? 50 + (x - 50) * 2.2 : x, y]), sumoDn, stand.map(([x, y], i) => [i >= 3 && i <= 6 ? 50 + (x - 50) * 2.2 : x, y])], dur: 2 },
+    'reverse lunges': { poses: [stand, lunge.map(([x, y]) => [100 - x, y]), stand], dur: 2.2 },
+    uppercuts: { poses: [guard, upR, guard, upL, guard], dur: 1.3 },
   };
 })();
 const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the move in one line]
@@ -4040,8 +4055,17 @@ const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the mo
   'jumping jacks': ['⭐', 1, 'lean the phone up about 2 m away so it sees head to feet', 'jump arms up and feet wide, then back together'],
   lunges: ['🏃', 2, 'lean the phone up about 2 m away so it sees head to feet', 'big step forward, back knee down, stand back up'],
   'high knees': ['⚡', 2, 'lean the phone up about 2 m away so it sees head to feet', 'run on the spot, knees up to your hips'],
+  'star jumps': ['🌟', 2, 'lean the phone up about 2 m away so it sees head to feet', 'crouch a little, then jump into a big star: arms up, legs wide'],
+  'sumo squats': ['🦵', 2, 'lean the phone up about 2 m away so it sees head to feet', 'feet extra wide, toes out, hips down low, stand up tall'],
+  'reverse lunges': ['🏃', 2, 'lean the phone up about 2 m away so it sees head to feet', 'step one foot BACK, back knee down, step up again'],
+  uppercuts: ['🥊', 2, 'lean the phone up about 2 m away so it sees your arms', 'fists up, then punch upward like hitting under a chin'],
 };
-const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees'];
+const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees', 'star jumps', 'sumo squats', 'reverse lunges', 'uppercuts'];
+// 2026-12-25: 4 EXTRA exercises for pro (the free 10 stay free). Each uses the camera counter of a move it's built like.
+const PRO_EX = ['star jumps', 'sumo squats', 'reverse lunges', 'uppercuts'];
+const EX_IMG = { 'star jumps': 'jumpingjacks', 'sumo squats': 'squats', 'reverse lunges': 'lunges', uppercuts: 'shadowboxing' };
+const exImg = (n) => `img/capi/ex-${EX_IMG[n] || n.replace(/ /g, '')}.webp`;
+const isPunch = (n) => n === 'shadow boxing' || n === 'uppercuts';
 function exFigure(name, big) {
   const d = EX_POSE[name]; if (!d) return '';
   const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8], [1, 9], [9, 10]];
@@ -4056,7 +4080,7 @@ function exFigure(name, big) {
     <line x1="${big ? -40 : 4}" y1="89" x2="${big ? 100 : 96}" y2="89" class="exf-floor"/>${phone}
     <g class="exf-body">${bones}<circle r="7" cx="${p0[0][0]}" cy="${p0[0][1]}" class="exf-head">${v(0, 'cx')}${v(0, 'cy')}</circle></g></svg>`;
 }
-function exBest(name) { const b = (wallet.stats.bestBy || {})[name]; return b ? `${b} ${name === 'plank' ? 's' : name === 'shadow boxing' ? 'punches' : 'reps'}` : '—'; }
+function exBest(name) { const b = (wallet.stats.bestBy || {})[name]; return b ? `${b} ${name === 'plank' ? 's' : isPunch(name) ? 'punches' : 'reps'}` : '—'; }
 function buildExPick(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set expick';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -4065,18 +4089,20 @@ function buildExPick(screen) {
       return `<button type="button" class="set-card tr-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>training program</b><small>${!wk.length ? 'pick your goals, get a plan for the week' : t.length ? `today: ${t.join(' + ')}` : 'today is a rest day 😴'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; })()}
     <button type="button" class="set-card tr-link wk-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>my workouts ${planOf() === 'free' ? '<em class="wk-pro">👑 pro</em>' : ''}</b><small>${(wallet.workouts || []).length ? `${wallet.workouts.length} saved · tap to start one` : 'make your own workout: pick moves + how many'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-grid">${(() => { const mine = trainEx(trainGoals()); return [...EX_ORDER].sort((x, y) => mine.includes(y) - mine.includes(x)).map((n) => { const [emo, lv] = EX_INFO[n];   // your plan's exercises first, tagged "for you"
-      return `<button type="button" class="ex-card${mine.includes(n) ? ' mine' : ''}" data-ex="${n}">${mine.includes(n) ? '<em class="ex-mine">for you</em>' : ''}<img class="exc" src="img/capi/ex-${n.replace(/ /g, '')}.webp" alt=""><b>${n}</b>
+      return `<button type="button" class="ex-card${mine.includes(n) ? ' mine' : ''}" data-ex="${n}">${mine.includes(n) ? '<em class="ex-mine">for you</em>' : PRO_EX.includes(n) ? `<em class="ex-mine ex-pro">${planOf() === 'free' ? '👑 pro' : '👑 extra'}</em>` : ''}<img class="exc" src="${exImg(n)}" alt=""><b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
-        <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : n === 'shadow boxing' ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
+        <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : isPunch(n) ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
         <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join(''); })()}</div>`;
   wrap.querySelector('.set-back').onclick = back;
-  wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap'); exHowTo(screen, b.dataset.ex); });
+  wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap');
+    if (PRO_EX.includes(b.dataset.ex) && planOf() === 'free') { proTier = 'pro'; toast('this extra exercise comes with pro 👑'); setTimeout(() => go('pro'), 600); return; }
+    exHowTo(screen, b.dataset.ex); });
   wrap.querySelector('.tr-link:not(.wk-link)').onclick = () => go('train');
   wrap.querySelector('.wk-link').onclick = () => go('wkmake');
   screen.appendChild(wrap);
 }
 // ---- workout maker (2026-12-25, pro): pick moves + how many, save it, then capi runs them one after another ----
-const wkTarget = (it) => it.ex === 'plank' ? `${it.n} secs` : it.ex === 'shadow boxing' ? `${it.n} punches` : `${it.n} reps`;
+const wkTarget = (it) => it.ex === 'plank' ? `${it.n} secs` : isPunch(it.ex) ? `${it.n} punches` : `${it.n} reps`;
 let wkDraft = null;
 function buildWkMake(screen) {
   const pro = planOf() !== 'free', list = wallet.workouts ||= [];
@@ -4087,7 +4113,7 @@ function buildWkMake(screen) {
     ${draft ? `<div class="set-card wk-edit">
         <div class="lbl">name</div><input class="wk-name" maxlength="24" value="${(draft.name || '').replace(/"/g, '&quot;')}" placeholder="morning power">
         <div class="lbl" style="margin-top:.6em">moves</div>
-        ${draft.items.length ? draft.items.map((it, i) => `<div class="wk-row" data-i="${i}"><img src="img/capi/ex-${it.ex.replace(/ /g, '')}.webp" alt=""><b>${it.ex}</b>
+        ${draft.items.length ? draft.items.map((it, i) => `<div class="wk-row" data-i="${i}"><img src="${exImg(it.ex)}" alt=""><b>${it.ex}</b>
           <span class="wk-step"><button type="button" data-d="-1">−</button><em>${wkTarget(it)}</em><button type="button" data-d="1">+</button></span>
           <span class="wk-mv"><button type="button" data-m="-1" aria-label="move up">▲</button><button type="button" data-m="1" aria-label="move down">▼</button><button type="button" data-x aria-label="remove">✕</button></span></div>`).join('') : '<p class="wk-none">add moves below 👇</p>'}
         <div class="lbl" style="margin-top:.6em">add a move</div>
@@ -4141,7 +4167,7 @@ function bigPop(content, n) {
   const b = document.createElement('div'); b.className = 'rep-pop'; b.textContent = n;
   content.appendChild(b); setTimeout(() => b.remove(), 800);
 }
-const CAM_EX = { 'push ups': 'pushups', plank: 'plank', squats: 'squats', 'sit ups': 'situps', 'jump squats': 'jumpsquats', burpees: 'burpees', 'shadow boxing': 'boxing', 'jumping jacks': 'jumpingjacks', lunges: 'lunges', 'high knees': 'highknees' };   // every exercise is coached by the camera
+const CAM_EX = { 'push ups': 'pushups', plank: 'plank', squats: 'squats', 'sit ups': 'situps', 'jump squats': 'jumpsquats', burpees: 'burpees', 'shadow boxing': 'boxing', 'jumping jacks': 'jumpingjacks', lunges: 'lunges', 'high knees': 'highknees', 'star jumps': 'jumpingjacks', 'sumo squats': 'squats', 'reverse lunges': 'lunges', uppercuts: 'boxing' };   // every exercise is coached by the camera
 function camReps(content, bump, fallback, id, sec) {
   const cam = document.createElement('div'); cam.className = 'cam';
   cam.innerHTML = '<video class="cam-v" playsinline muted autoplay></video><canvas class="cam-sk"></canvas>';
@@ -4745,6 +4771,78 @@ function buildDownDone(screen) {
   startLot(wrap.querySelector('.spark-over'));   // 2026-12-23: sparkles around the trophy Capi (+ the moving king Capi by the coins)
   screen.appendChild(wrap);
 }
+// ---- extra side quests for pro (2026-12-25: "add extra ones for pro, don't lock them"): pick one + how long → a quiet
+// timer (leave the app and it starts over) → tell capi what you did → 1 coin a minute, counts as a side quest.
+const PRO_QUESTS = [['tidy your room', 'robot', 'make your bed, put stuff away, clear the floor'], ['help make dinner', 'chef', 'wash, chop, stir or set the table'],
+  ['practise an instrument', 'rockstar', 'piano, guitar, drums, recorder, singing…'], ['play outside', 'explorer', 'bike, ball, climbing frame, a walk with family']];
+const PQ_MINS = [10, 15, 20, 30];
+let pq = { i: 0, mins: 15, end: 0, hiddenAt: 0, done: 0 };
+const BACK_SVG = '<svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function buildProQuest(screen) {
+  pq.end = 0;
+  const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back">${BACK_SVG}</button>
+    <h1>more side quests 👑</h1><p class="read-note">extra quests for pro. the 4 normal ones stay free</p>
+    ${PRO_QUESTS.map(([t, o, sub], i) => `<button type="button" class="set-card pq-q${pq.i === i ? ' on' : ''}" data-i="${i}"><img src="img/outfits/${o}.webp" alt=""><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}
+    <div class="set-card"><div class="lbl">how long?</div><div class="chips">${PQ_MINS.map((m) => `<button type="button" class="chip${pq.mins === m ? ' on' : ''}" data-m="${m}">${m} mins</button>`).join('')}</div></div>
+    <button type="button" class="set-card cta go">start ${planOf() === 'free' ? '👑' : ''}</button>`;
+  wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelectorAll('.pq-q').forEach((b) => b.onclick = () => { pq.i = +b.dataset.i; sfx('tab'); wrap.querySelectorAll('.pq-q').forEach((c) => c.classList.toggle('on', c === b)); });
+  wrap.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { pq.mins = +b.dataset.m; wrap.querySelectorAll('[data-m]').forEach((c) => c.classList.toggle('on', c === b)); });
+  wrap.querySelector('.cta').onclick = () => {
+    if (planOf() === 'free') { proTier = 'pro'; toast('extra side quests come with pro 👑'); setTimeout(() => go('pro'), 600); return; }
+    go('pqtime'); };
+  screen.appendChild(wrap);
+}
+function buildPqTime(screen) {
+  const [t, o] = PRO_QUESTS[pq.i];
+  if (!pq.end) pq.end = Date.now() + pq.mins * 60000;
+  const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="stop">${BACK_SVG}</button>
+    <h1>${t}</h1><img class="pq-big" src="img/outfits/${o}.webp" alt=""><div class="set-card pq-clock"><b>0:00</b><span>remaining</span></div>
+    <p class="read-note">capi waits quietly. leave the app and the timer starts over</p>`;
+  wrap.querySelector('.set-back').onclick = () => { pq.end = 0; back(); };
+  const num = wrap.querySelector('.pq-clock b'); let taps = [];
+  const tick = () => {
+    if (!wrap.isConnected) { clearInterval(iv); return; }
+    const left = Math.max(0, Math.ceil((pq.end - Date.now()) / 1000));
+    num.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    if (left <= 0) { clearInterval(iv); pq.done = pq.mins; pq.end = 0; sfx('quest'); stack.pop(); go('pqcheck'); }
+  };
+  const iv = setInterval(tick, 250); requestAnimationFrame(tick);
+  wrap.querySelector('.pq-clock').onclick = () => { taps = [...taps.filter((x) => Date.now() - x < 700), Date.now()]; if (taps.length >= 3) { taps = []; pq.end = Date.now() + 3000; toast('test: skipping to the end'); } };
+  screen.appendChild(wrap);
+}
+document.addEventListener('visibilitychange', () => {
+  if (stack.at(-1) !== 'pqtime' || !pq.end) return;
+  if (document.visibilityState === 'hidden') { pq.hiddenAt = Date.now(); return; }
+  if (pq.hiddenAt && Date.now() - pq.hiddenAt > 3000) { pq.end = Date.now() + pq.mins * 60000; setTimeout(() => toast('you left the app, so the timer started over'), 300); }
+  pq.hiddenAt = 0;
+});
+function buildPqCheck(screen) {
+  const [t] = PRO_QUESTS[pq.i];
+  const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
+  wrap.innerHTML = `<p class="qsmall">${t} · ${pq.done} mins</p><h1>tell capi what you did</h1>
+    <div class="set-card"><textarea class="read-in" maxlength="300" placeholder="e.g. i put all my clothes away and made my bed"></textarea></div>
+    <button type="button" class="set-card cta go">get my coins</button>`;
+  const ta = wrap.querySelector('textarea');
+  wrap.querySelector('.cta').onclick = () => {
+    const words = ta.value.trim().split(/\s+/).filter((w) => w.length > 1).length;
+    if (words < 4) { toast('write a bit more (a full sentence) ✏️'); ta.focus(); return; }
+    ta.blur(); window.pqMinsDone = pq.done; earn('pqdone'); stack = [HOME, 'pqdone']; render(1); };
+  screen.appendChild(wrap);
+}
+function buildPqDone(screen) {
+  const [t, o] = PRO_QUESTS[pq.i];
+  const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
+  wrap.innerHTML = `<div class="pu-head"><h1>quest done!</h1><img src="img/outfits/${o}.webp" alt=""></div>
+    <div class="set-card qdone"><div class="spark-host dd-spark"><img src="img/capi/trophy.webp" alt=""><div class="ob-lot spark-over" data-lot="sparkles"></div></div><b>${t}: ${pq.done} mins</b><span>+${lastReward} coins</span></div>
+    <button type="button" class="set-card cta go">home</button>`;
+  wrap.querySelector('.cta').onclick = () => go('home');
+  if (lastReward) setTimeout(() => sfx('coin'), 300);
+  startLot(wrap.querySelector('.spark-over'));
+  screen.appendChild(wrap);
+}
 function buildHwSet(screen) {
   hw.end = 0;
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
@@ -5030,6 +5128,16 @@ function outfitParty(name) {
 // and it starts over, so no googling) → which chapter did you get to? → a quiz on it → coins: 1 per minute + 2 per right answer.
 // A chapter can only be quizzed once: next time you have to read further.
 const READ_MINS = [5, 10, 15, 20, 30];
+const READ_MINS_PRO = [45, 60];   // 2026-12-25: pro gets EXTRA longer reading times (the free ones stay)
+// pro stories: short stories you can read right here, each with a real quiz (2026-12-25). Retold in our own words.
+const PRO_STORIES = {
+  'the lion and the mouse': { text: ['A lion was napping in the sun when a tiny mouse ran right over his nose. The lion woke up and trapped the mouse under one huge paw.', '"Please let me go," squeaked the mouse. "One day I might help you." The lion laughed. How could something so small ever help him? But he lifted his paw and let the mouse run away.', 'A few days later, hunters threw a rope net over the lion. He pulled and roared, but the net only got tighter.', 'The mouse heard the roaring and came running. She chewed through the ropes, one by one, until the lion could climb out.', '"You laughed at me," said the mouse, "but even a little friend can be a big help."'],
+    quiz: [['what did the mouse do that woke the lion?', ['ran over his nose', 'bit his tail', 'sang a song'], 0], ['how did the mouse save the lion?', ['she called other lions', 'she chewed the net ropes', 'she scared the hunters'], 1], ["what's the lesson?", ['big animals are always strong', 'never nap outside', 'small friends can help in big ways'], 2]] },
+  'the boy who cried wolf': { text: ['A boy looked after the village sheep on a hill. It was quiet and boring up there, so one day he shouted, "Wolf! Wolf!" just to see what would happen.', 'Everyone ran up the hill to help. There was no wolf. The boy laughed and laughed.', 'A week later he did it again. "Wolf!" The villagers ran up the hill again, and again there was no wolf. They walked home grumbling.', 'Then one evening a real wolf crept out of the trees. "Wolf! WOLF!" the boy shouted as loud as he could.', 'But nobody came. They thought it was another trick. The boy learned that when you tell lies, people stop believing you, even when you tell the truth.'],
+    quiz: [['why did the boy shout "wolf" the first time?', ['he saw a wolf', 'he was bored', 'he lost a sheep'], 1], ['what happened when the real wolf came?', ['nobody came to help', 'the whole village came', 'the wolf ran away'], 0], ["what's the lesson?", ['wolves are scary', 'if you lie, people stop believing you', 'always shout loud'], 1]] },
+  'the ant and the grasshopper': { text: ['All summer long, a grasshopper played music and danced in the warm grass.', 'Nearby, an ant worked hard every day, carrying seeds and crumbs back to her nest.', '"Why are you working so hard?" asked the grasshopper. "Come and play!" The ant said, "I am saving food for winter. You should too."', 'The grasshopper just laughed and kept dancing. Winter was ages away.', 'Then the snow came. The ant was warm and full in her nest, but the grasshopper had nothing to eat. He knocked on the ant\'s door, and the ant shared a little food and said, "Next summer, get ready for winter too."'],
+    quiz: [['what did the grasshopper do all summer?', ['saved food', 'played music and danced', 'built a nest'], 1], ['why was the ant working so hard?', ['to save food for winter', 'to win a race', 'to build a castle'], 0], ["what's the lesson?", ['work first so you are ready later', 'never share food', 'summer is the best season'], 0]] },
+};
 let reading = { book: '', mins: 10, end: 0, done: 0, chap: 0, hiddenAt: 0 };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function buildReadSet(screen) {
@@ -5040,14 +5148,23 @@ function buildReadSet(screen) {
     <div class="pu-head"><h1>reading</h1><img src="img/capi/reading.webp" alt=""></div>
     <div class="set-card"><div class="lbl">what are you reading?</div><input class="read-in" type="text" maxlength="60" placeholder="e.g. wonder" value="${esc(reading.book)}" autocomplete="off">
       ${books.length ? `<div class="chips" style="margin-top:calc(10px * var(--k))">${books.map((b) => `<button type="button" class="chip" data-book="${esc(b)}">${esc(b)}</button>`).join('')}</div>` : ''}</div>
-    <div class="set-card"><div class="lbl">how long?</div><div class="chips">${READ_MINS.map((m) => `<button type="button" class="chip${reading.mins === m ? ' on' : ''}" data-m="${m}">${m} mins</button>`).join('')}</div></div>
+    <div class="set-card"><div class="lbl">pro stories 👑 <small class="rs-sub">read them right here, then a real quiz</small></div><div class="chips">${Object.keys(PRO_STORIES).map((t) => `<button type="button" class="chip rs-story" data-story="${t}">📖 ${t}</button>`).join('')}</div></div>
+    <div class="set-card"><div class="lbl">how long?</div><div class="chips">${READ_MINS.map((m) => `<button type="button" class="chip${reading.mins === m ? ' on' : ''}" data-m="${m}">${m} mins</button>`).join('')}${READ_MINS_PRO.map((m) => `<button type="button" class="chip${reading.mins === m ? ' on' : ''}" data-m="${m}" data-pro="1">${m} mins 👑</button>`).join('')}</div></div>
     <p class="read-note">capi stays quiet while you read. leave the app and the timer starts over</p>
     <button type="button" class="set-card cta go">start reading</button>`;
   const inp = wrap.querySelector('.read-in');
   inp.oninput = () => { reading.book = inp.value; };
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('[data-book]').forEach((b) => b.onclick = () => { inp.value = reading.book = b.dataset.book; });
-  wrap.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { reading.mins = +b.dataset.m; wrap.querySelectorAll('[data-m]').forEach((c) => c.classList.toggle('on', c === b)); });
+  const proGate = (what) => { if (planOf() !== 'free') return false; proTier = 'pro'; toast(`${what} come with pro 👑`); setTimeout(() => go('pro'), 600); return true; };
+  wrap.querySelectorAll('[data-story]').forEach((b) => b.onclick = () => { if (proGate('pro stories')) return;
+    const t = b.dataset.story, st = PRO_STORIES[t]; inp.value = reading.book = t;
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal story-m" role="dialog" aria-label="${t}"><h2>${t}</h2><div class="story-txt">${st.text.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
+      <p class="left">read it, then start the timer. the quiz is about this story</p><button class="mbtn go" type="button">got it</button></div>`;
+    bg.querySelector('.go').onclick = () => bg.remove(); bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
+    phone.appendChild(bg); });
+  wrap.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { if (b.dataset.pro && proGate('longer reading times')) return; reading.mins = +b.dataset.m; wrap.querySelectorAll('[data-m]').forEach((c) => c.classList.toggle('on', c === b)); });
   wrap.querySelector('.cta').onclick = () => {
     reading.book = inp.value.trim(); if (!reading.book) { toast("type the book you're reading 📖"); inp.focus(); return; }
     inp.blur(); go('p35'); };
@@ -5105,7 +5222,7 @@ function buildReadChap(screen) {
 // about the chapter, answered in your own words. In the real app capi finds questions about that chapter online.
 const QUIZ = [['who won the race?', ['the hare', 'the tortoise', 'the fox'], 1], ['why did the hare lose?', ['he took a nap', 'he got lost', 'he hurt his leg'], 0],
   ["what's the lesson?", ['always run fast', 'never race friends', 'slow and steady wins'], 2]];
-const quizQs = () => /tortoise|hare/i.test(reading.book) ? QUIZ
+const quizQs = () => PRO_STORIES[reading.book.toLowerCase()] ? PRO_STORIES[reading.book.toLowerCase()].quiz : /tortoise|hare/i.test(reading.book) ? QUIZ
   : [[`what happened in chapter ${reading.chap}?`], ['who was in this part, and what did they want?'], ['what do you think happens next?']];
 let quiz = { i: 0, right: 0 };
 function buildQuiz(screen) {
@@ -6692,6 +6809,10 @@ function render(dir) {
   if (s.ui === 'downset') buildDownSet(screen);
   if (s.ui === 'downtime') buildDownTime(screen);
   if (s.ui === 'downdone') buildDownDone(screen);
+  if (s.ui === 'proquest') buildProQuest(screen);
+  if (s.ui === 'pqtime') buildPqTime(screen);
+  if (s.ui === 'pqcheck') buildPqCheck(screen);
+  if (s.ui === 'pqdone') buildPqDone(screen);
   if (s.ui === 'arttime') buildArtTime(screen);
   if (s.ui === 'readchap') buildReadChap(screen);
   if (id === 'p35') readTimer(content);
@@ -6755,7 +6876,7 @@ function render(dir) {
     Object.assign(c.style, { left: '50%', transform: 'translateX(-50%)', top: 22 * k + 'px', height: 66 * k + 'px', padding: `0 ${18 * k}px`, fontSize: 42 * k + 'px',
       borderWidth: Math.max(1.5, 1.2 * k) + 'px', borderRadius: 14 * k + 'px', boxShadow: `0 ${4 * k}px 0 var(--glow, #236225)` });
     const sec = timed();
-    const unit = () => sec ? 'sec' : window.exercise === 'shadow boxing' ? 'punches' : 'reps';
+    const unit = () => sec ? 'sec' : isPunch(window.exercise) ? 'punches' : 'reps';
     // 2026-12-16: no goal ("/ 10" felt like a limit): just how many you've done and the coins so far
     const show = () => { const cn = (sec ? Math.floor(n / 10) : n) * EX_COINS;
       c.innerHTML = `<b>${n}</b><span>${unit()}</span><i>+${cn} ${cn === 1 ? 'coin' : 'coins'}</i>`; };
@@ -6775,7 +6896,7 @@ function render(dir) {
     content.appendChild(pal);
     const repSpark = () => { if (!c.isConnected) return; const sp = document.createElement('div'); sp.className = 'ob-lot rc-spark'; sp.dataset.lot = 'sparkles';
       Object.assign(sp.style, { left: '50%', top: (22 + 33) * k + 'px', width: 200 * k + 'px', height: 120 * k + 'px' }); content.appendChild(sp); startLot(sp); setTimeout(() => sp.remove(), 1800); };
-    const best = (wallet.stats.bestBy || {})[window.exercise] || 0, word = window.exercise === 'shadow boxing' ? 'punch' : 'rep';
+    const best = (wallet.stats.bestBy || {})[window.exercise] || 0, word = isPunch(window.exercise) ? 'punch' : 'rep';
     let palT = 0;
     const cheer = (n) => {
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -6940,7 +7061,7 @@ function render(dir) {
   } else if (id === HOME) window.workout = null;
   if (id === 'p22') {                                             // "U Did N Reps" / "U Did N Seconds" (plank)
     const [n, sec] = window.lastDid || [10, false], cap = (w) => w[0].toUpperCase() + w.slice(1);
-    live(`U Did ${n} ${cap(sec ? (n === 1 ? 'second' : 'seconds') : window.exercise === 'shadow boxing' ? (n === 1 ? 'punch' : 'punches') : (n === 1 ? 'rep' : 'reps'))}`, { center: 160, top: 138.5 - 0.1013 * 29.6, size: 29.6, weight: 700 });
+    live(`U Did ${n} ${cap(sec ? (n === 1 ? 'second' : 'seconds') : isPunch(window.exercise) ? (n === 1 ? 'punch' : 'punches') : (n === 1 ? 'rep' : 'reps'))}`, { center: 160, top: 138.5 - 0.1013 * 29.6, size: 29.6, weight: 700 });
   }
   if (REWARDS[id]) {
     const [cx, top] = REWARDS[id];
@@ -7259,7 +7380,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225111218';
+window.BUILD = '20261225112258';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
