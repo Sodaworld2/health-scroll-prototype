@@ -3282,30 +3282,23 @@ function buildOnboard(screen, id) {
     const log = wrap.querySelector('.chat-log'), chips = wrap.querySelector('.chat-chips');
     // 2026-12-25 (user's doc): every reply gets its OWN answer from capi, then the chat carries on. Cheeky but professional.
     // each step: [capi's lines, [[your reply, capi's answer to it], ...]]
+    // 2026-12-25 (user: "simplify it much more"): one short bubble per message, one short answer to each reply
     const S = forKid ? [
-      [["hey! i'm capi 👋", "the capybara who's about to make screen time a lot more fun", 'quick question…'],
-        [['go on…', ['love the curiosity 😏']], ['who let a capybara in here?', ['the door was open. also, i bring snacks 🥕']]]],
-      [['does your kid pick up their phone "for one sec"', "…and then suddenly it's dinner time?"],
-        [['yep, all the time', ['thought so 😅', "you're definitely not the only one"]], ['sometimes', ['"sometimes" = most days, right? 😉', 'no judgement here']],
-         ["never, they're perfect", ['wow, a real-life unicorn 🦄', 'humour me for a sec anyway']]]],
-      [["here's the thing: it's not your fault 💚", 'apps are built by very clever people to keep everyone scrolling'],
-        [['wait, what?', ['yep. endless feeds, autoplay, little red dots…', "all designed to whisper \"just one more\" 🙃"]], ["that's sneaky", ['you know, right?! 😤', "so let's be sneakier back"]]]],
-      [["so here's the deal:", 'they move, read or go outside → they earn coins', 'coins buy their scroll time 🪙'],
-        [["i'm in!", ['great choice. my favourite kind of parent 🙌']], ["what's the catch?", ['no catch. earning is always free', 'the only side effect is a fitter, happier kid 💪']]]],
-      [["let's set it up 🎉"], [["let's go! 🎉", []]]]] : [
-      [["hey! i'm capi 👋", "the capybara who's about to make your screen time way more fun", 'quick question…'],
-        [['go on…', ['love the curiosity 😏']], ['why is a capybara texting me?', ["because i'm cooler than your group chat 😎"]]]],
-      [['you pick up your phone "for one sec"', '…and then an hour is gone?'],
-        [["yep, that's me 😅", ['same tbh 😅', "you're not alone, promise"]], ['sometimes', ['"sometimes" = every day? 😉', 'no judgement here']],
-         ['nope, never', ['sure… 👀', "let's pretend i believe you"]]]],
-      [["don't worry, it's not your fault 💚", 'apps are made by super smart people to keep you scrolling'],
-        [['wait, what?', ['yep. endless feeds, autoplay, little red dots…', "all designed to whisper \"just one more\" 🙃"]], ["that's sneaky", ['you know, right?! 😤', "so let's be sneakier back"]]]],
-      [["so here's the deal:", 'move, read or go outside → earn coins', 'coins buy your scroll time 🪙'],
-        [["i'm in!", ['legend 🙌']], ["what's the catch?", ['no catch. earning is always free', 'you just get stronger and smarter. tragic, i know 😏']]]],
-      [["yay! let's set you up 🎉"], [["let's go! 🎉", []]]]];
+      [["hey! i'm capi 👋", 'does your kid pick up their phone "for one sec"… and lose an hour?'],
+        [['yep 😅', ['thought so']], ['not really', ['lucky you 🦄']]]],
+      [["it's not your fault 💚 apps are made to keep everyone scrolling"],
+        [["that's sneaky", ['you know, right?! 😤']], ['wait, what?', ["yep. it's on purpose 🙃"]]]],
+      [['so here\'s the deal: they move, read or go outside → earn coins → buy scroll time'],
+        [["i'm in!", ['great choice 🙌']], ["what's the catch?", ['no catch. earning is free 😏']]]]] : [
+      [["hey! i'm capi 👋", 'you pick up your phone "for one sec"… and lose an hour?'],
+        [['yep 😅', ['same tbh']], ['nope', ['sure… 👀']]]],
+      [["it's not your fault 💚 apps are made to keep you scrolling"],
+        [["that's sneaky", ['you know, right?! 😤']], ['wait, what?', ["yep. it's on purpose 🙃"]]]],
+      [['so here\'s the deal: move, read or go outside → earn coins → buy scroll time'],
+        [["i'm in!", ['legend 🙌']], ["what's the catch?", ['no catch. earning is free 😏']]]]];
     let si = 0;
     const st = wrap.querySelector('.wa-st'), now = () => { const d = new Date(); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'am' : 'pm'}`; };
-    const stamp = (b, me) => { const t = document.createElement('small'); t.className = 'cb-t'; t.innerHTML = now() + (me ? ' <i class="tick">✓✓</i>' : ''); b.appendChild(t); };
+    const stamp = () => {}; const stamp0 = (b, me) => { const t = document.createElement('small'); t.className = 'cb-t'; t.innerHTML = now() + (me ? ' <i class="tick">✓✓</i>' : ''); b.appendChild(t); };
     const add = (t, me) => { const last = log.lastElementChild, b = document.createElement('div');
       b.className = 'cb' + (me ? ' me' : '') + (!last?.classList.contains('cb') || last.classList.contains('me') !== !!me ? ' tail' : '');
       if (t) { b.append(t); stamp(b, me); } log.appendChild(b); log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' }); return b; };
@@ -7438,7 +7431,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225212059';
+window.BUILD = '20261225212417';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
