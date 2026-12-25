@@ -2210,7 +2210,18 @@ async function stSetup() {
   return true;
 }
 if (stHas()) {
-  stCall('status').then((r) => { if (r.ok && r.authorized && r.apps > 0) { ST.on = true; stSync(); } });
+  stCall('status').then((r) => { if (r.ok && r.authorized && r.apps > 0) { ST.on = true; stSync(); return; }
+    // 2026-12-25: the phone forgot the apps to lock (or Screen Time got switched off): say so loudly instead of silently
+    // running a pretend timer that locks nothing
+    if (r.ok && wallet.onboarded) setTimeout(() => {
+      const bg = document.createElement('div'); bg.className = 'modal-bg';
+      bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="apps not locked"><h2>capi can't lock your apps</h2>
+        <p class="how">${r.authorized ? "your phone forgot which apps to lock." : 'Screen Time is switched off for Health Scroll.'} pick them again so time's up really locks them.</p>
+        <button class="mbtn go" type="button">set it up</button><button class="mbtn" type="button" style="background:none;border:0;box-shadow:none">later</button></div>`;
+      bg.querySelector('.go').onclick = async () => { bg.remove(); await stSetup(); stStatus(); };
+      bg.querySelectorAll('.mbtn')[1].onclick = () => bg.remove();
+      phone.appendChild(bg);
+    }, 2500); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') stSync(); });
   // keep the bar in step with Apple; if the first check failed (no answer in time), keep trying to connect
   const stConnect = () => stCall('status').then((r) => { if (r.ok && r.authorized && r.apps > 0) { ST.on = true; stSync(); } stStatus(); });
@@ -7380,7 +7391,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225113022';
+window.BUILD = '20261225113342';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
