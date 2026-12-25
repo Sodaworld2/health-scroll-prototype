@@ -1489,8 +1489,19 @@
   .nudge { font: 700 calc(11.5px * var(--k)) Inter, sans-serif; background: #fff; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(3px * var(--k)) calc(8px * var(--k)); cursor: pointer; color: #1C2024; }
   .home-btn2 { position: absolute; z-index: 2; display: grid; place-items: center; background: #fff; border: 1.5px solid #1C2024; border-radius: 50%; cursor: pointer; padding: 0; }
   .home-btn2 svg { width: 72%; }
+  .wk-pro { font-style: normal; font-size: .75em; background: #FFF0B8; border: 1.5px solid #1C2024; border-radius: 8px; padding: 0 .35em; margin-left: .3em; }
+  .wkmake .wk-edit input.wk-name { width: 100%; height: calc(38px * var(--k)); border: 2px solid #E3DCCB; border-radius: 10px; padding: 0 .6em; font: 600 calc(15px * var(--k)) Fredoka, sans-serif; }
+  .wk-row { display: grid; grid-template-columns: calc(34px * var(--k)) 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1.5px dashed #E3DCCB; }
+  .wk-row img { grid-row: span 2; width: 100%; } .wk-row b { font-size: calc(15px * var(--k)); }
+  .wk-step { display: inline-flex; align-items: center; gap: 6px; grid-column: 2; } .wk-step em { font-style: normal; font-weight: 700; min-width: 5.2em; text-align: center; }
+  .wk-step button, .wk-mv button { width: calc(28px * var(--k)); height: calc(28px * var(--k)); border: 2px solid #1C2024; border-radius: 9px; background: #fff; font: 700 calc(14px * var(--k)) Fredoka, sans-serif; cursor: pointer; }
+  .wk-mv { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 4px; } .wk-none { color: #6B6F73; margin: .4em 0; }
+  .wk-card .wk-top { display: flex; justify-content: space-between; align-items: baseline; } .wk-card .wk-top b { font-size: calc(18px * var(--k)); }
+  .wk-list { display: flex; flex-wrap: wrap; gap: 5px; margin: .5em 0; } .wk-list span { background: #E7F7EC; border-radius: 8px; padding: 2px 8px; font-size: calc(13px * var(--k)); }
+  .wk-pill { position: absolute; left: 50%; translate: -50% 0; z-index: 6; background: #1C2024; color: #fff; font: 600 13px/1 Fredoka, sans-serif; padding: .45em .9em; border-radius: 99px; white-space: nowrap; }
+  .wk-next { position: absolute; left: 6%; width: 88%; z-index: 7; }
   .closet-btn { border-radius: 30%; grid-template-rows: 1fr auto; padding-bottom: .25em; z-index: 3; }
-  .closet-btn svg { width: 60%; margin-top: .3em; }
+  .closet-btn svg, .closet-btn img { width: 66%; margin-top: .25em; justify-self: center; } .closet-btn img { height: auto; }
   .closet-btn small { font: 600 1em/1 Fredoka, sans-serif; color: #1C2024; }
   .home-btn2:active { transform: translateY(3px); }
   .ios-note { position: absolute; z-index: 60; left: 3%; right: 3%; top: 1.5%; display: grid; grid-template-columns: auto 1fr auto; gap: calc(9px * var(--k)); align-items: center; background: rgba(245, 245, 247, .92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -1786,7 +1797,8 @@ const S = {
   friends: { ui: 'friends', tabbar: true },
   notify: { ui: 'notify' },
   quiet: { ui: 'quiet' },
-  train: { ui: 'train' },               // training program               // quiet times: start + finish wheels (also a page in the onboarding)
+  train: { ui: 'train' },
+  wkmake: { ui: 'wkmake' },            // (2026-12-25) workout maker: build your own workout (pro)               // training program               // quiet times: start + finish wheels (also a page in the onboarding)
   icon: { ui: 'icon' },
   playground: { ui: 'playground', tabbar: true },
   visit: { ui: 'visit', tabbar: true },
@@ -4050,6 +4062,7 @@ function buildExPick(screen) {
     <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
     ${(() => { const wk = trainWeek(), t = wk[(new Date().getDay() + 6) % 7]?.[1] || [];
       return `<button type="button" class="set-card tr-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>training program</b><small>${!wk.length ? 'pick your goals, get a plan for the week' : t.length ? `today: ${t.join(' + ')}` : 'today is a rest day 😴'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; })()}
+    <button type="button" class="set-card tr-link wk-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>my workouts ${planOf() === 'free' ? '<em class="wk-pro">👑 pro</em>' : ''}</b><small>${(wallet.workouts || []).length ? `${wallet.workouts.length} saved · tap to start one` : 'make your own workout: pick moves + how many'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-grid">${(() => { const mine = trainEx(trainGoals()); return [...EX_ORDER].sort((x, y) => mine.includes(y) - mine.includes(x)).map((n) => { const [emo, lv] = EX_INFO[n];   // your plan's exercises first, tagged "for you"
       return `<button type="button" class="ex-card${mine.includes(n) ? ' mine' : ''}" data-ex="${n}">${mine.includes(n) ? '<em class="ex-mine">for you</em>' : ''}<img class="exc" src="img/capi/ex-${n.replace(/ /g, '')}.webp" alt=""><b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
@@ -4057,7 +4070,56 @@ function buildExPick(screen) {
         <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join(''); })()}</div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap'); exHowTo(screen, b.dataset.ex); });
-  wrap.querySelector('.tr-link').onclick = () => go('train');
+  wrap.querySelector('.tr-link:not(.wk-link)').onclick = () => go('train');
+  wrap.querySelector('.wk-link').onclick = () => go('wkmake');
+  screen.appendChild(wrap);
+}
+// ---- workout maker (2026-12-25, pro): pick moves + how many, save it, then capi runs them one after another ----
+const wkTarget = (it) => it.ex === 'plank' ? `${it.n} secs` : it.ex === 'shadow boxing' ? `${it.n} punches` : `${it.n} reps`;
+let wkDraft = null;
+function buildWkMake(screen) {
+  const pro = planOf() !== 'free', list = wallet.workouts ||= [];
+  const wrap = document.createElement('div'); wrap.className = 'set wkmake'; wrap.style.setProperty('--k', k);
+  const draft = wkDraft;
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1>my workouts</h1><p class="ex-sub">${pro ? 'make your own · capi counts every move' : '👑 a pro feature · try making one'}</p>
+    ${draft ? `<div class="set-card wk-edit">
+        <div class="lbl">name</div><input class="wk-name" maxlength="24" value="${(draft.name || '').replace(/"/g, '&quot;')}" placeholder="morning power">
+        <div class="lbl" style="margin-top:.6em">moves</div>
+        ${draft.items.length ? draft.items.map((it, i) => `<div class="wk-row" data-i="${i}"><img src="img/capi/ex-${it.ex.replace(/ /g, '')}.webp" alt=""><b>${it.ex}</b>
+          <span class="wk-step"><button type="button" data-d="-1">−</button><em>${wkTarget(it)}</em><button type="button" data-d="1">+</button></span>
+          <span class="wk-mv"><button type="button" data-m="-1" aria-label="move up">▲</button><button type="button" data-m="1" aria-label="move down">▼</button><button type="button" data-x aria-label="remove">✕</button></span></div>`).join('') : '<p class="wk-none">add moves below 👇</p>'}
+        <div class="lbl" style="margin-top:.6em">add a move</div>
+        <div class="chips">${EX_ORDER.map((n) => `<button type="button" class="chip" data-add="${n}">+ ${n}</button>`).join('')}</div>
+        <div class="mrow"><button type="button" class="mbtn ghost wk-cancel">cancel</button><button type="button" class="mbtn go wk-save">save workout</button></div></div>`
+    : `<button type="button" class="set-card cta wk-new">+ make a workout</button>`}
+    ${list.map((w, i) => `<div class="set-card wk-card"><div class="wk-top"><b>${w.name}</b><small>${w.items.length} moves · ~${Math.max(1, Math.round(w.items.reduce((a, it) => a + (it.ex === 'plank' ? it.n : it.n * 3), 0) / 60))} min</small></div>
+      <div class="wk-list">${w.items.map((it) => `<span>${it.ex} · ${wkTarget(it)}</span>`).join('')}</div>
+      <div class="mrow"><button type="button" class="mbtn ghost" data-ed="${i}">edit</button><button type="button" class="mbtn ghost" data-del="${i}">delete</button><button type="button" class="mbtn go" data-go="${i}">start ▶</button></div></div>`).join('')}`;
+  const redraw = () => { const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.wkmake'); if (nw) nw.scrollTop = y; };
+  const needPro = () => { if (pro) return false; proTier = 'pro'; toast('the workout maker comes with pro 👑'); setTimeout(() => go('pro'), 600); return true; };
+  wrap.querySelector('.set-back').onclick = () => { wkDraft = null; back(); };
+  wrap.querySelector('.wk-new')?.addEventListener('click', () => { wkDraft = { name: '', items: [] }; redraw(); });
+  if (draft) {
+    wrap.querySelector('.wk-name').oninput = (e) => draft.name = e.target.value;
+    wrap.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { if (draft.items.length >= 10) return toast('10 moves max'); const ex = b.dataset.add;
+      draft.items.push({ ex, n: ex === 'plank' ? 30 : ex === 'burpees' ? 5 : 10 }); sfx('tap'); redraw(); });
+    wrap.querySelectorAll('.wk-row').forEach((r) => { const i = +r.dataset.i, it = draft.items[i];
+      r.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { const st = it.ex === 'plank' ? 10 : it.n >= 20 ? 5 : 1; it.n = Math.max(st, Math.min(it.ex === 'plank' ? 300 : 100, it.n + st * +b.dataset.d)); redraw(); });
+      r.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { const j = i + +b.dataset.m; if (j < 0 || j >= draft.items.length) return; [draft.items[i], draft.items[j]] = [draft.items[j], draft.items[i]]; redraw(); });
+      r.querySelector('[data-x]').onclick = () => { draft.items.splice(i, 1); redraw(); }; });
+    wrap.querySelector('.wk-cancel').onclick = () => { wkDraft = null; redraw(); };
+    wrap.querySelector('.wk-save').onclick = () => {
+      if (!draft.items.length) return toast('add at least 1 move');
+      if (needPro()) return;
+      const w = { name: (draft.name || '').trim() || `workout ${list.length + 1}`, items: draft.items };
+      if (draft.at != null) list[draft.at] = w; else list.push(w);
+      wkDraft = null; saveWallet(); redraw(); toast(`saved “${w.name}” 💪`); };
+  }
+  wrap.querySelectorAll('[data-ed]').forEach((b) => b.onclick = () => { const i = +b.dataset.ed; wkDraft = { ...JSON.parse(JSON.stringify(list[i])), at: i }; redraw(); });
+  wrap.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { const w = list.splice(+b.dataset.del, 1)[0]; saveWallet(); redraw(); toast(`deleted “${w.name}”`); });
+  wrap.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (needPro()) return; const w = list[+b.dataset.go];
+    window.workout = { name: w.name, items: w.items, i: 0 }; window.exercise = w.items[0].ex; go('p26'); });
   screen.appendChild(wrap);
 }
 // the animated how-to, before the camera starts: the move, where the phone goes, then start
@@ -6616,6 +6678,7 @@ function render(dir) {
   if (fixedPic && k < kFull - .001) Object.assign(content.style, { width: W * k + 'px', margin: '0 auto' });
   content.innerHTML = s.ui ? '' : `<img src="img/${img}.jpg" alt="">`;
   if (s.ui === 'expick') buildExPick(screen);
+  if (s.ui === 'wkmake') buildWkMake(screen);
   if (s.ui === 'settings') buildSettings(screen);
   if (s.ui === 'progress') buildProgress(screen);
   if (s.ui === 'streak') buildStreak(screen);
@@ -6820,7 +6883,7 @@ function render(dir) {
     content.appendChild(cb);
     // 2026-12-24: outfit button right next to Capi (like Bitepal): straight to his closet
     const ob2 = document.createElement('button'); ob2.type = 'button'; ob2.className = 'home-btn2 closet-btn'; ob2.setAttribute('aria-label', "capi's outfits");
-    ob2.innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11l-8 5 4 8 4-2v16h14V22l4 2 4-8-8-5c-1 3-3.5 5-7 5s-6-2-7-5z" fill="#30A46C"/><path d="M20 28h8" stroke="#fff"/></svg><small>outfits</small>`;
+    ob2.innerHTML = `<img src="img/ic/closet.webp" alt=""><small>outfits</small>`;   // 2026-12-25: Gemini wardrobe icon (the user asked)
     Object.assign(ob2.style, { left: 254 * k + 'px', top: 300 * k + 'px', width: 52 * k + 'px', height: 52 * k + 'px', fontSize: 9.5 * k + 'px', boxShadow: `0 ${3 * k}px 0 var(--glow, #236225)` });
     ob2.onclick = (e) => { e.stopPropagation(); go('closet'); };
     content.appendChild(ob2);
@@ -6860,6 +6923,20 @@ function render(dir) {
     content.appendChild(fill);
     setTimeout(lowCheck, 700);
   }
+  if ((id === 'p22' || id === 'p26') && window.workout) {        // (2026-12-25) running a workout from the workout maker
+    const W0 = window.workout, it = W0.items[W0.i], pill = document.createElement('div'); pill.className = 'wk-pill';
+    pill.textContent = id === 'p26' ? `${W0.name} · ${W0.i + 1}/${W0.items.length} · goal ${wkTarget(it)}` : W0.i + 1 < W0.items.length ? `${W0.i + 1}/${W0.items.length} done` : `workout done! 🎉`;
+    Object.assign(pill.style, { top: (id === 'p26' ? 62 : 178) * k + 'px', fontSize: 13 * k + 'px' }); content.appendChild(pill);
+    if (id === 'p22') {
+      if (W0.i + 1 < W0.items.length) {
+        const nx = W0.items[W0.i + 1], b = document.createElement('button'); b.type = 'button'; b.className = 'set-card cta wk-next';
+        b.textContent = `next: ${nx.ex} · ${wkTarget(nx)} →`; Object.assign(b.style, { top: 560 * k + 'px', fontSize: 18 * k + 'px' });
+        ['pointerdown', 'click'].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation()));
+        b.onclick = () => { W0.i++; window.exercise = nx.ex; stack.pop(); go('p26'); };
+        content.appendChild(b);
+      } else { wallet.stats.workoutsMade = (wallet.stats.workoutsMade || 0) + 1; saveWallet(); window.workout = null; }
+    }
+  } else if (id === HOME) window.workout = null;
   if (id === 'p22') {                                             // "U Did N Reps" / "U Did N Seconds" (plank)
     const [n, sec] = window.lastDid || [10, false], cap = (w) => w[0].toUpperCase() + w.slice(1);
     live(`U Did ${n} ${cap(sec ? (n === 1 ? 'second' : 'seconds') : window.exercise === 'shadow boxing' ? (n === 1 ? 'punch' : 'punches') : (n === 1 ? 'rep' : 'reps'))}`, { center: 160, top: 138.5 - 0.1013 * 29.6, size: 29.6, weight: 700 });
@@ -7181,7 +7258,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225105324';
+window.BUILD = '20261225105805';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
