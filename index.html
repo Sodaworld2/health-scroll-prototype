@@ -151,6 +151,11 @@
   .tp-card { background: #fff; border: 1.5px solid #1C2024; border-radius: calc(18px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 var(--glow, #236225); padding: calc(10px * var(--k)) calc(14px * var(--k)) calc(14px * var(--k)); display: grid; justify-items: center; }
   .tp-card b { font: 700 calc(20px * var(--k)) Fredoka, sans-serif; color: #1C2024; }
   .tp-stage { position: relative; width: calc(140px * var(--k)); height: calc(150px * var(--k)); }
+  .tp-card b { transition: opacity .35s ease, transform .35s ease; } .tp-card.tp-wait b { opacity: 0; transform: translateY(calc(6px * var(--k))); }
+  .tp-old .capi, .tp-new { transform-origin: 50% 85%; transition: opacity .9s ease-in-out, transform .9s ease-in-out, filter .9s ease-in-out; }
+  .tp-new { opacity: 0; transform: scale(.95); filter: blur(4px); }
+  .tp-stage.morphing .tp-old .capi { opacity: 0; transform: scale(1.05); filter: blur(4px); }
+  .tp-stage.morphing .tp-new { opacity: 1; transform: none; filter: none; }
   @keyframes tpIn { from { opacity: 0; } }
   .cprev .cp-hearts { position: absolute; left: calc(10px * var(--k)); top: calc(196px * var(--k) - 2px); display: flex; gap: calc(6px * var(--k)); top: auto; bottom: calc(12px * var(--k)); z-index: 1; }
   .cprev .cp-hearts svg { width: calc(26px * var(--k)); animation: beat 2.4s ease-in-out infinite; }   /* same beat as the home hearts */
@@ -314,10 +319,9 @@
   .ob-art.icon { border-radius: 22%; }
   .still-lot { position: absolute; pointer-events: none; z-index: 2; } .still-lot svg { display: block; }
   img.lot-on { opacity: 0 !important; }   /* the Lottie on top shows it; the img stays tappable */
-  .ob-ages .still-lot { transition: opacity .25s ease; }
   .content img.rw-capi { position: absolute; z-index: 2; height: auto; cursor: pointer; } .content img.rw-icon { pointer-events: none; z-index: 6; } .content img.rw-icon + .still-lot { z-index: 6; }   /* the reward screens' Capi, cut out so he can move (tap = trick) */
   .ob-ages { position: relative; aspect-ratio: 282 / 360; }
-  .ob-ages img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
+  .ob-ages img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   .ob-ages.grow { animation: ageGrow .35s ease-out; }
   @keyframes ageGrow { 0% { transform: scale(1); } 40% { transform: scale(1.08, .94); } 70% { transform: scale(.97, 1.04); } 100% { transform: scale(1); } }
   /* Lottie animations (img/lottie): a box that keeps the animation's shape */
@@ -2100,25 +2104,39 @@ const heartSVG = (c) => `<svg viewBox="-1 -2 62 58" aria-hidden="true"><path d="
 let equipped = 'default';
 try { equipped = localStorage.getItem('hs-outfit') || 'default'; } catch (e) {}
 function equip(name) {
+  const was = equipped;
   equipped = equipped === name ? 'default' : name;            // tap the equipped one again to take it off
   if (equipped !== 'default' && !wallet.stats.outfits.includes(equipped)) { wallet.stats.outfits.push(equipped); saveWallet(); }
   try { localStorage.setItem('hs-outfit', equipped); } catch (e) {}
   render(0);
-  if (equipped !== 'default' && stack.at(-1) === 'closet') trickPop(equipped);
+  if (stack.at(-1) === 'closet' && was !== equipped) trickPop(equipped, equipped === 'default' ? 'back to normal!' : 'looking good!', was);
 }
 // closet: put an outfit on → Capi pops up and does its trick (img/lottie/capi/<outfit>.json, LottieFiles), then goes away
-function trickPop(outfit, title = 'looking good!') {
+// 2026-12-25 (user's "morph" video): ONE thing at a time. Capi stands in his old outfit, MORPHS into the new one in the
+// same spot (a soft dissolve, like a #morph edit), holds, the title comes in, and only then he does his trick.
+function trickPop(outfit, title = 'looking good!', from = null) {
   phone.querySelector('.trick-pop')?.remove();
   const pop = document.createElement('div'); pop.className = 'trick-pop';
   pop.style.setProperty('--k', k);
-  pop.innerHTML = `<div class="tp-card"><div class="tp-stage"></div><b>${title}</b></div>`;
+  const morph = from && from !== outfit;
+  pop.innerHTML = `<div class="tp-card${morph ? ' tp-wait' : ''}"><div class="tp-stage"></div><b>${title}</b></div>`;
   phone.appendChild(pop);
-  const play = capiRig(pop.querySelector('.tp-stage'), outfit, [35, 30, 70]);
-  const img = pop.querySelector('.capi'); let seen = false;
+  const stage = pop.querySelector('.tp-stage');
+  let old = null;
+  if (morph) { capiRig(stage, from, [35, 30, 70]); old = stage.lastChild; old.classList.add('tp-old'); }
+  const play = capiRig(stage, outfit, [35, 30, 70]);
+  const img = stage.lastChild.querySelector('.capi'); let seen = false;
+  if (morph) img.classList.add('tp-new');
   const go_ = () => { if (pop.isConnected) play(); };
-  img.complete ? setTimeout(go_, 250) : img.addEventListener('load', () => setTimeout(go_, 250), { once: true });
+  const start = () => {
+    if (!morph) { setTimeout(go_, 250); return; }
+    setTimeout(() => { if (!pop.isConnected) return; stage.classList.add('morphing'); }, 450);                    // 1. a beat in the old outfit, then the morph
+    setTimeout(() => { if (!pop.isConnected) return; old.remove(); pop.querySelector('.tp-card').classList.remove('tp-wait'); }, 1450);   // 2. title in
+    setTimeout(go_, 2050);                                                                                         // 3. then the trick
+  };
+  img.complete ? start() : img.addEventListener('load', start, { once: true });
   const iv = setInterval(() => { const on = !!pop.querySelector('.capi-lot'); if (on) seen = true; if ((seen && !on) || !pop.isConnected) { clearInterval(iv); pop.classList.add('bye'); setTimeout(() => pop.remove(), 300); } }, 150);
-  setTimeout(() => { if (pop.isConnected && !seen) { clearInterval(iv); pop.remove(); } }, 6000);
+  setTimeout(() => { if (pop.isConnected && !seen) { clearInterval(iv); pop.remove(); } }, 8000);
   pop.onclick = () => { clearInterval(iv); pop.remove(); };
 }
 // Time shop: coins → minutes. Prices and stock are the ones drawn in the shop.
@@ -3117,11 +3135,28 @@ new MutationObserver((muts) => {
 }).observe(document.body, { childList: true, subtree: true });
 // ob-age: capi grows up as you scroll: baby, kid, teen, young, dad, grandpa (a quick fade + bounce at each birthday step)
 const AGE_AT = [6, 8, 13, 20, 35, 60];
+// 2026-12-25 (user's "morph" video): the age Capi MORPHS, one change at a time. The old one dissolves (a little bigger,
+// soft blur) while the new one comes in on the same spot; no bounce. Spinning the wheel fast doesn't flash every age
+// past: it finishes the morph it's doing, then goes straight to where the wheel stopped.
+const AGE_MS = 560;
 function agePic(box, v) {
-  const i = Math.max(0, AGE_AT.findLastIndex((a) => a <= v));
-  if (box._i === i) return; const first = box._i == null; box._i = i;
-  [...box.querySelectorAll(':scope > img')].forEach((im, j) => { im.style.opacity = j === i ? 1 : 0; if (im.nextElementSibling?.classList.contains('still-lot')) im.nextElementSibling.style.opacity = j === i ? 1 : 0; });
-  if (!first) { box.classList.remove('grow'); void box.offsetWidth; box.classList.add('grow'); }
+  box._want = Math.max(0, AGE_AT.findLastIndex((a) => a <= v));
+  ageMorph(box);
+}
+function ageMorph(box) {
+  const i = box._want, layers = [...box.querySelectorAll(':scope > img')].map((im) => [im, im.nextElementSibling?.classList.contains('still-lot') ? im.nextElementSibling : null]);
+  const set = (j, st, anim) => layers[j]?.forEach((el) => { if (!el) return;
+    el.style.transition = anim ? `opacity ${AGE_MS}ms ease-in-out, transform ${AGE_MS}ms ease-in-out, filter ${AGE_MS}ms ease-in-out` : 'none';
+    el.style.transformOrigin = '50% 90%';
+    el.style.opacity = st === 'on' ? '1' : '0';
+    el.style.transform = st === 'out' ? 'scale(1.05)' : st === 'in' ? 'scale(.95)' : 'none';
+    el.style.filter = st === 'on' ? 'none' : 'blur(4px)'; });
+  if (box._i == null) { layers.forEach((_, j) => set(j, j === i ? 'on' : 'in', false)); box._i = i; return; }   // first show: no morph
+  if (box._busy || box._i === i) return;
+  const from = box._i; box._i = i; box._busy = true;
+  set(i, 'in', false); void box.offsetWidth;          // the new one starts small + soft...
+  set(from, 'out', true); set(i, 'on', true);         // ...and they swap places in one smooth dissolve
+  setTimeout(() => { set(from, 'in', false); box._busy = false; if (box._want !== box._i) ageMorph(box); }, AGE_MS + 40);
 }
 const lotHTML = (name, w, extra = '') => `<div class="ob-art ob-lot" data-lot="${name}" ${extra} style="width:${w * k}px;aspect-ratio:${LOT_SIZE[name][0]} / ${LOT_SIZE[name][1]}"></div>`;
 const LOTS = [];
@@ -3991,7 +4026,8 @@ function capiRig(content, outfit, place) {
     body.appendChild(box);
     anim = lottie.loadAnimation({ container: box, renderer: 'svg', loop: false, autoplay: false,
       path: `img/lottie/capi/${outfit}.json?v=${window.BUILD || ''}`, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
-    anim.addEventListener('DOMLoaded', () => { if (!box.isConnected) return stop(); img.style.visibility = 'hidden'; rig.classList.add('t-' + outfit); anim.play(); });
+    anim.addEventListener('DOMLoaded', () => { if (!box.isConnected) return stop();
+      img.style.visibility = 'hidden'; rig.classList.add('t-' + outfit); anim.play(); });
     anim.addEventListener('complete', stop);
     anim.addEventListener('data_failed', stop);
   };
@@ -7391,7 +7427,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225113342';
+window.BUILD = '20261225211816';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
