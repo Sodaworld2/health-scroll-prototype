@@ -842,6 +842,7 @@
   .test-pad { position: absolute; inset: 0; z-index: 2; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .test-hint { position: absolute; z-index: 3; left: 50%; translate: -50% 0; white-space: nowrap; background: #FDF2DE; color: #1C2024; border: 1px solid #1C2024; border-radius: 999px;
     font-family: Inter, -apple-system, sans-serif; font-weight: 700; pointer-events: none; opacity: .92; }
+  .steps-dist { position: absolute; z-index: 2; text-align: center; font: 700 15px/1 Fredoka, Inter, sans-serif; color: #1C2024; }
   .steps-num.bump { animation: stepbump .22s ease; }
   @keyframes stepbump { 50% { transform: scale(1.12); } }
   /* tutorial */
@@ -2740,8 +2741,13 @@ function tapEl(t, img, imgH) {
   return el;
 }
 
+// ---- units (2026-12-25): metric (km) or imperial (miles); settings → units. Walks show how far you went.
+const STEP_M = 0.65;                                                   // about how far one step goes, if the phone doesn't say
+const isImp = () => (wallet.settings?.units || 'metric') === 'imperial';
+const fmtDist = (m) => { m = Math.max(0, m || 0); if (isImp()) { const mi = m / 1609.344; return mi < 0.1 ? Math.round(m * 3.28084) + ' ft' : mi.toFixed(2) + ' mi'; }
+  return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(2) + ' km'; };
 // ---- settings: built in the app's own style (sage, white outlined cards, green under-glow) ----
-const DEFAULT_SETTINGS = () => ({ daily: 30, apps: ['tiktok', 'instagram'], sound: true, notifications: true, coinLimit: 0 });   // coinLimit: most coins activities pay a day, set by a grown-up (0 = no limit, the default)
+const DEFAULT_SETTINGS = () => ({ daily: 30, apps: ['tiktok', 'instagram'], sound: true, notifications: true, coinLimit: 0, units: 'metric' });   // coinLimit: most coins activities pay a day, set by a grown-up (0 = no limit, the default)
 wallet.settings = { ...DEFAULT_SETTINGS(), ...(wallet.settings || {}) };
 if (!wallet.settings.limitOff2612) { wallet.settings.coinLimit = 0; wallet.settings.limitOff2612 = true; }   // 2026-12-14: no daily coin limit by default (clears the old 300 once; a grown-up can set one again)
 const APPS = ['tiktok', 'instagram', 'youtube', 'snapchat', 'roblox', 'x'];
@@ -2808,6 +2814,10 @@ function buildSettings(screen) {
       <div class="lbl"><span class="ob-lot lbl-lot" data-lot="apps"></span>apps you limit</div>
       <div class="chips">${[...APPS, ...st.apps.filter((a) => !APPS.includes(a))].map((a) => `<button type="button" class="chip${st.apps.includes(a) ? ' on' : ''}" data-app="${a}">${a}</button>`).join('')}${stHas() ? `<button type="button" class="chip st-pick">${ST.on ? '🔒 locked apps ›' : '🔒 turn on locking ›'}</button>` : ''}</div>
     </div>
+    <div class="set-card">
+      <div class="lbl"><span class="lbl-ic">📏</span>units</div>
+      <div class="chips"><button type="button" class="chip${!isImp() ? ' on' : ''}" data-units="metric">metric · km, kg</button><button type="button" class="chip${isImp() ? ' on' : ''}" data-units="imperial">imperial · miles, lb</button></div>
+    </div>
     <div class="set-card row"><div class="lbl">sound</div><button type="button" class="tog${st.sound ? ' on' : ''}" data-tog="sound" aria-pressed="${st.sound}"><i></i></button></div>
     <div class="set-card row"><div class="lbl">notifications</div><button type="button" class="tog${st.notifications ? ' on' : ''}" data-tog="notifications" aria-pressed="${st.notifications}"><i></i></button></div>
     <button type="button" class="set-card row go-icon"><span class="lbl">app icon</span><span class="arrow"><img class="ic-mini" src="${iconSrc()}" alt=""> ›</span></button>
@@ -2841,6 +2851,8 @@ function buildSettings(screen) {
     st.apps = st.apps.includes(a) ? st.apps.filter((x) => x !== a) : [...st.apps, a]; saveWallet(); render(0);
   }));
   wrap.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { st[b.dataset.tog] = !st[b.dataset.tog]; saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y; });   // keep the scroll spot
+  wrap.querySelectorAll('[data-units]').forEach((b) => b.onclick = () => { st.units = b.dataset.units; saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y;
+    toast(isImp() ? 'walks now show miles 🇺🇸' : 'walks now show kilometres 📏'); });
   wrap.querySelector('.go-notify').onclick = () => go('notify');
   // 2026-12-23: your Capi in the account card sways and does his outfit trick (LottieFiles) when the page opens and when tapped;
   // the reminders bell (onboarding bell.json) wobbles and rings now and then
@@ -6722,32 +6734,42 @@ function render(dir) {
     const c = document.createElement('div');
     c.className = 'steps-num'; c.setAttribute('aria-live', 'polite');
     Object.assign(c.style, { left: 82 * k + 'px', width: 160 * k + 'px', top: 385 * k + 'px', height: 120 * k + 'px', WebkitTextStrokeWidth: 9 * k + 'px' });
-    const show = () => { const len = String(n).length; c.textContent = n; c.style.fontSize = Math.min(118, 165 / (len * 0.62)) * k + 'px'; };
-    show(); content.appendChild(c);
+    const dist = document.createElement('div'); dist.className = 'steps-dist';
+    Object.assign(dist.style, { left: 82 * k + 'px', width: 160 * k + 'px', top: 492 * k + 'px', fontSize: 15 * k + 'px' });
+    const show = () => { const len = String(n).length; c.textContent = n; c.style.fontSize = Math.min(118, 165 / (len * 0.62)) * k + 'px';
+      dist.textContent = fmtDist(target > 0 && meters > 0 ? meters * n / target : n * STEP_M); };
+    show(); content.appendChild(c); content.appendChild(dist);
     window.stepsDone = 0;
     let stepAt = 0;                                                // step sound at most ~4 times a second
     // REAL steps in the iPhone app (2026-12-12): the phone's step counter (Motion & Fitness, same data as Apple Fitness),
     // counted live from when the walk starts. Anywhere else (Safari, older app builds): tap the screen to test.
     clearInterval(window.walkPoll);
     const STEP_X = 1;                                              // 1 real step = 1 step (the user tried ×3 on 2026-12-16 and asked for 1:1)
-    let target = 0, climbT = 0;
-    const climb = () => { if (climbT) return; climbT = setInterval(() => {
-      if (!c.isConnected || n >= target) { clearInterval(climbT); climbT = 0; return; }
-      n = Math.min(target, n + STEP_X); show(); bump(); }, 280); };
+    let target = 0, climbT = 0, meters = 0;
+    // 2026-12-25: counts up fast. Small gaps tick one by one; a big gap (phone was locked or in your pocket) races to catch up in about a second
+    const climb = () => { if (climbT) return; const tick = () => {
+      if (!c.isConnected || n >= target) { climbT = 0; return; }
+      const gap = target - n; n = Math.min(target, n + (gap > 20 ? Math.ceil(gap / 15) : 1)); show(); bump();
+      climbT = setTimeout(tick, gap > 20 ? 45 : gap > 4 ? 90 : 150); }; climbT = setTimeout(tick, 0); };
     const bump = () => { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); if (performance.now() - stepAt > 240) { stepAt = performance.now(); sfx('step', n / 3); } };
     if (stHas()) stCall('walkStart').then((r) => {
       if (!r.ok) {
         if (r.error === 'denied') toast('turn on Motion & Fitness: iPhone Settings → Health Scroll 👟');
         return;
       }
-      window.walkPoll = setInterval(() => {
-        if (stack[stack.length - 1] !== 'p38') { clearInterval(window.walkPoll); stCall('walkStop'); return; }
+      const poll = () => {
+        if (stack[stack.length - 1] !== 'p38') { clearInterval(window.walkPoll); document.removeEventListener('visibilitychange', window.walkWake); stCall('walkStop'); return; }
         stCall('walkSteps').then((q) => {
           if (q.denied) { clearInterval(window.walkPoll); toast('turn on Motion & Fitness: iPhone Settings → Health Scroll 👟'); return; }
-          // iOS reports steps in batches every few seconds, so count up one step per tick instead of jumping
+          // the phone keeps counting while it's locked; when you come back the number races up to catch up
+          if (q.meters > 0) meters = q.meters;
           if (q.ok && q.steps * STEP_X > target) { target = q.steps * STEP_X; window.stepsDone = target; climb(); }
         });
-      }, 1000);
+      };
+      window.walkPoll = setInterval(poll, 500);
+      document.removeEventListener('visibilitychange', window.walkWake);
+      window.walkWake = () => { if (!document.hidden) poll(); };   // back from the lock screen: ask straight away
+      document.addEventListener('visibilitychange', window.walkWake);
     });
     // no tapping for steps any more (2026-12-16): only real steps count. Outside the iPhone app, just say so.
     if (!stHas()) { const h = document.createElement('div'); h.className = 'test-hint'; h.textContent = 'steps count in the iPhone app 👟';
@@ -6971,7 +6993,7 @@ function render(dir) {
     // (a sibling, not inside it: the count-up rewrites the text; .no-trim: the page trim ignores both)
     if (rw) { const sp = document.createElement('div'); sp.className = 'ob-lot rw-spark no-trim'; sp.dataset.lot = 'sparkles';
       Object.assign(sp.style, { left: rw.style.left, top: parseFloat(rw.style.top) - 30 * k + 'px', width: 300 * k + 'px', height: 100 * k + 'px' }); rw.after(sp); startLot(sp); }
-    const badge = id === 'p22' ? window.newRecord && ['trophy', 'new record!', 170] : id === 'p37' ? window.lastSteps > 0 && ['ex-highknees', `${window.lastSteps.toLocaleString()} ${window.lastSteps === 1 ? 'step' : 'steps'}!`, RW_CAPI.p37[1] - 44]
+    const badge = id === 'p22' ? window.newRecord && ['trophy', 'new record!', 170] : id === 'p37' ? window.lastSteps > 0 && ['ex-highknees', `${window.lastSteps.toLocaleString()} ${window.lastSteps === 1 ? 'step' : 'steps'} · ${fmtDist(window.lastSteps * STEP_M)}`, RW_CAPI.p37[1] - 44]
       : id === 'p34' ? window.lastQuiz > 0 && ['think', `+${window.lastQuiz} quiz bonus!`, 158]
       : ['cheer', `side quest #${wallet.stats.sideQuests || 1}!`, RW_CAPI[id][1] - 36];   // side quests: how many you've done
     if (badge) { const nr = document.createElement('div'); nr.className = 'new-rec no-trim'; nr.style.top = badge[2] * k + 'px';
@@ -7159,7 +7181,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225103931';
+window.BUILD = '20261225105324';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
