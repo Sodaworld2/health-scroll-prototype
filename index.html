@@ -1490,18 +1490,19 @@
   .home-btn2 { position: absolute; z-index: 2; display: grid; place-items: center; background: #fff; border: 1.5px solid #1C2024; border-radius: 50%; cursor: pointer; padding: 0; }
   .home-btn2 svg { width: 72%; }
   .wk-pro { font-style: normal; font-size: .75em; background: #FFF0B8; border: 1.5px solid #1C2024; border-radius: 8px; padding: 0 .35em; margin-left: .3em; }
-  .wkmake .wk-edit input.wk-name { width: 100%; height: calc(38px * var(--k)); border: 2px solid #E3DCCB; border-radius: 10px; padding: 0 .6em; font: 600 calc(15px * var(--k)) Fredoka, sans-serif; }
-  .wk-row { display: grid; grid-template-columns: calc(34px * var(--k)) 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1.5px dashed #E3DCCB; }
+  .wkmake .wk-edit { min-width: 0; overflow: hidden; } .wkmake .wk-edit input.wk-name { box-sizing: border-box; width: 100%; height: calc(38px * var(--k)); border: 2px solid #E3DCCB; border-radius: 10px; padding: 0 .6em; font: 600 calc(15px * var(--k)) Fredoka, sans-serif; }
+  .wk-row { display: grid; grid-template-columns: calc(34px * var(--k)) minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1.5px dashed #E3DCCB; }
   .wk-row img { grid-row: span 2; width: 100%; } .wk-row b { font-size: calc(15px * var(--k)); }
   .wk-step { display: inline-flex; align-items: center; gap: 6px; grid-column: 2; } .wk-step em { font-style: normal; font-weight: 700; min-width: 5.2em; text-align: center; }
   .wk-step button, .wk-mv button { width: calc(28px * var(--k)); height: calc(28px * var(--k)); border: 2px solid #1C2024; border-radius: 9px; background: #fff; font: 700 calc(14px * var(--k)) Fredoka, sans-serif; cursor: pointer; }
-  .wk-mv { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 4px; } .wk-none { color: #6B6F73; margin: .4em 0; }
+  .wk-mv { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 3px; } .wk-mv button { width: calc(24px * var(--k)); height: calc(20px * var(--k)); font-size: calc(10px * var(--k)); border-radius: 6px; } .wk-none { color: #6B6F73; margin: .4em 0; }
   .wk-card .wk-top { display: flex; justify-content: space-between; align-items: baseline; } .wk-card .wk-top b { font-size: calc(18px * var(--k)); }
   .wk-list { display: flex; flex-wrap: wrap; gap: 5px; margin: .5em 0; } .wk-list span { background: #E7F7EC; border-radius: 8px; padding: 2px 8px; font-size: calc(13px * var(--k)); }
+  .wk-card .mrow { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; } .wk-card .mrow .mbtn { min-width: 0; padding: 0 .3em; }
   .wk-pill { position: absolute; left: 50%; translate: -50% 0; z-index: 6; background: #1C2024; color: #fff; font: 600 13px/1 Fredoka, sans-serif; padding: .45em .9em; border-radius: 99px; white-space: nowrap; }
   .wk-next { position: absolute; left: 6%; width: 88%; z-index: 7; }
   .closet-btn { border-radius: 30%; grid-template-rows: 1fr auto; padding-bottom: .25em; z-index: 3; }
-  .closet-btn svg, .closet-btn img { width: 66%; margin-top: .25em; justify-self: center; } .closet-btn img { height: auto; }
+  .closet-btn svg, .closet-btn img { width: 78%; margin-top: .15em; justify-self: center; } .closet-btn img { height: auto; }
   .closet-btn small { font: 600 1em/1 Fredoka, sans-serif; color: #1C2024; }
   .home-btn2:active { transform: translateY(3px); }
   .ios-note { position: absolute; z-index: 60; left: 3%; right: 3%; top: 1.5%; display: grid; grid-template-columns: auto 1fr auto; gap: calc(9px * var(--k)); align-items: center; background: rgba(245, 245, 247, .92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -2827,7 +2828,7 @@ function buildSettings(screen) {
       <div class="chips">${[...APPS, ...st.apps.filter((a) => !APPS.includes(a))].map((a) => `<button type="button" class="chip${st.apps.includes(a) ? ' on' : ''}" data-app="${a}">${a}</button>`).join('')}${stHas() ? `<button type="button" class="chip st-pick">${ST.on ? '🔒 locked apps ›' : '🔒 turn on locking ›'}</button>` : ''}</div>
     </div>
     <div class="set-card">
-      <div class="lbl"><span class="lbl-ic">📏</span>units</div>
+      <div class="lbl"><span class="lbl-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="13" width="32" height="14" rx="3" fill="#30A46C" stroke="#1C2024" stroke-width="3"/><path d="M10 13v6M16 13v4M22 13v6M28 13v4" stroke="#1C2024" stroke-width="2.6" stroke-linecap="round"/></svg></span>units</div>
       <div class="chips"><button type="button" class="chip${!isImp() ? ' on' : ''}" data-units="metric">metric · km, kg</button><button type="button" class="chip${isImp() ? ' on' : ''}" data-units="imperial">imperial · miles, lb</button></div>
     </div>
     <div class="set-card row"><div class="lbl">sound</div><button type="button" class="tog${st.sound ? ' on' : ''}" data-tog="sound" aria-pressed="${st.sound}"><i></i></button></div>
@@ -7258,7 +7259,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225105805';
+window.BUILD = '20261225110114';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
