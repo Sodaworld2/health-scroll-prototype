@@ -883,6 +883,51 @@
     background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: calc(16px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 var(--glow, #236225); padding: calc(18px * var(--k)); pointer-events: auto; animation: tsay .4s ease both; }
   .tut-end > img { width: calc(130px * var(--k)); }
   .tut-top, .tut-say, .tut-arrow { z-index: 2; }
+  #phone > .screen .tabbar, #phone > .screen .live, #phone > .screen .set-back, #phone > .screen .hub-btn, #phone > .screen .capi-btn, #phone > .screen .home-btn2, #phone > .screen .streak-btn, #phone > .screen .gear-btn { transition: opacity .3s; }
+  #phone.trick-on > .screen .tabbar, #phone.trick-on > .screen .live, #phone.trick-on > .screen .set-back, #phone.trick-on > .screen .hub-btn, #phone.trick-on > .screen .capi-btn, #phone.trick-on > .screen .home-btn2, #phone.trick-on > .screen .streak-btn, #phone.trick-on > .screen .gear-btn { opacity: 0; pointer-events: none; }
+  /* streak (2026-12-26): a Duolingo / Cal AI style layout in our colours: warm hero, today card, daily case, month calendar */
+  .sk-hero { display: flex; align-items: center; justify-content: space-between; padding: calc(16px * var(--k)) calc(18px * var(--k)); border-radius: calc(22px * var(--k)); background: #F3E9D2; border: calc(2.5px * var(--k)) solid #1C2024; box-shadow: 0 calc(5px * var(--k)) 0 #236225; flex: none; }
+  .sk-hero.lit { background: linear-gradient(160deg, #FFE7B3, #FFD08A); }
+  .sk-num { display: grid; } .sk-num b { font: 700 calc(72px * var(--k))/.95 Fredoka, sans-serif; color: #E8590C; -webkit-text-stroke: calc(2px * var(--k)) #1C2024; }
+  .sk-hero:not(.lit) .sk-num b { color: #C9B99A; } .sk-num span { font: 700 calc(22px * var(--k)) Fredoka, sans-serif; } .sk-num small { font-weight: 600; opacity: .7; font-size: calc(13px * var(--k)); }
+  .sk-capi { height: calc(118px * var(--k)); width: auto; }
+  .sk-today { display: flex; gap: calc(12px * var(--k)); align-items: center; } .sk-today img { width: calc(40px * var(--k)); height: auto; }
+  .sk-today b { display: block; font-size: calc(16px * var(--k)); } .sk-go { background: none; border: 0; padding: calc(4px * var(--k)) 0 0; font: 700 calc(14px * var(--k)) Fredoka, sans-serif; color: #30A46C; cursor: pointer; }
+  .sk-case { display: flex; gap: calc(12px * var(--k)); align-items: center; } .sk-case > div:nth-child(2) { flex: 1; } .sk-case b { display: block; font-size: calc(16px * var(--k)); } .sk-case small { font-size: calc(12.5px * var(--k)); opacity: .75; font-weight: 600; }
+  .sk-box { font-size: calc(36px * var(--k)); } .sk-case.ready { background: linear-gradient(135deg, #fff, #EAF7EF); } .sk-case.ready .sk-box { animation: skWob 1.4s ease-in-out infinite; }
+  @keyframes skWob { 0%, 100% { transform: rotate(0) } 15% { transform: rotate(-12deg) scale(1.08) } 30% { transform: rotate(10deg) scale(1.08) } 45% { transform: rotate(0) } }
+  .sk-case .mbtn { margin: 0; width: auto; padding-inline: calc(18px * var(--k)); }
+  .sk-calh b { font-size: calc(18px * var(--k)); } .sk-stats { display: flex; gap: calc(8px * var(--k)); margin: calc(8px * var(--k)) 0; flex-wrap: wrap; }
+  .sk-stats span { flex: 1; min-width: 28%; border: calc(1.5px * var(--k)) solid #DCD6C8; border-radius: calc(12px * var(--k)); padding: calc(6px * var(--k)) calc(8px * var(--k)); font-size: calc(12px * var(--k)); font-weight: 600; color: #4b5446; }
+  .sk-stats b { display: block; font-size: calc(18px * var(--k)); color: #1C2024; }
+  .sk-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: calc(6px * var(--k)); text-align: center; }
+  .sk-grid em { font-style: normal; font-weight: 700; font-size: calc(12px * var(--k)); opacity: .55; }
+  .sk-grid b { display: grid; place-items: center; height: calc(34px * var(--k)); font-weight: 600; font-size: calc(14px * var(--k)); color: #8A8F86; }
+  .sk-grid b.on { background: #FFD08A; color: #1C2024; border-radius: 99px; } .sk-grid b.on.l { border-top-left-radius: 0; border-bottom-left-radius: 0; } .sk-grid b.on.r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .sk-grid b.ice { background: #CFE8FF; color: #1C6FB8; } .sk-grid b.today span { outline: calc(2px * var(--k)) solid #E8590C; border-radius: 99px; padding: 0 .35em; }
+  .case-bg .case-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; overflow: hidden; width: 92%; background: #1C2024; color: #fff; border-radius: 22px; padding: 18px 14px; text-align: center; border: 3px solid #30A46C; }
+  .case-box h2 { margin: 0 0 10px; color: #fff; } .case-win { position: relative; overflow: hidden; border-radius: 14px; background: #2A3036; padding: 10px 0; }
+  .case-reel { display: flex; gap: 8px; padding-left: 8px; will-change: transform; }
+  .case-it { flex: none; width: 92px; height: 112px; border-radius: 12px; background: linear-gradient(180deg, #3A424A, #2A3036); border-bottom: 5px solid var(--rc); display: grid; place-items: center; position: relative; padding: 6px 4px; box-sizing: border-box; }
+  .case-it img { width: 60px; height: 60px; object-fit: contain; } .case-it span { font-size: 12px; font-weight: 700; line-height: 1.1; } .case-it em { position: absolute; top: 6px; right: 8px; font-style: normal; font-weight: 800; color: #FFD23F; }
+  .case-it.won { box-shadow: 0 0 0 3px var(--rc), 0 0 24px var(--rc); animation: caseWon .6s ease 2; } @keyframes caseWon { 50% { transform: scale(1.08); } }
+  .case-mark { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #FFD23F; box-shadow: 0 0 10px #FFD23F; }
+  .case-msg { margin: 12px 0 8px; font-weight: 700; } .case-box .mbtn { margin-top: 4px; }
+  /* side quests list (2026-12-26): the drawn card look: big bold title on the left, Capi on the right */
+  .qlist h1 { margin-bottom: calc(4px * var(--k)); }
+  .q-card { display: flex; align-items: center; justify-content: space-between; gap: calc(8px * var(--k)); width: 100%; min-height: calc(92px * var(--k)); padding: calc(6px * var(--k)) calc(12px * var(--k)) calc(6px * var(--k)) calc(20px * var(--k));
+    background: #fff; border: calc(2.5px * var(--k)) solid #1C2024; border-radius: calc(18px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 #236225; cursor: pointer; text-align: left; font: inherit; color: #1C2024; flex: none; }
+  .q-card:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(2px * var(--k)) 0 #236225; }
+  .q-txt { display: grid; gap: calc(2px * var(--k)); } .q-txt b { font: 800 calc(27px * var(--k))/1.05 -apple-system, 'SF Pro Display', Inter, Fredoka, sans-serif; letter-spacing: -.01em; }
+  .q-txt small { font-size: calc(13px * var(--k)); font-weight: 600; color: #4b5446; }
+  .q-card img { width: calc(84px * var(--k)); height: calc(78px * var(--k)); object-fit: contain; flex: none; }
+  .qask-pic { display: block; width: 40%; max-height: 120px; object-fit: contain; margin: 0 auto 6px; }
+  .qask-mins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; } .qask-mins .mbtn { margin: 0; }
+  .pqm-cam { position: relative; border-radius: calc(18px * var(--k)); overflow: hidden; border: calc(2.5px * var(--k)) solid #1C2024; background: #1C2024; height: calc(230px * var(--k)); flex: none; }
+  .pqm-cam video { width: 100%; height: 100%; object-fit: cover; } .pqm-cam video.mirror { transform: scaleX(-1); }
+  .pqm-eye { position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: center; color: #fff; font-weight: 700; font-size: calc(13px * var(--k)); text-shadow: 0 1px 3px #000; }
+  .pqm-ear { display: grid; gap: calc(6px * var(--k)); } .pqm-bar { display: block; height: calc(12px * var(--k)); border-radius: 99px; background: #E6EAE0; overflow: hidden; }
+  .pqm-bar u { display: block; height: 100%; width: 0; background: #30A46C; transition: width .2s; } .pqm-st { font-weight: 700; } .pqm-coins { color: #236225; }
   .modal.bk input.bk-in { display: block; height: auto; min-height: calc(48px * var(--k)); line-height: 1.2; width: 100%; box-sizing: border-box; margin: 0 0 calc(10px * var(--k)); padding: calc(12px * var(--k)); font: 600 calc(16px * var(--k)) Fredoka, sans-serif; border: 2px solid #1C2024; border-radius: calc(12px * var(--k)); background: #fff; }
   .modal.bk .bk-err { min-height: 1.2em; margin: 0 0 calc(8px * var(--k)); font-size: calc(13px * var(--k)); color: #B42318; }
   .tut-ex .tr-link, .tut-ex .ex-sub { display: none; }   /* tutorial: just the exercises, with room under Capi's line */
@@ -1733,7 +1778,7 @@
   <div id="help">
     <b>Health Scroll · admin</b>
     Tap the buttons like the real app. Swipe right (or press ←) to go back.
-    <br><button id="back">← Back</button> <button id="restart">Restart</button> <button id="t-out">Test: time's up</button> <button id="t-skip">Skip to home</button> <button id="t-tut">Tutorial</button> <button id="t-hp">Test: hearts 0</button> <button id="t-hpmax">Max hearts</button> <button id="t-coinmax">Max coins</button> <button id="t-coin0">Test: 0 coins</button> <button id="t-all">Unlock everything</button> <button id="t-note">Test: notification</button> <button id="t-launch">Test: launch screen</button> <button id="t-photo">Test: photo rejected</button> <button id="t-stsync">Sync with Apple now</button> <button id="t-pinreset">Reset settings code</button>
+    <br><button id="back">← Back</button> <button id="restart">Restart</button> <button id="t-out">Test: time's up</button> <button id="t-skip">Skip to home</button> <button id="t-tut">Tutorial</button> <button id="t-hp">Test: hearts 0</button> <button id="t-hpmax">Max hearts</button> <button id="t-coin0">Test: 0 coins</button> <button id="t-all">Unlock everything</button> <button id="t-note">Test: notification</button> <button id="t-launch">Test: launch screen</button> <button id="t-photo">Test: photo rejected</button> <button id="t-stsync">Sync with Apple now</button> <button id="t-pinreset">Reset settings code</button>
     <div id="st-status" style="margin-top:12px;font-weight:700"></div>
   </div>
 </div>
@@ -1742,8 +1787,17 @@
 // 320-wide units. target: a screen id, 'home', or null (button presses but goes nowhere yet).
 // 'any' = the whole screen is the tap zone (reward screens, timers).
 const W = 320, H = 690;
-const EX_COINS = 3;   // coins for each rep / punch / 10 secs of plank (2026-12-16: was 1)
-const EARN_IC = { quest: ['🗺️', 'quick photo quests'], ex: ['💪', 'capi counts · 1 rep = 3 coins'], read: ['📖', '1 minute = 1 coin'], walk: ['👟', 'steps earn coins'], down: ['🌙', 'phone down = coins'] };
+const EX_COINS = 3;   // (old flat rate; each exercise has its own price now)
+// 2026-12-26 (the user's doc): each exercise's price: [coins, for this many, unit]. high knees + plank count seconds.
+const EX_RATE = { 'push ups': [3, 1, 'rep'], 'sit ups': [1, 1, 'rep'], plank: [6, 30, 'sec'], squats: [1, 1, 'rep'], 'jumping jacks': [1, 1, 'rep'],
+  'high knees': [10, 30, 'sec'], lunges: [3, 1, 'rep'], 'jump squats': [2, 1, 'rep'], burpees: [4, 1, 'rep'], 'star jumps': [1, 1, 'rep'],
+  uppercuts: [5, 10, 'punch'], 'reverse lunges': [3, 1, 'rep'], 'shadow boxing': [3, 10, 'punch'] };
+const exRate = (n = window.exercise) => EX_RATE[n] || [1, 1, 'rep'];
+const secEx = (n = window.exercise) => exRate(n)[2] === 'sec';
+const exCoins = (n, units) => { const [c, per] = exRate(n); return Math.floor((units || 0) * c / per); };
+const exLabel = (n) => { const [c, per, u] = exRate(n), w = u === 'sec' ? 'secs' : u === 'punch' ? (per === 1 ? 'punch' : 'punches') : (per === 1 ? 'rep' : 'reps');
+  return `${per} ${w} = ${c} ${c === 1 ? 'coin' : 'coins'}`; };
+const EARN_IC = { quest: ['🗺️', 'quick photo quests'], ex: ['💪', 'capi counts · every move pays'], read: ['📖', '1 minute = 1 coin'], walk: ['👟', 'steps earn coins'], down: ['🌙', 'phone down = coins'] };
 const HOME = 'p08';
 const TABS = (y) => [[14, y, 80, 85, 'p08'], [110, y, 82, 85, 'shop'], [205, y, 80, 85, 'stats']];
 const EXERCISES = ['push ups', 'plank', 'squats', 'sit ups', 'jump squats', 'burpees'];
@@ -1778,7 +1832,7 @@ const S = {
   p26: { reps: true, btns: [[16, 598, 288, 62, 'done', 'p22']], taps: [] },   // camera: live rep counter + done
   p22: { any: 'home' },
   // side quests
-  p31: { btns: [[16, 438, 290, 64, 'More quests 👑', 'proquest']], taps: [[16, 126, 290, 62, 'p46'], [16, 202, 290, 62, 'p48'], [16, 278, 290, 62, 'artset'], [16, 354, 290, 64, 'hwset'], ...TABS(602)] },
+  p31: { ui: 'quests', tabbar: true },   // 2026-12-26: one built list of every side quest (the doc)
   p46: { taps: [[115, 577, 82, 82, 'shootGrass']] },
   p45: { any: 'home' },
   p48: { taps: [[132, 565, 84, 82, 'shootFriend']] },
@@ -1790,7 +1844,7 @@ const S = {
   downtime: { ui: 'downtime' },        // phone down: counts only while the phone lies face down
   downdone: { ui: 'downdone' },
   bugrep: { ui: 'bugrep' },   // 2026-12-25: report a bug for 25 coins
-  proquest: { ui: 'proquest' },  pqtime: { ui: 'pqtime' },  pqcheck: { ui: 'pqcheck' },  pqdone: { ui: 'pqdone' },   // 2026-12-25: extra side quests for pro              // homework: type how long (2026-12-05)
+  proquest: { ui: 'quests', tabbar: true },  pqtime: { ui: 'pqtime' },  pqmusic: { ui: 'pqmusic' },  pqwait: { ui: 'pqwait' },  pqcam: { img: 'p44', taps: [] },  pqdone: { ui: 'pqdone' },   // 2026-12-25: extra side quests for pro              // homework: type how long (2026-12-05)
   p30: {},                              // the drawn "10 mins remaining": a real quiet countdown (hwTimer)
   p42: { taps: [[135, 585, 84, 82, 'shootBook']] },
   p41: { any: 'p29' },
@@ -2239,10 +2293,12 @@ if (stHas()) {
   stCall('status').then((r) => { if (r.ok && r.authorized && r.apps > 0) { ST.on = true; stSync(); return; }
     // 2026-12-25: the phone forgot the apps to lock (or Screen Time got switched off): say so loudly instead of silently
     // running a pretend timer that locks nothing
-    if (r.ok && wallet.onboarded) setTimeout(() => {
+    // doc 2026-12-26: it popped up on every open: now at most once a day (the apps can always be picked in settings)
+    if (r.ok && wallet.onboarded && wallet.stWarnDay !== today()) setTimeout(() => {
+      wallet.stWarnDay = today(); saveWallet();
       const bg = document.createElement('div'); bg.className = 'modal-bg';
       bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="apps not locked"><h2>capi can't lock your apps</h2>
-        <p class="how">${r.authorized ? "your phone forgot which apps to lock." : 'Screen Time is switched off for Health Scroll.'} pick them again so time's up really locks them.</p>
+        <p class="how">${r.authorized ? "your phone forgot which apps to lock." : 'Screen Time is switched off for Health Scroll.'} pick them again so time's up really locks them. (or later in settings › apps you limit)</p>
         <button class="mbtn go" type="button">set it up</button><button class="mbtn" type="button" style="background:none;border:0;box-shadow:none">later</button></div>`;
       bg.querySelector('.go').onclick = async () => { bg.remove(); await stSetup(); stStatus(); };
       bg.querySelectorAll('.mbtn')[1].onclick = () => bg.remove();
@@ -2272,7 +2328,7 @@ function stStatus() {
 // your time runs down while the app is open (1 min per minute), like scrolling would use it
 // ...but never while you're earning: the earn hub, every activity, photo, reading + quiz, reward screens and time's up itself
 // (with real Screen Time on, it never runs down in here: only real use of the locked apps counts)
-const EARNING = ['p23', 'p19', 'p26', 'p22', 'p39', 'p38', 'p37', 'p31', 'p46', 'p45', 'p48', 'p47', 'p44', 'p43', 'p30', 'p42', 'p41', 'p29', 'downset', 'downtime', 'downdone', 'hwset', 'artset', 'arttime', 'readset', 'p35', 'readchap', 'quiz', 'p34', 'timesup', 'bugrep', 'proquest', 'pqtime', 'pqcheck', 'pqdone'];
+const EARNING = ['p23', 'p19', 'p26', 'p22', 'p39', 'p38', 'p37', 'p31', 'p46', 'p45', 'p48', 'p47', 'p44', 'p43', 'p30', 'p42', 'p41', 'p29', 'downset', 'downtime', 'downdone', 'hwset', 'artset', 'arttime', 'readset', 'p35', 'readchap', 'quiz', 'p34', 'timesup', 'bugrep', 'proquest', 'pqtime', 'pqmusic', 'pqwait', 'pqcam', 'pqdone'];
 setInterval(() => {
   if (ST.on || wallet.mins <= 0 || EARNING.includes(stack[stack.length - 1])) return;
   wallet.mins = Math.max(0, wallet.mins - 1 / 60);
@@ -2679,8 +2735,7 @@ function earn(id) {
   let b = wallet.boosts[0];
   // you get as many coins as you did: 1 per rep, 1 per min read, 1 per step (side quests stay 10)
   let amount = id === 'p22' ? (window.repsDone ?? BASE_REWARD) : id === 'p34' ? (window.readMinsDone ?? DONE_AMOUNT.p34) : id === 'p43' ? (window.artMinsDone ?? BASE_REWARD) : id === 'p29' ? (window.hwMinsDone ?? BASE_REWARD) : id === 'pqdone' ? (window.pqMinsDone ?? BASE_REWARD) : id === 'downdone' ? (window.downCoins ?? 0) : id === 'p37' ? (window.stepsDone ?? DONE_AMOUNT.p37) : (DONE_AMOUNT[id] ?? BASE_REWARD);
-  if (id === 'p22' && timed()) amount = Math.floor(amount / 10);    // plank: every 10 secs = 1 coin (30 secs = 3 coins)
-  if (id === 'p22') amount *= EX_COINS;                               // (2026-12-16) exercises pay 3×: 1 rep = 3 coins, 10 secs of plank = 3
+  if (id === 'p22') { const u = amount; amount = exCoins(window.exercise, u); if (tut != null && u > 0) amount = Math.max(1, amount); }   // 2026-12-26: each exercise's own price
   if (id === 'p37') amount = amount > 0 ? Math.max(1, Math.floor(amount / 100)) : 0;            // walk: 100 steps = 1 coin
   if (id === 'p34') { amount += window.quizBonus || 0; window.lastQuiz = window.quizBonus || 0; }                                           // reading: + the quiz bonus, so the screen shows it too
   const extra = homeMatched() ? Math.round(amount * 0.1) : 0; amount += extra;                   // matched home: +10%, only when it adds a coin
@@ -3089,7 +3144,7 @@ Object.entries(RW_CAPI).forEach(([id, v]) => STILL_LOT.add('rw-' + (v[3] || id))
 // the progress page's drawn icons, cut out the same way (they only wiggle: taps go to the row under them). Market: stall + power-ups Capi.
 const RW_ICONS = {   // (stats is a real page since 2026-12-23: buildProgress)
   p23: [[124, 'art'], [202, 'ex-jumpingjacks'], [282, 'reading'], [360, 'rw-p37'], [438, 'phonedown']].map(([y, pic]) => [244, y + 5, 56, pic, 54]),
-  p31: [[126, 'rw-p45'], [202, 'friends'], [278, 'art'], [354, 'homework']].map(([y, pic]) => [244, y + 4, 56, pic, 54]) };   // side quests menu   // earn menu: a moving Capi on each button (5th = height)
+  /* p31 is a built list since 2026-12-26: its cards carry their own Capi */ };   // side quests menu   // earn menu: a moving Capi on each button (5th = height)
 ['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'shop-stall', 'shop-power', 'streak-ice', 'cheer'].forEach((n) => STILL_LOT.add(n));
 function stillLot(img) {
   if (img._lot || !window.lottie) return;
@@ -3511,33 +3566,40 @@ function buildStreak(screen) {
   const wrap = document.createElement('div');
   wrap.className = 'set streak';
   wrap.style.setProperty('--k', k);
+  const caseOpen = doneToday && n > 0 && wallet.caseDay !== today();
+  const mo = now(); mo.setDate(1); const first = mo.getDay(), dim = new Date(mo.getFullYear(), mo.getMonth() + 1, 0).getDate();
+  const cal = Array.from({ length: first }, () => '<i></i>').concat(Array.from({ length: dim }, (_, i) => {
+    const d = new Date(mo.getFullYear(), mo.getMonth(), i + 1), key = dayKey(d), on = days.has(key), ice = (wallet.stats.frozen || []).includes(key);
+    const prev = new Date(d); prev.setDate(d.getDate() - 1); const next = new Date(d); next.setDate(d.getDate() + 1);
+    const l = on && days.has(dayKey(prev)) && d.getDay() !== 0, r = on && days.has(dayKey(next)) && d.getDay() !== 6;
+    return `<b class="${on ? 'on' : ''}${ice ? ' ice' : ''}${l ? ' l' : ''}${r ? ' r' : ''}${key === today() ? ' today' : ''}"><span>${ice ? '❄' : i + 1}</span></b>`; })).join('');
+  const monthDone = [...days].filter((x) => x.startsWith(dayKey(mo).slice(0, 7))).length, monthIce = (wallet.stats.frozen || []).filter((x) => x.startsWith(dayKey(mo).slice(0, 7))).length;
   wrap.innerHTML = `
     <button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1>streak</h1>
-    <div class="set-card hero">
-      <div class="fire"><img class="capi-art" src="img/capi/streak.webp" alt="capi with the streak flame"></div>
-      <div class="big">${n}</div>
-      <div class="lbl">${n === 1 ? 'day' : 'day'} streak</div>
-      <div class="msg">${doneToday ? 'you kept it going today' : n ? 'do 1 activity today to keep it' : 'do 1 activity to start your streak'}</div>
+    <div class="sk-hero${doneToday ? ' lit' : ''}">
+      <div class="sk-num"><b>${n}</b><span>day streak!</span><small>best: ${best} ${best === 1 ? 'day' : 'days'}</small></div>
+      <img class="sk-capi" src="img/capi/streak.webp" alt="capi with the streak flame">
     </div>
-    <div class="set-card">
-      <div class="lbl">this week</div>
-      <div class="week">${week.map((d) => {
-        const key = dayKey(d), on = days.has(key), isToday = key === today();
-        const ice = (wallet.stats.frozen || []).includes(key);
-        return `<div class="day${on ? ' on' : ''}${ice ? ' ice' : ''}${isToday ? ' today' : ''}"><span>${'smtwtfs'[d.getDay()]}</span><i>${ice ? '❄' : on ? '<span class="ob-lot day-flame" data-lot="flame"></span>' : ''}</i></div>`;
-      }).join('')}</div>
+    <div class="set-card sk-today">
+      <img src="img/ic/ic-flame.webp" alt=""><div><b>${doneToday ? 'streak saved today!' : n ? 'do 1 activity today to keep your streak' : 'do 1 activity to start your streak'}</b>
+      <button type="button" class="sk-go">${doneToday ? 'earn more time ›' : 'keep my streak ›'}</button></div>
     </div>
-    <div class="set-card row two">
-      <div><div class="lbl">best streak</div><div class="val">${best} ${best === 1 ? 'day' : 'days'}</div></div>
-      <div class="ice"><img class="ice-art" src="img/capi/streak-ice.webp" alt=""><div><div class="lbl">freezes</div><div class="val">${wallet.freezes || 0} saved</div>${planOf() !== 'free' ? '<div class="pro-ice">+1 free every week</div>' : ''}</div></div>
+    <div class="set-card sk-case${caseOpen ? ' ready' : ''}">
+      <div class="sk-box">🎁</div><div><b>${caseOpen ? "today's streak case is ready!" : wallet.caseDay === today() ? 'case opened today' : 'daily streak case'}</b>
+      <small>${caseOpen ? 'spin it to win coins, power-ups, time or a rare outfit' : wallet.caseDay === today() ? 'come back tomorrow for the next one' : 'keep your streak today to unlock it'}</small></div>
+      ${caseOpen ? '<button type="button" class="mbtn go sk-open">open</button>' : ''}
     </div>
-    <button type="button" class="set-card cta">${doneToday ? 'earn more time' : 'keep my streak'}</button>
+    <div class="set-card sk-cal">
+      <div class="sk-calh"><b>${mo.toLocaleString('en', { month: 'long' }).toLowerCase()} ${mo.getFullYear()}</b></div>
+      <div class="sk-stats"><span><b>${monthDone}</b> days done</span><span><b>${monthIce}</b> freezes used</span><span><b>${wallet.freezes || 0}</b> freezes saved</span></div>
+      <div class="sk-grid">${'smtwtfs'.split('').map((c) => `<em>${c}</em>`).join('')}${cal}</div>
+    </div>
     <button type="button" class="set-card cta alt">buy streak freeze</button>
     <div class="test-row"><button type="button" class="test" data-t="did">test: do an activity</button><button type="button" class="test" data-t="next">test: next day ➜</button><button type="button" class="test" data-t="reset">test: reset</button></div>`;
   wrap.querySelector('.set-back').onclick = back;
-  wrap.querySelectorAll('.day-flame').forEach((el) => startLot(el));   // 2026-12-23: each day you did shows a little LottieFiles flame (the ice cube moves via stillLot)
-  wrap.querySelector('.cta').onclick = () => go('p23');
+  wrap.querySelector('.sk-go').onclick = () => go('p23');
+  wrap.querySelector('.sk-open')?.addEventListener('click', () => openCase());
   wrap.querySelector('.cta.alt').onclick = () => { shopFocus = 'freeze'; go('shop'); };
   // TEST ONLY: grow the streak by a day (today first, then one more day back), or wipe it
   wrap.querySelector('[data-t="did"]').onclick = () => {
@@ -3562,6 +3624,59 @@ function buildStreak(screen) {
   };
   wrap.querySelector('[data-t="reset"]').onclick = () => { wallet.stats.days = []; wallet.stats.frozen = []; wallet.testDays = 0; saveWallet(); render(0); toast('streak reset'); };
   screen.appendChild(wrap);
+}
+// ---- the daily streak case (2026-12-26, the doc: "like a csgo case opening"): keep your streak → 1 case a day. A reel of
+// prizes flies past and slows down under the marker. Rarity: grey common → blue → purple → pink → gold (an outfit, the rarest).
+const CASE_PRIZES = [
+  { id: 'c25', name: '25 coins', r: 0, w: 38, pic: 'img/coin.webp', give: () => { wallet.coins += 25; } },
+  { id: 'c50', name: '50 coins', r: 1, w: 24, pic: 'img/coin.webp', give: () => { wallet.coins += 50; } },
+  { id: 'm5', name: '5 mins', r: 1, w: 10, pic: 'img/ob/time.webp', give: () => { wallet.mins = Math.min(tank(), wallet.mins + 5); } },
+  { id: 'frz', name: 'streak freeze', r: 1, w: 9, pic: 'img/capi/streak-ice.webp', give: () => give('freeze') },
+  { id: 'dbl', name: 'double coins', r: 2, w: 7, pic: 'img/coin.webp', tag: '2×', give: () => give('double') },
+  { id: 'c150', name: '150 coins', r: 2, w: 5.5, pic: 'img/coin.webp', give: () => { wallet.coins += 150; } },
+  { id: 'trp', name: 'triple coins', r: 3, w: 3.5, pic: 'img/coin.webp', tag: '3×', give: () => give('triple') },
+  { id: 'c300', name: '300 coins', r: 3, w: 2.2, pic: 'img/coin.webp', give: () => { wallet.coins += 300; } },
+  { id: 'fit', name: 'rare outfit', r: 4, w: .8, pic: 'img/outfits/default.webp' },
+];
+const CASE_RAR = [['common', '#9AA39A'], ['rare', '#3B82F6'], ['epic', '#8B5CF6'], ['legend', '#EC4899'], ['mythic', '#F5B70A']];
+const casePick = () => { const t = CASE_PRIZES.reduce((a, p) => a + p.w, 0); let x = Math.random() * t; for (const p of CASE_PRIZES) { if ((x -= p.w) < 0) return p; } return CASE_PRIZES[0]; };
+const caseFits = () => Object.keys(OUTFITS.cards).filter((o) => o !== 'default' && !['pro', 'premium'].includes(tierOf(o)) && !wallet.unlocked.includes(o));
+function openCase() {
+  if (wallet.caseDay === today()) return;
+  let win = casePick(); const fits = caseFits(); if (win.id === 'fit' && !fits.length) win = CASE_PRIZES.find((p) => p.id === 'c300');
+  const fit = win.id === 'fit' ? fits[Math.floor(Math.random() * fits.length)] : null;
+  wallet.caseDay = today(); saveWallet();   // saved before the spin: closing the app mid-spin can't give a second case
+  const N = 46, WIN = 40, items = Array.from({ length: N }, (_, i) => i === WIN ? win : casePick());
+  const pic = (p) => p.id === 'fit' ? `img/outfits/${p === win ? fit : 'default'}.webp` : p.pic;
+  const bg = document.createElement('div'); bg.className = 'modal-bg case-bg';
+  bg.innerHTML = `<div class="case-box" role="dialog" aria-label="streak case"><h2>streak case</h2>
+    <div class="case-win"><div class="case-reel">${items.map((p) => `<div class="case-it" style="--rc:${CASE_RAR[p.r][1]}"><img src="${pic(p)}" alt="">${p.tag ? `<em>${p.tag}</em>` : ''}<span>${p.id === 'fit' && p !== win ? '???' : p.name}</span></div>`).join('')}</div><i class="case-mark"></i></div>
+    <p class="case-msg">spinning…</p></div>`;
+  phone.appendChild(bg);
+  const reel = bg.querySelector('.case-reel'), its = reel.children, msg = bg.querySelector('.case-msg');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const it = its[0].getBoundingClientRect(), step = its[1].getBoundingClientRect().left - it.left, winW = bg.querySelector('.case-win').clientWidth;
+    const target = WIN * step + it.width / 2 - winW / 2 + (Math.random() - .5) * it.width * .7;
+    const t0 = performance.now(), dur = 6200; let lastI = -1;
+    const ease = (t) => 1 - Math.pow(1 - t, 4);
+    const frame = (t) => {
+      const f = Math.min(1, (t - t0) / dur), x = target * ease(f); reel.style.transform = `translateX(${-x}px)`;
+      const i = Math.floor((x + winW / 2) / step); if (i !== lastI) { lastI = i; sfx('tap', Math.min(11, Math.floor(f * 12))); try { navigator.vibrate?.(6); } catch (e) {} }
+      if (f < 1) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  }));
+  const done = () => {
+    its[WIN].classList.add('won'); sfx('quest');
+    if (fit) { wallet.unlocked.push(fit); } else win.give();
+    saveWallet();
+    const nm = fit ? (OUTFITS.cards[fit]?.name || fit) : win.name;
+    msg.innerHTML = `<b style="color:${CASE_RAR[win.r][1]}">${CASE_RAR[win.r][0]}!</b> you won ${fit ? 'the ' + nm + ' outfit' : nm} 🎉`;
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'mbtn go'; ok.textContent = fit ? 'wear it' : 'nice!';
+    ok.onclick = () => { bg.remove(); if (fit) { go('closet'); } else render(0); };
+    bg.querySelector('.case-box').appendChild(ok);
+    if (win.r >= 2) streakCake?.();
+  };
 }
 // ---- customise my home: background, hearts, capi ----
 const BRUSH = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 5 L35 14 L20 29 L11 20 Z" fill="#F5C443" stroke="#1C2024" stroke-width="2.6" stroke-linejoin="round"/>
@@ -4039,7 +4154,8 @@ function capiRig(content, outfit, place) {
   // the trick: a Lottie made in LottieFiles Creator (img/lottie/capi/<outfit>.json, 600×900).
   // Capi is drawn 300 wide in it, centred at y=520, so the box is 2× capi's width and lined up on his picture.
   let anim = null;
-  const stop = () => { anim?.destroy(); anim = null; body.querySelector('.capi-lot')?.remove(); img.style.visibility = ''; rig.classList.remove('t-' + outfit); };
+  // doc 2026-12-26: while an animation plays, the buttons + settings fade away so you see it, then come back
+  const stop = () => { anim?.destroy(); anim = null; body.querySelector('.capi-lot')?.remove(); img.style.visibility = ''; rig.classList.remove('t-' + outfit); phone.classList.remove('trick-on'); clearTimeout(rig._tk); };
   const play = () => {
     if (anim) { anim.goToAndPlay(0, true); return; }               // tapped while it plays: start again
     if (!window.lottie || !img.offsetHeight) { img.classList.remove('boing'); void img.offsetWidth; img.classList.add('boing'); return; }
@@ -4050,7 +4166,7 @@ function capiRig(content, outfit, place) {
     anim = lottie.loadAnimation({ container: box, renderer: 'svg', loop: false, autoplay: false,
       path: `img/lottie/capi/${outfit}.json?v=${window.BUILD || ''}`, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
     anim.addEventListener('DOMLoaded', () => { if (!box.isConnected) return stop();
-      img.style.visibility = 'hidden'; rig.classList.add('t-' + outfit); anim.play(); });
+      img.style.visibility = 'hidden'; rig.classList.add('t-' + outfit); anim.play(); phone.classList.add('trick-on'); clearTimeout(rig._tk); rig._tk = setTimeout(() => phone.classList.remove('trick-on'), 9000); });
     anim.addEventListener('complete', stop);
     anim.addEventListener('data_failed', stop);
   };
@@ -4130,9 +4246,9 @@ const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the mo
   'reverse lunges': ['🏃', 2, 'lean the phone up about 2 m away so it sees head to feet', 'step one foot BACK, back knee down, step up again'],
   uppercuts: ['🥊', 2, 'lean the phone up about 2 m away so it sees your arms', 'fists up, then punch upward like hitting under a chin'],
 };
-const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees', 'star jumps', 'sumo squats', 'reverse lunges', 'uppercuts'];
+const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees', 'star jumps', 'reverse lunges', 'uppercuts'];
 // 2026-12-25: 4 EXTRA exercises for pro (the free 10 stay free). Each uses the camera counter of a move it's built like.
-const PRO_EX = ['star jumps', 'sumo squats', 'reverse lunges', 'uppercuts'];
+const PRO_EX = ['star jumps', 'reverse lunges', 'uppercuts'];   // sumo squats removed (doc 2026-12-26)
 const EX_IMG = {};   // 2026-12-25: the 4 pro exercises have their own Gemini Capi pictures now
 const exImg = (n) => `img/capi/ex-${EX_IMG[n] || n.replace(/ /g, '')}.webp`;
 const isPunch = (n) => n === 'shadow boxing' || n === 'uppercuts';
@@ -4154,14 +4270,14 @@ function exBest(name) { const b = (wallet.stats.bestBy || {})[name]; return b ? 
 function buildExPick(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set expick';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>exercise</h1><p class="ex-sub">capi counts with the camera · 1 rep = 3 coins</p>
+    <h1>exercise</h1><p class="ex-sub">capi counts with the camera · every move pays coins</p>
     ${(() => { const wk = trainWeek(), t = wk[(new Date().getDay() + 6) % 7]?.[1] || [];
       return `<button type="button" class="set-card tr-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>training program</b><small>${!wk.length ? 'pick your goals, get a plan for the week' : t.length ? `today: ${t.join(' + ')}` : 'today is a rest day 😴'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; })()}
     <button type="button" class="set-card tr-link wk-link"><img src="img/ic/ic-dumbbell.webp" alt=""><span><b>my workouts ${planOf() === 'free' ? '<em class="wk-pro">👑 pro</em>' : ''}</b><small>${(wallet.workouts || []).length ? `${wallet.workouts.length} saved · tap to start one` : 'build your own workout'}</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-grid">${(() => { const mine = trainEx(trainGoals()); return [...EX_ORDER].sort((x, y) => mine.includes(y) - mine.includes(x)).map((n) => { const [emo, lv] = EX_INFO[n];   // your plan's exercises first, tagged "for you"
       return `<button type="button" class="ex-card${mine.includes(n) ? ' mine' : ''}" data-ex="${n}">${mine.includes(n) ? '<em class="ex-mine">for you</em>' : PRO_EX.includes(n) ? `<em class="ex-mine ex-pro">${planOf() === 'free' ? '👑 pro' : '👑 extra'}</em>` : ''}<img class="exc" src="${exImg(n)}" alt=""><b>${n}</b>
         <span class="ex-lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)} ${['easy', 'medium', 'hard'][lv - 1]}</span>
-        <span class="ex-earn">${n === 'plank' ? '10 secs = 3 coins' : isPunch(n) ? '1 punch = 3 coins' : '1 rep = 3 coins'}</span>
+        <span class="ex-earn">${exLabel(n)}</span>
         <span class="ex-best">best: ${exBest(n)}</span></button>`; }).join(''); })()}</div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelectorAll('.ex-card').forEach((b) => b.onclick = () => { sfx('tap');
@@ -4363,7 +4479,7 @@ const TUT = [
     say: () => document.querySelector('.ex-howto') ? 'tap start!' : 'pick any exercise you can do!', next: 'p26' },
   { on: 'p26', sayAbove: '.hub-btn', rect: () => (window.repsDone || 0) >= tutGoal() ? [16, 598, 288, 62] : null,
     say: () => (window.repsDone || 0) >= tutGoal() ? 'nice! now tap done' : timed() ? `hold the plank 10 seconds (${window.repsDone || 0}/10)` : `do 3 ${window.exercise || 'reps'} (${window.repsDone || 0}/3)`, next: 'p22' },
-  { on: 'p22', sayAbove: '.live.reward', say: () => `you earned coins! ${timed() ? '10 secs' : '1 rep'} = 3 coins. tap to go home`, next: 'p08' },
+  { on: 'p22', sayAbove: '.live.reward', say: () => `you earned coins! ${exLabel(window.exercise)}. tap to go home`, next: 'p08' },
   { on: 'p08', sel: '.tabbar .tb:nth-of-type(2) .tb-ic', say: 'now spend your coins. tap the market', next: 'shop' },
   { on: 'shop', sel: '[data-mins="5"]', say: () => tutNoBuy() || 'buy 5 mins of scroll time', btn: () => tutNoBuy() && 'got it', done: () => wallet.stats.boughtMins > tutBought },
   { on: '*', end: true },
@@ -4701,7 +4817,7 @@ function askBuyShort(price) {
 }
 // ---- photo side quests: capi checks your photo (sometimes says no) ----
 const PHOTO_NO_ART = "capi can't see enough new drawing yet. keep going, then take the photo again!";
-const PHOTO_NO = { grass: "capi can't see grass there. point the camera at real grass (in good light) and touch it!", friend: "that's a pillow, not a friend.", art: "that's a blank page. make some art!", book: "capi can't see it. try better light." };
+const PHOTO_NO = { quest: "capi couldn't check that photo. try again", grass: "capi can't see grass there. point the camera at real grass (in good light) and touch it!", friend: "that's a pillow, not a friend.", art: "that's a blank page. make some art!", book: "capi can't see it. try better light." };
 window.rejectNext = false;
 // verdict: true/false (or a promise of it) from a real check; undefined = demo (random). window.photoNo = this rejection's message.
 function shoot(next, what, verdict) {
@@ -4842,35 +4958,63 @@ function buildDownDone(screen) {
   startLot(wrap.querySelector('.spark-over'));   // 2026-12-23: sparkles around the trophy Capi (+ the moving king Capi by the coins)
   screen.appendChild(wrap);
 }
-// ---- extra side quests for pro (2026-12-25: "add extra ones for pro, don't lock them"): pick one + how long → a quiet
-// timer (leave the app and it starts over) → tell capi what you did → 1 coin a minute, counts as a side quest.
-const PRO_QUESTS = [['tidy your room', 'robot', 'make your bed, put stuff away, clear the floor'], ['help make dinner', 'chef', 'wash, chop, stir or set the table'],
-  ['practise an instrument', 'rockstar', 'piano, guitar, drums, recorder, singing…'], ['play outside', 'explorer', 'bike, ball, climbing frame, a walk with family']];
+// ---- side quests (2026-12-26, the user's doc): ONE list in the drawn card style: the 4 classic quests + more.
+// Tap a quest → (timed ones) capi asks how long → do it → photo check when it has one → coins. No "start" button, no typing.
+// kinds: before/after photos (tidy, laundry) = 10 coins · timer (+ optional photo) = 1 coin a minute · music: capi listens,
+// 1 coin per minute it hears you playing · photo only (plants) = 10 coins.
+const QUESTS = [
+  { t: 'Touch Grass', pic: 'capi/rw-p45', go: 'p46', pay: '10 coins' },
+  { t: 'Meet a Friend', pic: 'capi/friends', go: 'p48', pay: '10 coins' },
+  { t: 'Art', pic: 'capi/art', go: 'artset', pay: '1 coin a min' },
+  { t: 'Homework', pic: 'capi/homework', go: 'hwset', pay: '1 coin a min' },
+  { t: 'Tidy Your Room', pic: 'capi/q-tidy', kind: 'beforeafter', pro: 1, pay: '10 coins', how: 'photo your messy room, tidy it, photo it again', what: 'your room' },
+  { t: 'Help Make Dinner', pic: 'capi/q-cook', kind: 'timer', photo: 'meal', pro: 1, pay: '1 coin a min', how: 'help cook, then photo the meal', what: 'the meal' },
+  { t: 'Practise Music', pic: 'capi/q-music', kind: 'music', pro: 1, pay: '1 coin a min', how: 'capi listens while you play' },
+  { t: 'Play Outside', pic: 'capi/q-outside', kind: 'timer', pro: 1, pay: '1 coin a min', how: 'bike, ball, climbing, a walk with family' },
+  { t: 'Walk the Dog', pic: 'capi/q-dog', kind: 'timer', pro: 1, pay: '1 coin a min', how: 'take your dog out with a grown-up' },
+  { t: 'Water the Plants', pic: 'capi/q-plants', kind: 'photo', photo: 'plants', pro: 1, pay: '10 coins', how: 'water them, then photo the plants', what: 'the plants' },
+  { t: 'Help with Laundry', pic: 'capi/q-laundry', kind: 'beforeafter', pro: 1, pay: '10 coins', how: 'photo the pile, fold it, photo it again', what: 'the laundry' },
+  { t: 'Build Something', pic: 'capi/q-build', kind: 'timer', photo: 'build', pro: 1, pay: '1 coin a min', how: 'lego, blocks, a fort… then photo it', what: 'what you built' },
+];
 const PQ_MINS = [10, 15, 20, 30];
-let pq = { i: 0, mins: 15, end: 0, hiddenAt: 0, done: 0 };
+let pq = { i: 4, mins: 15, end: 0, hiddenAt: 0, done: 0, phase: '', before: null, heard: 0 };
+const pqQ = () => QUESTS[pq.i];
 const BACK_SVG = '<svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function buildProQuest(screen) {
+const qPic = (q) => `img/${q.pic}.webp`;
+function buildQuests(screen) {
   pq.end = 0;
-  const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
-  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back">${BACK_SVG}</button>
-    <h1>more side quests 👑</h1><p class="read-note">extra quests for pro. the 4 normal ones stay free</p>
-    ${PRO_QUESTS.map(([t, o, sub], i) => `<button type="button" class="set-card pq-q${pq.i === i ? ' on' : ''}" data-i="${i}"><img src="img/outfits/${o}.webp" alt=""><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}
-    <div class="set-card"><div class="lbl">how long?</div><div class="chips">${PQ_MINS.map((m) => `<button type="button" class="chip${pq.mins === m ? ' on' : ''}" data-m="${m}">${m} mins</button>`).join('')}</div></div>
-    <button type="button" class="set-card cta go">start ${planOf() === 'free' ? '👑' : ''}</button>`;
-  wrap.querySelector('.set-back').onclick = back;
-  wrap.querySelectorAll('.pq-q').forEach((b) => b.onclick = () => { pq.i = +b.dataset.i; sfx('tab'); wrap.querySelectorAll('.pq-q').forEach((c) => c.classList.toggle('on', c === b)); });
-  wrap.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { pq.mins = +b.dataset.m; wrap.querySelectorAll('[data-m]').forEach((c) => c.classList.toggle('on', c === b)); });
-  wrap.querySelector('.cta').onclick = () => {
-    if (planOf() === 'free') { proTier = 'pro'; toast('extra side quests come with pro 👑'); setTimeout(() => go('pro'), 600); return; }
-    go('pqtime'); };
+  const free = planOf() === 'free';
+  const wrap = document.createElement('div'); wrap.className = 'set qlist';
+  wrap.innerHTML = `<h1>side quests</h1>
+    ${QUESTS.map((q, i) => `<button type="button" class="q-card" data-i="${i}"><span class="q-txt"><b>${q.t}</b><small>${q.pay}${q.pro && free ? ' · 👑 pro' : ''}</small></span><img src="${qPic(q)}" alt=""></button>`).join('')}`;
+  wrap.querySelectorAll('.q-card').forEach((b) => b.onclick = () => {
+    const q = QUESTS[+b.dataset.i]; sfx('tab');
+    if (q.go) { go(q.go); return; }
+    if (q.pro && free) { proTier = 'pro'; toast('this quest comes with pro 👑'); setTimeout(() => go('pro'), 600); return; }
+    pq.i = +b.dataset.i; pq.before = null; pq.heard = 0; pq.done = 0;
+    if (q.kind === 'beforeafter') { pq.phase = 'before'; go('pqcam'); return; }
+    if (q.kind === 'photo') { pq.phase = 'photo'; go('pqcam'); return; }
+    askMins(q);
+  });
   screen.appendChild(wrap);
 }
+// "how long?" pops up after you tap the quest (doc: no start button / no how-long box on the list)
+function askMins(q) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq qask" role="dialog" aria-label="how long"><img class="qask-pic" src="${qPic(q)}" alt=""><h2>${q.t.toLowerCase()}</h2>
+    <p class="how">${q.how}. how long?</p><div class="qask-mins">${PQ_MINS.map((m) => `<button type="button" class="mbtn" data-m="${m}">${m} mins</button>`).join('')}</div>
+    <button class="mbtn qask-no" type="button" style="background:none;border:0;box-shadow:none">not now</button></div>`;
+  bg.querySelector('.qask-no').onclick = () => bg.remove();
+  bg.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { pq.mins = +b.dataset.m; bg.remove(); go(q.kind === 'music' ? 'pqmusic' : 'pqtime'); });
+  phone.appendChild(bg);
+}
+function pqFinish(mins) { window.pqMinsDone = mins; earn('pqdone'); stack = [HOME, 'pqdone']; render(1); }
 function buildPqTime(screen) {
-  const [t, o] = PRO_QUESTS[pq.i];
+  const q = pqQ();
   if (!pq.end) pq.end = Date.now() + pq.mins * 60000;
   const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="stop">${BACK_SVG}</button>
-    <h1>${t}</h1><img class="pq-big" src="img/outfits/${o}.webp" alt=""><div class="set-card pq-clock"><b>0:00</b><span>remaining</span></div>
+    <h1>${q.t.toLowerCase()}</h1><img class="pq-big" src="${qPic(q)}" alt=""><div class="set-card pq-clock"><b>0:00</b><span>remaining</span></div>
     <p class="read-note">capi waits quietly. leave the app and the timer starts over</p>`;
   wrap.querySelector('.set-back').onclick = () => { pq.end = 0; back(); };
   const num = wrap.querySelector('.pq-clock b'); let taps = [];
@@ -4878,7 +5022,8 @@ function buildPqTime(screen) {
     if (!wrap.isConnected) { clearInterval(iv); return; }
     const left = Math.max(0, Math.ceil((pq.end - Date.now()) / 1000));
     num.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-    if (left <= 0) { clearInterval(iv); pq.done = pq.mins; pq.end = 0; sfx('quest'); stack.pop(); go('pqcheck'); }
+    if (left <= 0) { clearInterval(iv); pq.done = pq.mins; pq.end = 0; sfx('quest');
+      if (q.photo) { pq.phase = 'photo'; stack.pop(); toast(`time's up! now photo ${q.what} 📸`); go('pqcam'); } else { stack.pop(); pqFinish(pq.mins); } }
   };
   const iv = setInterval(tick, 250); requestAnimationFrame(tick);
   wrap.querySelector('.pq-clock').onclick = () => { taps = [...taps.filter((x) => Date.now() - x < 700), Date.now()]; if (taps.length >= 3) { taps = []; pq.end = Date.now() + 3000; toast('test: skipping to the end'); } };
@@ -4890,24 +5035,102 @@ document.addEventListener('visibilitychange', () => {
   if (pq.hiddenAt && Date.now() - pq.hiddenAt > 3000) { pq.end = Date.now() + pq.mins * 60000; setTimeout(() => toast('you left the app, so the timer started over'), 300); }
   pq.hiddenAt = 0;
 });
-function buildPqCheck(screen) {
-  const [t] = PRO_QUESTS[pq.i];
+// ---- practise music: the front camera shows you (set the phone where it sees you playing) and the microphone listens.
+// A second counts when capi hears steady sound AND has seen a face in the last 20 s. 60 heard seconds = 1 coin.
+function buildPqMusic(screen) {
+  const q = pqQ();
+  const wrap = document.createElement('div'); wrap.className = 'set quiz pq pqm';
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="stop">${BACK_SVG}</button>
+    <h1>practise music</h1><div class="pqm-cam"><video playsinline muted autoplay class="mirror"></video><span class="pqm-eye">set the phone where capi can see you play</span></div>
+    <div class="set-card pq-clock"><b>${pq.mins}:00</b><span>left</span></div>
+    <div class="set-card pqm-ear"><i class="pqm-bar"><u></u></i><span class="pqm-st">starting the microphone…</span><b class="pqm-coins">0 mins heard</b></div>`;
+  const num = wrap.querySelector('.pq-clock b'), bar = wrap.querySelector('.pqm-bar u'), st = wrap.querySelector('.pqm-st'), coinsEl = wrap.querySelector('.pqm-coins'), v = wrap.querySelector('video'), eye = wrap.querySelector('.pqm-eye');
+  let stream = null, ctx = null, an = null, buf = null, iv = 0, faceAt = 0, faceIv = 0, loud = 0, end = 0, taps = [];
+  const stop = () => { clearInterval(iv); clearInterval(faceIv); stream?.getTracks().forEach((t) => t.stop()); ctx?.close?.().catch(() => {}); };
+  wrap.querySelector('.set-back').onclick = () => { stop(); back(); };
+  const finish = () => { stop(); const mins = Math.floor(pq.heard / 60); pq.done = mins; sfx('quest'); stack.pop(); pqFinish(mins); };
+  navigator.mediaDevices?.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: { facingMode: 'user', width: { ideal: 640 } } }).then((s) => {
+    if (!wrap.isConnected) { s.getTracks().forEach((t) => t.stop()); return; }
+    stream = s; v.srcObject = new MediaStream(s.getVideoTracks()); v.play?.().catch(() => {});
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks()));
+    an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an); buf = new Float32Array(an.fftSize);
+    end = Date.now() + pq.mins * 60000;
+    loadFaces().then(() => { faceIv = setInterval(() => { if (!v.videoWidth) return; const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * v.videoHeight / v.videoWidth);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); countFaces(c).then((n) => { if (n > 0) faceAt = Date.now(); eye.textContent = n > 0 ? 'capi sees you 👀' : "capi can't see you. move the phone so it sees you play"; }).catch(() => {}); }, 4000); })
+      .catch(() => { faceAt = Infinity; eye.textContent = 'capi is listening 👂'; });
+    let tickN = 0;
+    iv = setInterval(() => {
+      if (!wrap.isConnected) { stop(); return; }
+      an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length); bar.style.width = Math.min(100, rms * 900) + '%';
+      if (rms > .015) loud++;
+      if (++tickN % 4 === 0) {   // every second: was most of it loud, and has capi seen you lately?
+        const seen = Date.now() - faceAt < 20000, ok = loud >= 3 && seen; loud = 0;
+        if (ok) pq.heard++;
+        st.textContent = ok ? 'capi hears you playing 🎵' : !seen ? 'capi needs to see you' : 'play something! capi is listening';
+        coinsEl.textContent = `${Math.floor(pq.heard / 60)} min${Math.floor(pq.heard / 60) === 1 ? '' : 's'} heard`;
+      }
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      num.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      if (left <= 0) finish();
+    }, 250);
+  }).catch((e) => { st.textContent = e?.name === 'NotAllowedError' ? 'microphone or camera blocked: allow them in Settings, then come back' : "the microphone didn't start"; });
+  wrap.querySelector('.pq-clock').onclick = () => { taps = [...taps.filter((x) => Date.now() - x < 700), Date.now()]; if (taps.length >= 3) { taps = []; pq.heard = Math.max(pq.heard, 120); end = Date.now() + 2000; toast('test: skipping to the end'); } };
+  screen.appendChild(wrap);
+}
+// ---- quest photos: before/after (tidy, laundry), the meal, the plants, what you built
+const pqHint = () => { const q = pqQ(); return pq.phase === 'before' ? `photo ${q.what} before you start 📸` : pq.phase === 'after' ? `all done? photo ${q.what} now ✨` : `photo ${q.what} 📸`; };
+function tiny(c) {   // a 32×24 grey copy of a photo, to compare two photos
+  const t = document.createElement('canvas'); t.width = 32; t.height = 24; const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 32, 24);
+  const d = g.getImageData(0, 0, 32, 24).data, a = new Float32Array(768); for (let i = 0; i < 768; i++) a[i] = .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2]; return a;
+}
+function photoBusy(c) {   // how much is going on in the photo (0 = a blank wall / dark): spread of brightness + edges
+  const a = tiny(c); let m = 0; a.forEach((x) => m += x); m /= a.length; let sd = 0, ed = 0;
+  for (let i = 0; i < a.length; i++) { sd += (a[i] - m) ** 2; if (i % 32 < 31) ed += Math.abs(a[i] - a[i + 1]); }
+  return { mean: m, sd: Math.sqrt(sd / a.length), edge: ed / a.length };
+}
+Object.assign(ACTIONS, {
+  shootPq: () => {
+    const c = snap(640); if (!c) return null; const q = pqQ(), b = photoBusy(c);
+    if (b.mean < 25) { window.photoNo = "it's too dark. turn a light on and try again"; return shoot('pqdone', 'quest', false); }
+    if (pq.phase === 'before') {
+      if (phone.querySelector('.check-veil, .modal-bg')) return null;
+      pq.before = tiny(c); pq.phase = 'after'; sfx('check'); toast(`got it! now go for it 💪 then come back and photo ${q.what}`); buyPop('before photo ✓', 'img:' + q.pic.replace('capi/', '')); stack.pop(); go('pqwait'); return null;
+    }
+    let ok = true;
+    if (pq.phase === 'after') {
+      const a = tiny(c); let diff = 0; for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - pq.before[i]); diff /= a.length;
+      window.photoDbg = `change ${diff.toFixed(1)} (needs 7 to 75)`;
+      ok = diff >= 7 && diff <= 75;
+      if (!ok) window.photoNo = diff < 7 ? "it looks the same as before. finish tidying, then take the photo from the same spot" : `that looks like a different place. photo ${q.what} from the same spot as before`;
+      window.pqMinsDone = 10;
+    } else if (q.photo === 'plants') {
+      const gs = grassScore(c); window.photoDbg = `green ${Math.round((gs?.green || 0) * 100)}% (needs 10)`;
+      ok = (gs?.green || 0) >= .1; if (!ok) window.photoNo = "capi can't see any plants. get the green leaves in the photo"; window.pqMinsDone = 10;
+    } else {
+      window.photoDbg = `detail ${b.sd.toFixed(0)} / ${b.edge.toFixed(1)} (needs 18 / 4)`;
+      ok = b.sd >= 18 && b.edge >= 4; if (!ok) window.photoNo = `capi can't see ${q.what}. get closer so it fills the photo`; window.pqMinsDone = pq.done || pq.mins;
+    }
+    return shoot('pqdone', 'quest', ok);
+  },
+});
+// between the before + after photos: a calm "go do it" screen (no timer: take as long as you need)
+function buildPqWait(screen) {
+  const q = pqQ();
   const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
-  wrap.innerHTML = `<p class="qsmall">${t} · ${pq.done} mins</p><h1>tell capi what you did</h1>
-    <div class="set-card"><textarea class="read-in" maxlength="300" placeholder="e.g. i put all my clothes away and made my bed"></textarea></div>
-    <button type="button" class="set-card cta go">get my coins</button>`;
-  const ta = wrap.querySelector('textarea');
-  wrap.querySelector('.cta').onclick = () => {
-    const words = ta.value.trim().split(/\s+/).filter((w) => w.length > 1).length;
-    if (words < 4) { toast('write a bit more (a full sentence) ✏️'); ta.focus(); return; }
-    ta.blur(); window.pqMinsDone = pq.done; earn('pqdone'); stack = [HOME, 'pqdone']; render(1); };
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back">${BACK_SVG}</button>
+    <h1>${q.t.toLowerCase()}</h1><img class="pq-big" src="${qPic(q)}" alt=""><p class="read-note">${q.how}. take as long as you need</p>
+    <button type="button" class="set-card cta go">i'm done, photo it 📸</button>`;
+  wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelector('.cta').onclick = () => go('pqcam');
   screen.appendChild(wrap);
 }
 function buildPqDone(screen) {
-  const [t, o] = PRO_QUESTS[pq.i];
+  const q = pqQ();
   const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
-  wrap.innerHTML = `<div class="pu-head"><h1>quest done!</h1><img src="img/outfits/${o}.webp" alt=""></div>
-    <div class="set-card qdone"><div class="spark-host dd-spark"><img src="img/capi/trophy.webp" alt=""><div class="ob-lot spark-over" data-lot="sparkles"></div></div><b>${t}: ${pq.done} mins</b><span>+${lastReward} coins</span></div>
+  const what = q.kind === 'beforeafter' || q.kind === 'photo' ? q.t.toLowerCase() : `${q.t.toLowerCase()}: ${pq.done} min${pq.done === 1 ? '' : 's'}`;
+  wrap.innerHTML = `<div class="pu-head"><h1>quest done!</h1><img src="${qPic(q)}" alt=""></div>
+    <div class="set-card qdone"><div class="spark-host dd-spark"><img src="img/capi/trophy.webp" alt=""><div class="ob-lot spark-over" data-lot="sparkles"></div></div><b>${what}</b><span>+${lastReward} coins</span></div>
     <button type="button" class="set-card cta go">home</button>`;
   wrap.querySelector('.cta').onclick = () => go('home');
   if (lastReward) setTimeout(() => sfx('coin'), 300);
@@ -7008,15 +7231,17 @@ function render(dir) {
   if (s.ui === 'downset') buildDownSet(screen);
   if (s.ui === 'downtime') buildDownTime(screen);
   if (s.ui === 'downdone') buildDownDone(screen);
-  if (s.ui === 'proquest') buildProQuest(screen);
+  if (s.ui === 'quests') buildQuests(screen);
+  if (s.ui === 'pqmusic') buildPqMusic(screen);
+  if (s.ui === 'pqwait') buildPqWait(screen);
   if (s.ui === 'bugrep') buildBugRep(screen);
   if (s.ui === 'pqtime') buildPqTime(screen);
-  if (s.ui === 'pqcheck') buildPqCheck(screen);
   if (s.ui === 'pqdone') buildPqDone(screen);
   if (s.ui === 'arttime') buildArtTime(screen);
   if (s.ui === 'readchap') buildReadChap(screen);
   if (id === 'p35') readTimer(content);
   if (id === 'p46') grassCam(content);
+  if (id === 'pqcam') { photoCam(content, [124, 573, 84, 82], 'shootPq', 'environment', pqHint()); camPal(content, pqQ().pic.replace('capi/', ''), [214, 556, 90]); }
   if (id === 'p44') photoCam(content, [124, 573, 84, 82], 'shootArt', 'environment', art.phase === 'after' ? 'photo your drawing 🎨' : 'photo your blank page 📄');
   if (id === 'p48') { photoCam(content, [132, 565, 84, 82], 'shootFriend', 'user', 'get you + your friend in the photo 👯'); camPal(content, 'rw-p47', [214, 546, 78]); loadFaces().catch(() => {}); }   /* 2026-12-24: smaller + further in, both capis were cut off at the right edge */   // + the moving BFF Capis (2026-12-23)   // selfie: front camera
   if (id === 'p42') photoCam(content, [135, 585, 84, 82], 'shootBook', 'environment', 'photo your finished homework 📝');
@@ -7075,10 +7300,10 @@ function render(dir) {
     // 2026-12-15: big count / goal at the top centre (readable from 2 m) + the coins it earns so far
     Object.assign(c.style, { left: '50%', transform: 'translateX(-50%)', top: 22 * k + 'px', height: 66 * k + 'px', padding: `0 ${18 * k}px`, fontSize: 42 * k + 'px',
       borderWidth: Math.max(1.5, 1.2 * k) + 'px', borderRadius: 14 * k + 'px', boxShadow: `0 ${4 * k}px 0 var(--glow, #236225)` });
-    const sec = timed();
-    const unit = () => sec ? 'sec' : isPunch(window.exercise) ? 'punches' : 'reps';
+    const sec = timed(), kneeSec = window.exercise === 'high knees';   // high knees: seconds of running (2026-12-26)
+    const unit = () => sec || kneeSec ? 'sec' : isPunch(window.exercise) ? 'punches' : 'reps';
     // 2026-12-16: no goal ("/ 10" felt like a limit): just how many you've done and the coins so far
-    const show = () => { const cn = (sec ? Math.floor(n / 10) : n) * EX_COINS;
+    const show = () => { const cn = exCoins(window.exercise, n);
       c.innerHTML = `<b>${n}</b><span>${unit()}</span><i>+${cn} ${cn === 1 ? 'coin' : 'coins'}</i>`; };
     show(); content.appendChild(c);
     window.repsDone = 0;
@@ -7108,10 +7333,15 @@ function render(dir) {
       clearTimeout(palT); palT = setTimeout(() => pal.classList.remove('talk'), 2400);
     };
     const bump = () => { n++; window.repsDone = n; show(); drawRing(); cheer(n); sfx('tap', sec ? (n % 5 ? 0 : 7) : (n - 1) % 12); if (sec && n === GOAL) toast('45 second plank! keep going'); if (!sec) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); bigPop(content, n); } try { navigator.vibrate?.(sec ? 0 : 18); } catch (e) {} };   // rep pitch climbs like a combo, plank ticks
-    if (CAM_EX[window.exercise] && window.PoseCam) camReps(content, bump, () => sec ? holdTap(content, bump) : testTap(content, 'tap the screen = 1 rep', bump), CAM_EX[window.exercise], sec);   // the real camera counts
+    // high knees: each knee keeps a clock running; every second you keep going = +1 sec (stops 1.5 s after the last knee)
+    let kneeLast = 0, kneeT = 0;
+    const knee = () => { kneeLast = Date.now(); if (kneeT) return; kneeT = setInterval(() => { if (!content.isConnected) { clearInterval(kneeT); return; }
+      if (Date.now() - kneeLast < 1500) bump(); }, 1000); };
+    const rep1 = kneeSec ? knee : bump;
+    if (CAM_EX[window.exercise] && window.PoseCam) camReps(content, rep1, () => sec ? holdTap(content, bump) : testTap(content, 'tap the screen = 1 rep', rep1), CAM_EX[window.exercise], sec);   // the real camera counts
     else (window.PoseCam && camView(content), exIntro(content, () => {
       if (sec) holdTap(content, bump);                                 // plank is timed: counts while your finger holds the screen
-      else testTap(content, 'tap the screen = 1 rep', bump);         // TEST: each tap is a rep
+      else testTap(content, 'tap the screen = 1 rep', rep1);         // TEST: each tap is a rep
     }));
   }
   if (s.walk) {                                                   // Apple Fitness counts your steps (simulated: a few every half second)
@@ -7480,7 +7710,7 @@ document.getElementById('back').onclick = back;
 document.getElementById('t-tut').onclick = () => startTutorial();
 document.getElementById('t-hp').onclick = () => { wallet.hp = wallet.hp > 0 ? 0 : 4; saveWallet(); render(0); toast(wallet.hp ? 'hearts back to 4' : 'hearts at 0 (tap again to refill)'); };
 document.getElementById('t-hpmax').onclick = () => { wallet.hp = 4; saveWallet(); render(0); toast('capi has all 4 hearts'); };
-document.getElementById('t-coinmax').onclick = () => { wallet.coins = 99999; saveWallet(); render(0); toast('99 999 coins!'); };
+// (Max coins button removed from the admin panel, doc 2026-12-26)
 document.getElementById('t-all').onclick = () => {
   wallet.unlocked = Object.keys(OUTFITS.cards); wallet.pro = wallet.premium = true;                    // every outfit (pro ones too)
   wallet.claimed = [...new Set([...(wallet.claimed || []), ...MEDALS.map((m) => m.name)])]; // every achievement
@@ -7580,7 +7810,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261225222317';
+window.BUILD = '20261226132944';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
