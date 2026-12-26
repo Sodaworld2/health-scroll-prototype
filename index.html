@@ -883,6 +883,12 @@
     background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; border-radius: calc(16px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 var(--glow, #236225); padding: calc(18px * var(--k)); pointer-events: auto; animation: tsay .4s ease both; }
   .tut-end > img { width: calc(130px * var(--k)); }
   .tut-top, .tut-say, .tut-arrow { z-index: 2; }
+  .scene .buzz { animation: lBuzz 3.2s ease-in-out infinite; } @keyframes lBuzz { 0%,100% { transform: translate(0,0) } 25% { transform: translate(14px,-8px) } 50% { transform: translate(4px,10px) } 75% { transform: translate(-10px,-4px) } }
+  .scene .conv { animation: lConv 8s linear infinite; } @keyframes lConv { from { transform: translateX(-80px) } to { transform: translateX(0) } }
+  .scene .conv2 { animation: lConv2 4s ease-in-out infinite; } @keyframes lConv2 { 0% { transform: translateX(-30px); opacity: 0 } 15%, 80% { opacity: 1 } 100% { transform: translateX(60px); opacity: 0 } }
+  .scene .flick { transform-box: fill-box; transform-origin: 50% 100%; animation: lFlick .5s ease-in-out infinite alternate; } @keyframes lFlick { to { transform: scale(1.08, .92) } }
+  .scene .spin { animation: lSpin 6s linear infinite; } @keyframes lSpin { to { transform: rotate(360deg) } }
+  @media (prefers-reduced-motion: reduce) { .scene .buzz, .scene .conv, .scene .conv2, .scene .spin { animation: none; } }
   #phone > .screen .tabbar, #phone > .screen .live, #phone > .screen .set-back, #phone > .screen .hub-btn, #phone > .screen .capi-btn, #phone > .screen .home-btn2, #phone > .screen .streak-btn, #phone > .screen .gear-btn { transition: opacity .3s; }
   #phone.trick-on > .screen .tabbar, #phone.trick-on > .screen .live, #phone.trick-on > .screen .set-back, #phone.trick-on > .screen .hub-btn, #phone.trick-on > .screen .capi-btn, #phone.trick-on > .screen .home-btn2, #phone.trick-on > .screen .streak-btn, #phone.trick-on > .screen .gear-btn { opacity: 0; pointer-events: none; }
   /* streak (2026-12-26): a Duolingo / Cal AI style layout in our colours: warm hero, today card, daily case, month calendar */
@@ -2128,15 +2134,204 @@ Object.assign(LANDS, {
   volcano: { ...LANDS.volcano, art: '<path d="M120 365 L215 170 H255 L340 365Z" fill="#6B5A4E"/><path d="M215 170 H255 L262 205 Q248 188 240 214 Q230 192 208 206Z" fill="#F2652B"/><path d="M235 214 Q238 260 222 300 Q232 270 246 300 Q250 250 240 212" fill="#F2652B"/>' +
     [0, 1, 2].map((i) => `<circle class="smoke" style="animation-delay:-${i * 1.6}s" cx="235" cy="160" r="${16 + i * 4}" fill="#9A948F"/>`).join('') + HILL('#4E4038') },
 });
+// ---- 2026-12-26 background pass (the user's doc): nothing important behind Capi (x 64-250) or the outfits button (bottom right),
+// no gaps between things and the ground (every base runs under the hill), softer + more detail. BANK raises the ground on the
+// right so things there stand ABOVE the outfits button. Each land also brings its own matching sky (LAND_SKY, the "matching sky").
+const BANK = (c) => `<path d="M222 410 Q246 322 292 314 L325 312 L325 460 L222 460Z" fill="${c}"/>`;
+const LBANK = (c) => `<path d="M-5 300 Q40 296 70 330 Q88 352 96 400 L-5 400Z" fill="${c}"/>`;
+const tuft = (x, y, c) => `<path d="M${x - 7} ${y} q3-12 7-14 q-1 8 2 14 q2-10 7-12 q-2 7-1 12Z" fill="${c}"/>`;
+const blossom = (x, y, r, c) => `<g class="sway" style="transform-origin:${x}px ${y + r}px">${[[0, 0, 1], [-.55, .25, .75], [.55, .2, .8], [-.2, -.45, .7], [.35, -.4, .65]].map(([dx, dy, s]) => `<circle cx="${x + dx * r}" cy="${y + dy * r}" r="${r * s}" fill="${c}"/>`).join('')}</g>`;
+const trunk = (x, y0, y1, w = 9, c = '#7A5A3A') => `<path d="M${x - w / 2} ${y1} Q${x - w * .3} ${(y0 + y1) / 2} ${x - w * .25} ${y0} L${x + w * .25} ${y0} Q${x + w * .3} ${(y0 + y1) / 2} ${x + w / 2} ${y1}Z" fill="${c}"/>`;
+const lantern = (x, y, c = '#E5484D') => `<g class="sway" style="transform-origin:${x}px ${y - 12}px"><path d="M${x} ${y - 14} V${y - 8}" stroke="#3E2A1E" stroke-width="1.5"/><ellipse cx="${x}" cy="${y}" rx="7" ry="9" fill="${c}"/><rect x="${x - 4}" y="${y - 10}" width="8" height="2.5" fill="#3E2A1E"/><rect x="${x - 4}" y="${y + 7.5}" width="8" height="2.5" fill="#3E2A1E"/></g>`;
+const fallPts = (cls, c, pts) => pts.map(([x, y], i) => `<ellipse class="${cls}" style="animation-delay:${-i * 1.7}s" cx="${x}" cy="${y}" rx="3.2" ry="2" fill="${c}"/>`).join('');
+Object.assign(LANDS, {
+  dojo: { ...LANDS.dojo, art:
+    // pagoda roof + bamboo on the edges, paper lanterns across the top, torii on the left (nothing behind the outfits button)
+    '<g fill="#5E8A47">' + [6, 18, 30].map((x, i) => `<rect x="${x}" y="${120 + i * 14}" width="6" height="${260 - i * 14}" rx="3"/>` + [0, 1, 2, 3].map((j) => `<path d="M${x + 6} ${150 + i * 14 + j * 52} q14 -10 22 -4 q-12 2 -22 8Z"/>`).join('')).join('') + '</g>' +
+    '<path d="M60 118 Q160 140 260 116" fill="none" stroke="#3E2A1E" stroke-width="1.5"/>' + [80, 120, 200, 240].map((x, i) => lantern(x, 140 + (i % 2) * 6, i % 2 ? '#F28C28' : '#E5484D')).join('') +
+    '<g><rect x="270" y="210" width="44" height="110" fill="#F3E3C3"/><path d="M256 214 Q292 196 326 212 L326 222 Q292 206 256 224Z" fill="#3E3A38"/><path d="M262 168 Q292 150 326 166 L326 176 Q292 160 262 178Z" fill="#3E3A38"/><rect x="276" y="178" width="38" height="34" fill="#F3E3C3"/>' +
+    '<rect x="284" y="236" width="20" height="26" fill="#B23A2E"/><rect x="282" y="188" width="10" height="14" fill="#9C2F25"/><rect x="298" y="188" width="10" height="14" fill="#9C2F25"/><path d="M292 150 V136" stroke="#3E3A38" stroke-width="3"/></g>' +
+    '<g fill="#C8463D"><rect x="44" y="236" width="9" height="150"/><rect x="88" y="236" width="9" height="150" opacity="0"/><path d="M30 232 Q70 222 112 232 L112 242 Q70 232 30 242Z" fill="#3E2A1E"/><rect x="36" y="252" width="70" height="8"/></g>' +
+    BANK('#8DA06B') + HILL('#8DA06B') + blossom(306, 296, 14, '#F7B6CF') + '<g fill="#F7B6CF">' + fallPts('fall', '#F7B6CF', [[70, 100], [150, 80], [230, 110], [290, 90]]) + '</g>' },
+  moon: { ...LANDS.moon, art:
+    // a BIG earth up top right, a moon rover on the left, craters + rocks; the ground runs right under everything
+    '<g class="float"><circle cx="268" cy="150" r="44" fill="#4C8FD8"/><path d="M240 128 q16 -12 30 2 q10 10 -4 22 q-14 8 -24 -6 q-8 -10 -2 -18Z M272 168 q14 -6 22 6 q4 10 -10 14 q-14 2 -12 -20Z M286 122 q10 -2 12 8 q-6 4 -12 -8Z" fill="#30A46C"/><path d="M232 150 a36 36 0 0 0 66 22" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/><circle cx="268" cy="150" r="44" fill="none" stroke="#9CC8F2" stroke-width="5" opacity=".5"/></g>' +
+    HILL('#B9BBC4') + '<path d="M-5 300 Q30 296 60 330 L76 400 L-5 400Z" fill="#B9BBC4"/>' +
+    '<g fill="#A2A5B0"><ellipse cx="30" cy="318" rx="12" ry="4"/><ellipse cx="270" cy="420" rx="28" ry="8"/><ellipse cx="160" cy="440" rx="16" ry="5"/><ellipse cx="120" cy="392" rx="12" ry="4"/></g>' +
+    '<g transform="translate(4 270)"><rect x="6" y="14" width="48" height="16" rx="4" fill="#E9ECEF" stroke="#5B6270" stroke-width="2"/><rect x="14" y="2" width="22" height="14" rx="3" fill="#5BA7E0" stroke="#5B6270" stroke-width="2"/><path d="M44 14 V0 M40 0 h8" stroke="#5B6270" stroke-width="2"/><circle cx="48" cy="-2" r="3" fill="#F5C443"/>' +
+    [12, 30, 48].map((x) => `<circle cx="${x}" cy="32" r="6" fill="#3E4650"/><circle cx="${x}" cy="32" r="2.5" fill="#B9BBC4"/>`).join('') + '</g>' },
+  lake: { ...LANDS.lake, art:
+    // one lake that touches the grass on BOTH sides (no gap), reeds standing in the grass on the left, lily pads
+    '<path d="M-5 316 Q60 300 170 304 Q280 306 325 316 L325 380 L-5 380Z" fill="#7CC0DE"/><path class="wave" d="M60 322 q12-6 24 0 t24 0 M180 330 q12-6 24 0 t24 0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".8"/>' +
+    '<g fill="#5E9B4E"><ellipse cx="275" cy="326" rx="12" ry="4"/><ellipse cx="300" cy="334" rx="9" ry="3"/></g><circle cx="276" cy="323" r="3" fill="#F7B6CF"/>' +
+    HILL('#6D8F5C') + LBANK('#6D8F5C') + '<g stroke="#5A7A3E" stroke-width="3" stroke-linecap="round" fill="none">' + [10, 22, 34, 46].map((x, i) => `<path class="sway" style="transform-origin:${x}px 330px;animation-delay:-${i}s" d="M${x} ${332 - i % 2 * 4} Q${x + 2} 270 ${x - 2} ${220 + i * 6}"/>`).join('') + '</g>' +
+    [10, 22, 34, 46].map((x, i) => `<rect x="${x - 3}" y="${210 + i * 6}" width="6" height="22" rx="3" fill="#8B5A2B"/>`).join('') },
+  cherry: { ...LANDS.cherry, art:
+    // left tree big; the right tree stands on the raised bank ABOVE the outfits button, both with brown trunks
+    trunk(34, 230, 380, 16) + '<path d="M34 270 L62 240 M34 290 L8 262" stroke="#7A5A3A" stroke-width="6" stroke-linecap="round"/>' + blossom(36, 210, 46, '#F7B6CF') + blossom(64, 236, 24, '#F49BBE') +
+    BANK('#7C9A63') + trunk(292, 236, 320, 11) + blossom(292, 214, 32, '#F7B6CF') + blossom(312, 236, 16, '#F49BBE') + HILL('#7C9A63') +
+    '<g>' + fallPts('fall', '#F7B6CF', [[60, 120], [120, 90], [200, 120], [260, 100], [300, 140]]) + '</g>' + tuft(24, 392, '#5E7E4A') },
+  autumn: { ...LANDS.autumn, art:
+    // trees moved out from behind capi: one big on the left, two on the bank above the outfits button, leaves falling
+    trunk(36, 230, 380, 16) + blossom(38, 205, 44, '#E58A2B') + blossom(66, 232, 22, '#F5C443') +
+    BANK('#8C8A4E') + trunk(270, 250, 320, 9) + blossom(270, 230, 24, '#D6542F') + trunk(305, 230, 318, 10) + blossom(305, 206, 28, '#F5C443') + HILL('#8C8A4E') +
+    '<g>' + fallPts('fall', '#E58A2B', [[80, 110], [150, 90], [220, 120], [290, 100]]) + fallPts('fall', '#D6542F', [[110, 140], [250, 150]]) + '</g>' },
+  mountains: { ...LANDS.mountains, art:
+    // mountains pushed right with their feet under the grass (no open space between them)
+    '<path d="M120 420 L232 168 L290 280 L318 236 L360 420Z" fill="#9AA88F" stroke="#9AA88F" stroke-width="8" stroke-linejoin="round"/><path d="M232 168 L254 214 L240 206 L232 220 L222 206 L208 214Z M318 236 L332 262 L318 256 L306 262Z" fill="#fff"/>' +
+    '<path d="M-30 420 L30 250 L100 420Z" fill="#87957C"/><path d="M30 250 L44 282 L30 276 L18 282Z" fill="#fff"/>' + HILL('#6D7E5C') + tuft(30, 388, '#5B6B4C') },
+  candy: { ...LANDS.candy, art:
+    // real candy land: lollipops + candy canes on the left, gumdrop hills + candy corn + a cupcake on the bank, sprinkles
+    '<g><path d="M24 380 V180" stroke="#fff" stroke-width="7"/><circle cx="24" cy="168" r="26" fill="#FF7EB6"/><path d="M24 168 m-18 0 a18 18 0 1 1 36 0 a12 12 0 1 1 -24 0 a6 6 0 1 1 12 0" fill="none" stroke="#fff" stroke-width="5"/></g>' +
+    '<path d="M60 382 V246 q0 -18 16 -18 q16 0 16 18" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M60 382 V246 q0 -18 16 -18 q16 0 16 18" fill="none" stroke="#E5484D" stroke-width="9" stroke-dasharray="7 7" stroke-linecap="round"/>' +
+    BANK('#F6B5CF') + '<g><ellipse cx="262" cy="318" rx="26" ry="20" fill="#9B6BD6"/><ellipse cx="300" cy="312" rx="22" ry="26" fill="#30A46C"/><ellipse cx="300" cy="300" rx="8" ry="5" fill="#fff" opacity=".4"/></g>' +
+    '<g transform="translate(276 236)"><path d="M0 46 L-14 0 H14Z" fill="#F28C28"/><path d="M-9 16 H9 L7 9 H-7Z" fill="#F5C443"/><path d="M-12 4 H12 L14 0 H-14Z" fill="#fff"/></g>' +
+    '<g transform="translate(302 250)"><path d="M-12 18 h24 l-4 22 h-16Z" fill="#E8A87C"/><path d="M-14 18 q0 -18 14 -20 q14 2 14 20Z" fill="#FFD1E3"/><circle cx="0" cy="-4" r="4" fill="#E5484D"/></g>' +
+    HILL('#F6B5CF') + ['#E5484D', '#5B9BD5', '#F5C443', '#30A46C', '#fff'].map((c, i) => `<rect x="${20 + i * 57}" y="${400 + (i % 2) * 18}" width="7" height="2.5" rx="1" fill="${c}" transform="rotate(${i * 37} ${20 + i * 57} 400)"/>`).join('') },
+  volcano: { ...LANDS.volcano, art:
+    // volcano on the right with its foot under the hill (no gap), lava + smoke, dark rocks on the left
+    [0, 1, 2].map((i) => `<circle class="smoke" style="animation-delay:-${i * 1.6}s" cx="282" cy="150" r="${14 + i * 4}" fill="#9A948F"/>`).join('') +
+    '<path d="M180 420 L262 168 H302 L380 420Z" fill="#6B5A4E"/><path d="M262 168 H302 L308 196 Q294 184 288 208 Q278 186 256 200Z" fill="#F2652B"/><path d="M284 206 Q280 260 292 330" fill="none" stroke="#F2652B" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M-5 330 L20 290 L40 312 L62 296 L80 340 L-5 380Z" fill="#4E4038"/>' + HILL('#4E4038') },
+  castle: { ...LANDS.castle, art:
+    // castle walls go right down into the grass; flags, a little tower + trees on the left
+    '<g><rect x="232" y="200" width="100" height="220" fill="#B9BCC6"/><rect x="226" y="160" width="30" height="260" fill="#C9CCD5"/><rect x="292" y="140" width="36" height="280" fill="#C9CCD5"/>' +
+    '<path d="M222 162 L241 118 L260 162Z M288 142 L310 92 L332 142Z" fill="#7B5CC4"/><path d="M241 118 V98 l12 5 -12 5 M310 92 V70 l12 5 -12 5" stroke="#3E3A38" stroke-width="2" fill="#F5C443"/>' +
+    [[236, 190], [300, 172], [312, 210], [262, 230]].map(([x, y]) => `<rect x="${x}" y="${y}" width="10" height="16" rx="5" fill="#3E4650"/>`).join('') + '</g>' +
+    pine(28, 380, 160, '#6D7E5C') + HILL('#6D7E5C') },
+  garden: { ...LANDS.garden, art:
+    // the honey tree moved LEFT (its trunk can be seen), bees buzz around it, flowers on the bank on the right
+    trunk(34, 250, 384, 16) + roundTree(36, 260, 120, '#6C8F5A').replace(/<rect[^>]*\/>/, '') + '<g class="sway" style="transform-origin:60px 250px"><path d="M60 250 V262" stroke="#7A5A3A" stroke-width="3"/><ellipse cx="60" cy="282" rx="16" ry="20" fill="#F5C443"/><path d="M46 276 h28 M46 286 h28" stroke="#C98A1B" stroke-width="2"/></g>' +
+    '<g class="buzz"><ellipse cx="90" cy="230" rx="4" ry="3" fill="#F5C443"/><path d="M88 228 v4 M91 228 v4" stroke="#1C2024"/></g><g class="buzz" style="animation-delay:-1.3s"><ellipse cx="78" cy="300" rx="4" ry="3" fill="#F5C443"/></g>' +
+    BANK('#7C9A55') + [[262, 300, '#FF7EB6'], [282, 292, '#F5C443'], [302, 296, '#9B6BD6'], [318, 290, '#E5484D']].map(([x, y, c]) => `<path d="M${x} ${y + 22} V${y}" stroke="#4E7A3A" stroke-width="2.5"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${x + 6 * Math.cos(a * Math.PI / 180)}" cy="${y + 6 * Math.sin(a * Math.PI / 180)}" r="4.5" fill="${c}"/>`).join('')}<circle cx="${x}" cy="${y}" r="3.5" fill="#FFE08A"/>`).join('') + HILL('#7C9A55') },
+  jungle: { ...LANDS.jungle, art:
+    // soft + full: big leaves on both sides, vines from the top, a parrot on the right
+    '<g fill="#3F7A3A">' + [[0, 160, 30], [-10, 250, -10], [10, 330, 20]].map(([x, y, a]) => `<path transform="rotate(${a} ${x} ${y})" d="M${x} ${y} q60 -30 90 10 q-50 0 -90 -10Z"/>`).join('') + '</g>' +
+    '<g fill="#5E8A47">' + [[320, 170, 160], [330, 240, 200]].map(([x, y, a]) => `<path transform="rotate(${a} ${x} ${y})" d="M${x} ${y} q60 -30 90 10 q-50 0 -90 -10Z"/>`).join('') + '</g>' +
+    '<g stroke="#4E7A3A" stroke-width="3" fill="none">' + [70, 130, 190, 250].map((x, i) => `<path class="sway" style="transform-origin:${x}px 90px" d="M${x} 90 q8 ${30 + i * 8} -4 ${60 + i * 10}"/>`).join('') + '</g>' +
+    '<g transform="translate(280 250)"><path d="M0 0 q-14 10 -6 34 l10 -6Z" fill="#30A46C"/><ellipse cx="2" cy="6" rx="10" ry="16" fill="#E5484D"/><circle cx="4" cy="-8" r="8" fill="#E5484D"/><path d="M10 -9 l7 3 -7 3Z" fill="#F5C443"/><circle cx="6" cy="-10" r="1.8" fill="#1C2024"/><path d="M-4 20 l-4 18 h6Z" fill="#5B9BD5"/></g>' +
+    '<path d="M260 280 H325" stroke="#7A5A3A" stroke-width="5"/>' + BANK('#5E8A47') + HILL('#5E8A47') + tuft(20, 380, '#3F7A3A') + tuft(48, 376, '#3F7A3A') },
+  workshop: { ...LANDS.workshop, art:
+    // a real robot factory line: an overhead rail carries robot parts across, a conveyor brings finished robots in on the left
+    '<path d="M-5 104 H325" stroke="#5B6270" stroke-width="6"/><g class="conv">' + [0, 80, 160, 240, 320].map((x, i) => `<g transform="translate(${x} 104)"><path d="M0 0 V20" stroke="#3E4650" stroke-width="2"/>${i % 2 ? '<rect x="-10" y="20" width="20" height="16" rx="3" fill="#9AA3AD"/><circle cx="-4" cy="27" r="2.5" fill="#5BA7E0"/><circle cx="4" cy="27" r="2.5" fill="#5BA7E0"/>' : '<rect x="-8" y="20" width="16" height="22" rx="2" fill="#B5BECA"/>'}</g>`).join('') + '</g>' +
+    '<g transform="translate(278 238) scale(1.1)"><rect x="-6" y="40" width="34" height="40" fill="#5B6270"/><path d="M10 40 L-6 6 L22 -10" stroke="#F28C28" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-6" cy="6" r="6" fill="#3E4650"/><path d="M22 -10 l8 -4 M22 -10 l8 4" stroke="#3E4650" stroke-width="3"/></g>' +
+    BANK('#8E959E') + HILL('#8E959E') +
+    '<g><rect x="-5" y="352" width="92" height="12" rx="6" fill="#3E4650"/>' + [6, 26, 46, 66].map((x) => `<circle cx="${x}" cy="358" r="4" fill="#9AA3AD"/>`).join('') +
+    '<g class="conv2"><g transform="translate(20 320)"><rect x="-10" y="8" width="20" height="22" rx="3" fill="#B5BECA" stroke="#5B6270" stroke-width="1.5"/><rect x="-8" y="-8" width="16" height="14" rx="3" fill="#C9D1DA" stroke="#5B6270" stroke-width="1.5"/><circle cx="-3" cy="-1" r="2" fill="#30A46C"/><circle cx="3" cy="-1" r="2" fill="#30A46C"/><path d="M0 -8 v-6" stroke="#5B6270" stroke-width="1.5"/><circle cx="0" cy="-15" r="2" fill="#E5484D"/></g></g></g>' },
+  camp: { ...LANDS.camp, art:
+    // tent on the bank (no open space), the campfire IN FRONT of the grass on the left
+    BANK('#6F7A4E') + '<path d="M236 320 L282 236 L328 320Z" fill="#56653F"/><path d="M282 236 L282 320" stroke="#3E4A2D" stroke-width="3"/><path d="M270 320 L282 286 L294 320Z" fill="#3E4A2D"/>' +
+    '<path d="M60 140 V250" stroke="#7A5A3A" stroke-width="3"/><path d="M60 140 h26 v16 h-26Z" fill="#6F7A4E"/>' + HILL('#6F7A4E') + LBANK('#6F7A4E') +
+    '<g transform="translate(34 300)"><path d="M-16 14 L16 6 M-16 6 L16 14" stroke="#7A5A3A" stroke-width="5" stroke-linecap="round"/><path class="flick" d="M0 8 q-12 -10 -2 -30 q4 12 8 8 q6 10 -6 22Z" fill="#F28C28"/><path class="flick" d="M0 8 q-5 -6 0 -16 q4 8 0 16Z" fill="#F5C443"/></g>' },
+  arcade: { ...LANDS.arcade, name: 'gamer room', art:
+    // a (messy) gamer's room: a big TV with a game on it, a beanbag, chips + cola everywhere, posters + an LED strip
+    '<rect x="0" y="0" width="320" height="345" fill="#2E2448"/><path d="M0 92 H320" stroke="#C2408F" stroke-width="3" opacity=".8"/><path d="M0 92 H320" stroke="#C2408F" stroke-width="9" opacity=".25"/>' +
+    '<rect x="8" y="120" width="44" height="58" rx="3" fill="#5B9BD5" transform="rotate(-4 30 150)"/><path d="M16 164 l10 -18 8 10 6 -8 8 16Z" fill="#fff" transform="rotate(-4 30 150)"/><rect x="262" y="110" width="48" height="36" rx="3" fill="#F5C443"/><text x="286" y="133" font-size="11" font-weight="800" text-anchor="middle" fill="#1C2024" font-family="Fredoka, sans-serif">GG!</text>' +
+    '<rect x="248" y="178" width="72" height="50" rx="4" fill="#111"/><rect x="252" y="182" width="64" height="40" fill="#30A46C"/><path d="M252 210 h64 v12 h-64Z" fill="#236225"/><rect x="270" y="196" width="8" height="8" fill="#F5C443"/><rect x="292" y="190" width="10" height="14" fill="#E5484D"/><path d="M276 228 h16 l4 10 h-24Z" fill="#111"/>' +
+    '<rect x="240" y="238" width="85" height="10" fill="#6B4A32"/>' + HILL('#4A3B6B') + '<rect x="0" y="345" width="320" height="105" fill="#4A3B6B" opacity="0"/>' +
+    '<path d="M-5 330 q10 -40 46 -36 q30 6 30 44 q-36 14 -76 -8Z" fill="#E5484D"/><path d="M8 310 q16 -10 30 0" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/>' +
+    '<g transform="translate(64 360) rotate(-20)"><path d="M0 0 h18 l-2 24 h-14Z" fill="#E5484D"/><rect x="2" y="6" width="14" height="6" fill="#fff"/></g><g transform="translate(16 388) rotate(70)"><rect width="10" height="18" rx="3" fill="#E5484D"/><rect y="5" width="10" height="4" fill="#fff"/></g>' +
+    '<g transform="translate(290 360) rotate(15)"><path d="M0 0 h20 l-3 26 h-14Z" fill="#F5C443"/><text x="10" y="17" font-size="7" font-weight="800" text-anchor="middle" fill="#E5484D" font-family="Fredoka, sans-serif">chips</text></g>' +
+    [[100, 420], [210, 430], [40, 430], [250, 408]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#E8B04A"/><circle cx="${x + 6}" cy="${y + 2}" r="2.4" fill="#E8B04A"/>`).join('') },
+  studio: { ...LANDS.studio, art:
+    // no paint blob on the left any more: framed paintings on the wall (a little landscape, like the other homes), an easel on the bank
+    '<rect x="6" y="140" width="52" height="40" rx="2" fill="#fff" stroke="#8B5A2B" stroke-width="4"/><path d="M10 176 l14 -16 10 9 8 -6 14 13Z" fill="#6C8F5A"/><circle cx="46" cy="152" r="5" fill="#F5C443"/>' +
+    '<rect x="14" y="200" width="36" height="46" rx="2" fill="#BFE4F7" stroke="#8B5A2B" stroke-width="4"/><circle cx="32" cy="224" r="10" fill="#FF9E7A"/>' +
+    BANK('#D9C8A8') + '<path d="M262 318 L282 196 L302 318 M282 196 V318" stroke="#8B5A2B" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="254" y="210" width="56" height="46" fill="#fff" stroke="#3E2A1E" stroke-width="2"/>' +
+    '<rect x="256" y="212" width="52" height="24" fill="#9ED3F2"/><path d="M256 248 q14 -14 26 -4 q12 -10 26 0 v8 h-52Z" fill="#7C9A55"/><circle cx="296" cy="222" r="5" fill="#FFE08A"/>' +
+    HILL('#D9C8A8') + '<g transform="translate(22 360)"><rect x="-8" y="0" width="16" height="16" rx="3" fill="#5B9BD5"/><rect x="12" y="4" width="14" height="12" rx="3" fill="#E5484D"/><path d="M-12 -2 l4 -22" stroke="#8B5A2B" stroke-width="3"/></g>' },
+  forest: { ...LANDS.forest, art:
+    // a whole tree line behind capi so the middle is forest too, big pines on both edges
+    [30, 70, 110, 150, 190, 230, 270, 310].map((x, i) => pine(x, 348, 90 + (i % 3) * 18, '#9DAE8A')).join('') +
+    pine(40, 384, 230, '#6D7E5C') + BANK('#6D7E5C') + pine(292, 330, 150, '#7E8F6B') + HILL('#6D7E5C') + tuft(70, 388, '#5B6B4C') },
+  raceway: { ...LANDS.raceway, art:
+    // the 6 tyres are gone; a finish gantry with a checkered banner, flags, the grey track
+    '<path d="M20 330 V110 M300 316 V110" stroke="#3E4650" stroke-width="6"/><rect x="20" y="104" width="280" height="24" fill="#fff"/>' + Array.from({ length: 28 }, (_, i) => `<rect x="${20 + i * 10}" y="${104 + (i % 2) * 12}" width="10" height="12" fill="#1C2024"/>`).join('') +
+    BANK('#6C8F5A') + HILL('#6E7378') + '<path d="M-5 410 Q160 380 325 410" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 12"/>' +
+    '<g class="sway" style="transform-origin:276px 314px"><path d="M276 314 V250" stroke="#3E4650" stroke-width="3"/><path d="M276 250 h24 v16 h-24Z" fill="#E5484D"/></g>' },
+  gym: { ...LANDS.gym, art:
+    // a real gym corner on the left: a weight rack with plates, a dumbbell rack, a kettlebell; pull-up bar on the bank
+    '<rect x="0" y="210" width="70" height="8" fill="#3E4650"/><rect x="0" y="270" width="70" height="8" fill="#3E4650"/><path d="M6 210 V384 M64 210 V384" stroke="#3E4650" stroke-width="5"/>' +
+    [[14, 200, 16], [34, 200, 12], [52, 202, 9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2B2F33"/><circle cx="${x}" cy="${y}" r="3" fill="#9AA3AD"/>`).join('') +
+    [18, 38, 56].map((x) => `<rect x="${x - 9}" y="258" width="18" height="6" rx="3" fill="#5B6270"/><rect x="${x - 11}" y="255" width="5" height="12" rx="2" fill="#2B2F33"/><rect x="${x + 6}" y="255" width="5" height="12" rx="2" fill="#2B2F33"/>`).join('') +
+    BANK('#9A7B5A') + '<path d="M262 318 V216 M312 318 V216 M254 220 H320" stroke="#3E4650" stroke-width="7" stroke-linecap="round"/>' + HILL('#9A7B5A') +
+    '<g transform="translate(40 352)"><path d="M-10 -10 q10 -14 20 0" fill="none" stroke="#2B2F33" stroke-width="5"/><circle cx="0" cy="6" r="14" fill="#2B2F33"/></g><rect x="70" y="392" width="60" height="8" rx="4" fill="#3E4650" opacity=".5"/>' },
+  skatepark: { ...LANDS.skatepark, art:
+    // the quarter pipe runs into the ground (no open white bit), graffiti wall on the left
+    '<rect x="-5" y="236" width="74" height="160" fill="#E0E3E6"/><path d="M4 290 q18 -30 36 0 t30 0" stroke="#FF5FA2" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M8 322 h56" stroke="#30A46C" stroke-width="8" stroke-linecap="round"/><path d="M14 260 l10 10 l10 -14" stroke="#5B9BD5" stroke-width="5" fill="none"/>' +
+    '<path d="M222 420 V300 Q270 300 290 220 H330 V420Z" fill="#B5BECA"/><path d="M222 300 Q270 300 290 220" fill="none" stroke="#3E4650" stroke-width="6"/><rect x="286" y="212" width="44" height="8" fill="#3E4650"/>' + HILL('#9AA0A6') },
+  graveyard: { ...LANDS.graveyard, art:
+    // scary: a dead tree, crooked gravestones planted in the ground, a broken fence, bats, fog
+    '<path d="M30 386 Q24 300 34 230 M34 280 Q10 262 0 240 M33 250 Q60 230 72 206 M30 314 Q52 306 66 290" fill="none" stroke="#2B2F33" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M214 410 Q236 290 288 272 L325 268 L325 460 L214 460Z" fill="#4E5A45"/>' + [[252, 246, -8], [288, 240, 6], [312, 250, -4]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y + 30})"><path d="M${x - 11} ${y + 34} V${y + 8} q0 -12 11 -12 q11 0 11 12 V${y + 34}Z" fill="#8A9188"/><path d="M${x - 4} ${y + 10} h8 M${x} ${y + 5} v12" stroke="#5B6270" stroke-width="2"/></g>`).join('') +
+    '<path d="M232 300 V270 M242 296 V264 M232 276 H256" stroke="#2B2F33" stroke-width="3"/>' + HILL('#4E5A45') +
+    '<g class="float"><path d="M90 130 q8 -8 14 0 q6 -8 14 0 q-6 2 -14 8 q-8 -6 -14 -8Z" fill="#1C2024"/></g><g class="float" style="animation-delay:-2s"><path d="M200 108 q6 -6 10 0 q4 -6 10 0 q-4 2 -10 6 q-6 -4 -10 -6Z" fill="#1C2024"/></g>' +
+    '<g class="drift" opacity=".35"><ellipse cx="60" cy="384" rx="70" ry="10" fill="#fff"/><ellipse cx="260" cy="396" rx="80" ry="12" fill="#fff"/></g>' + [[44, 372], [70, 380]].map(([x, y]) => `<path d="M${x - 10} ${y + 16} V${y} q0 -10 10 -10 q10 0 10 10 V${y + 16}Z" fill="#7D847B"/>`).join('') },
+  campus: { ...LANDS.campus, art:
+    // the clock tower stands right in the grass on the bank (no gap), a round tree on the left
+    trunk(34, 280, 384, 14) + blossom(36, 252, 38, '#E58A2B') +
+    '<g><rect x="262" y="180" width="50" height="160" fill="#C8553D"/><path d="M256 182 L287 136 L318 182Z" fill="#6B3A2A"/><circle cx="287" cy="210" r="14" fill="#fff" stroke="#3E2A1E" stroke-width="3"/><path d="M287 210 V201 M287 210 h7" stroke="#3E2A1E" stroke-width="2.5" stroke-linecap="round"/>' +
+    [[270, 240], [294, 240], [270, 272], [294, 272]].map(([x, y]) => `<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="#FDF2DE"/>`).join('') + '</g>' + BANK('#7C9A55') + HILL('#7C9A55') },
+  runway: { ...LANDS.runway, art:
+    // the plane flies up top (not behind capi), the control tower stands ON the runway strip
+    '<g class="drift"><g transform="translate(40 120)"><path d="M0 10 h70 q10 0 10 6 q0 6 -10 6 h-70 l-8 -6Z" fill="#fff" stroke="#9AA3AD" stroke-width="1.5"/><path d="M30 10 l14 -18 h8 l-6 18Z M30 22 l12 14 h8 l-6 -14Z M2 10 l-4 -12 h7 l7 12Z" fill="#E5484D"/>' +
+    [44, 52, 60].map((x) => `<circle cx="${x}" cy="15" r="2" fill="#5BA7E0"/>`).join('') + '</g></g>' +
+    BANK('#7A8088') + '<rect x="274" y="186" width="26" height="140" fill="#B5BECA"/><path d="M262 186 h50 l-6 -30 h-38Z" fill="#5BA7E0"/><rect x="266" y="150" width="42" height="8" fill="#3E4650"/><path d="M287 150 V138" stroke="#3E4650" stroke-width="2"/><circle cx="287" cy="136" r="3" fill="#E5484D"/>' +
+    HILL('#7A8088') + '<path d="M-5 404 Q160 376 325 404" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="18 12"/>' },
+  farm: { ...LANDS.farm, art:
+    // the barn sits ON the bank (it touches the ground now), the windmill on the left
+    '<path d="M40 384 L46 200 H54 L60 384Z" fill="#E9E2D3"/><g class="spin" style="transform-origin:50px 200px"><path d="M50 200 L50 130 M50 200 L110 220 M50 200 L-6 236" stroke="#9AA3AD" stroke-width="6" stroke-linecap="round"/></g><circle cx="50" cy="200" r="6" fill="#5B6270"/>' +
+    BANK('#7C9A55') + '<path d="M246 318 V236 L284 206 L322 236 V318Z" fill="#C8463D"/><path d="M240 240 L284 200 L328 240" fill="none" stroke="#fff" stroke-width="5"/><rect x="268" y="270" width="32" height="48" fill="#fff"/><path d="M268 270 L300 318 M300 270 L268 318" stroke="#C8463D" stroke-width="4"/><rect x="276" y="234" width="16" height="14" fill="#fff"/>' + HILL('#7C9A55') },
+});
+// one matching sky for every land (the doc: "1 sky to match each background"). [css gradient, svg art in a 320 x 390 box]
+const LAND_SKY = {
+  meadow: ['linear-gradient(#A8DBF5, #E9F6FC)', cloud(60, 80, 64) + cloud(250, 60, 56)],
+  forest: ['linear-gradient(#BFDCC8, #EEF6EE)', cloud(70, 70, 60, '#F4FAF4')],
+  mountains: ['linear-gradient(#8EC5EE, #E3F2FB)', cloud(80, 70, 66) + cloud(230, 110, 50)],
+  snowy: ['linear-gradient(#C9D8E6, #F1F5F9)', stars([[40, 60, 2], [120, 100, 2.2], [200, 50, 1.8], [280, 120, 2], [60, 170, 1.6], [250, 200, 2]])],
+  desert: ['linear-gradient(#FFB36B, #FFE6B8)', '<circle cx="250" cy="110" r="34" fill="#FFF1C2"/>'],
+  beach: ['linear-gradient(#6EC6F0, #DFF4FD)', '<circle cx="260" cy="90" r="30" fill="#FFE08A"/>' + cloud(70, 80, 60)],
+  moon: ['linear-gradient(#0E1030, #2A1E5C)', stars([[30, 60, 1.6], [90, 120, 1.2], [150, 40, 1.4], [200, 150, 1.1], [40, 220, 1.3], [120, 200, 1], [180, 90, 1.5], [300, 60, 1.2]])],
+  autumn: ['linear-gradient(#FFC98B, #FFF0D6)', cloud(80, 70, 60, '#FFF6E8') + cloud(240, 100, 50, '#FFF6E8')],
+  cherry: ['linear-gradient(#FBD3E3, #FFF3F8)', cloud(90, 80, 60, '#FFFFFF')],
+  lake: ['linear-gradient(#9ED3F2, #E9F6FC)', cloud(70, 70, 64) + cloud(240, 100, 56)],
+  farm: ['linear-gradient(#9ED3F2, #F1FAFF)', '<circle cx="250" cy="80" r="28" fill="#FFE08A"/>' + cloud(90, 90, 60)],
+  city: ['linear-gradient(#18234A, #4A4E8A)', stars([[40, 60, 1.4], [160, 40, 1.2], [280, 80, 1.5], [220, 130, 1]]) + '<circle cx="170" cy="70" r="18" fill="#FDF2DE"/>'],
+  volcano: ['linear-gradient(#5A2E2A, #C2653A)', [0, 1].map((i) => `<circle class="drift" cx="${80 + i * 140}" cy="${80 + i * 30}" r="${30 - i * 6}" fill="#6B5A4E" opacity=".45"/>`).join('')],
+  candy: ['linear-gradient(#F8B9D8, #D9E2FF)', cloud(80, 75, 72, '#FFE3F1') + cloud(250, 60, 58, '#FFE3F1')],
+  dojo: ['linear-gradient(#FFC9A8, #FFF0DE)', '<circle cx="160" cy="70" r="30" fill="#F2652B" opacity=".75"/><path d="M-5 200 L60 150 L110 190 L170 140 L240 190 L325 150 L325 220 L-5 220Z" fill="#E8B8A0" opacity=".6"/>'],
+  sushibar: ['linear-gradient(#F7C6D9, #FDE2C4)', '<circle class="sunp" cx="70" cy="280" r="40" fill="#FFD9A0"/>'],
+  garden: ['linear-gradient(#B8E2F8, #F2FAFF)', cloud(80, 70, 60) + cloud(250, 100, 52)],
+  castle: ['linear-gradient(#3B2A6E, #A57BC7)', stars([[40, 60, 1.6], [120, 30, 1.4], [160, 110, 1.2], [230, 50, 1.6], [290, 30, 1.3]]) + '<circle cx="80" cy="80" r="20" fill="#FDF2DE"/>'],
+  ship: ['linear-gradient(#FF9E7A, #FDE7C4)', '<circle class="sunp" cx="250" cy="225" r="44" fill="#FFE08A"/>'],
+  arcade: ['linear-gradient(#2E2448, #2E2448)', ''],
+  camp: ['linear-gradient(#E8A87C, #FBE3C8)', '<circle cx="250" cy="150" r="30" fill="#FFD08A" opacity=".8"/>'],
+  workshop: ['linear-gradient(#7E93A8, #D3DDE6)', ''],
+  lab: ['linear-gradient(#123A4A, #2F7A8A)', stars([[40, 60, 1.3], [200, 40, 1.2], [280, 90, 1.4]])],
+  jungle: ['linear-gradient(#BFE6A8, #F1FAE6)', '<circle cx="250" cy="70" r="26" fill="#FFF1A8"/>'],
+  studio: ['linear-gradient(#F6E7CF, #FBF3E6)', ''],
+  skatepark: ['linear-gradient(#FF9E7A, #FFD9A8)', '<circle class="sunp" cx="60" cy="230" r="36" fill="#FFE08A"/>'],
+  gym: ['linear-gradient(#FFE0A8, #FFF6E0)', '<circle cx="250" cy="80" r="26" fill="#FFD08A"/>'],
+  court: ['linear-gradient(#FF9E7A, #FFC98B 60%, #FDE7C4)', '<circle class="sunp" cx="60" cy="240" r="36" fill="#FFE08A"/>'],
+  pool: ['linear-gradient(#5EC0F0, #DFF4FD)', '<circle cx="260" cy="80" r="28" fill="#FFE08A"/>' + cloud(80, 90, 56)],
+  track: ['linear-gradient(#F7C6D9, #FDE2C4)', '<circle class="sunp" cx="70" cy="280" r="40" fill="#FFD9A0"/>'],
+  raceway: ['linear-gradient(#7FC3F0, #E6F5FF)', cloud(70, 60, 56) + cloud(260, 80, 50)],
+  graveyard: ['linear-gradient(#1E1A30, #4A3E66)', '<circle cx="250" cy="80" r="34" fill="#E8E2C8"/><circle cx="262" cy="74" r="30" fill="#2A2342" opacity=".25"/>' + stars([[40, 50, 1.2], [140, 40, 1], [190, 100, 1.2]])],
+  campus: ['linear-gradient(#FFD9A0, #FFF0D6)', cloud(80, 70, 60, '#FFF6E8')],
+  runway: ['linear-gradient(#7FC3F0, #D8F0FF)', cloud(200, 70, 60) + cloud(300, 120, 50)],
+};
+BGS.match = { name: 'matching sky', price: 0, sky: 'linear-gradient(#A8DBF5, #E9F6FC)', art: '' };
+// the sky to paint: "matching sky" takes the land's own sky
+const skyOf = (bg, land) => bg === 'match' ? (LAND_SKY[land] ? { sky: LAND_SKY[land][0], art: LAND_SKY[land][1] } : BGS.sky) : BGS[bg];
 // which home matches which capi
-const OUTFIT_HOME = { default: ['day', 'meadow'], chef: ['dawn', 'sushibar'], astronaut: ['galaxy', 'moon'], beekeeper: ['sky', 'garden'], samurai: ['sunset', 'dojo'],
-  wizard: ['aurora', 'castle'], pirate: ['sunset', 'ship'], gamer: ['neon', 'arcade'], soldier: ['storm', 'camp'], duck: ['sky', 'lake'], banana: ['sky', 'jungle'],
-  robot: ['neon', 'workshop'], scientist: ['night', 'lab'], punk: ['neon', 'skatepark'], artist: ['rainbow', 'studio'], boxer: ['night', 'gym'], basketball: ['sunset', 'court'],
-  snowboarder: ['snowfall', 'snowy'], swimmer: ['sky', 'pool'], runner: ['dawn', 'track'], yoga: ['dawn', 'cherry'], bodybuilder: ['day', 'gym'], surfer: ['sky', 'beach'],
-  racer: ['sunset', 'raceway'], dino: ['storm', 'volcano'], superhero: ['night', 'city'], ninja: ['night', 'dojo'], frog: ['balloons', 'lake'], ghost: ['spooky', 'graveyard'],
-  santa: ['snowfall', 'snowy'], professor: ['autumn', 'campus'], detective: ['storm', 'city'], pilot: ['cloudtop', 'runway'] };
+const OUTFIT_HOME = { default: ['match', 'meadow'], chef: ['match', 'sushibar'], astronaut: ['match', 'moon'], beekeeper: ['match', 'garden'], samurai: ['match', 'dojo'],
+  wizard: ['match', 'castle'], pirate: ['match', 'ship'], gamer: ['match', 'arcade'], soldier: ['match', 'camp'], duck: ['match', 'lake'], banana: ['match', 'jungle'],
+  robot: ['match', 'workshop'], scientist: ['match', 'lab'], punk: ['match', 'skatepark'], artist: ['match', 'studio'], boxer: ['match', 'gym'], basketball: ['match', 'court'],
+  snowboarder: ['match', 'snowy'], swimmer: ['match', 'pool'], runner: ['match', 'track'], yoga: ['match', 'cherry'], bodybuilder: ['match', 'gym'], surfer: ['match', 'beach'],
+  racer: ['match', 'raceway'], dino: ['match', 'volcano'], superhero: ['match', 'city'], ninja: ['match', 'dojo'], frog: ['match', 'lake'], ghost: ['match', 'graveyard'],
+  santa: ['match', 'snowy'], professor: ['match', 'campus'], detective: ['match', 'city'], pilot: ['match', 'runway'] };
 const landSVG = (key) => `<svg viewBox="0 0 320 450" preserveAspectRatio="none" aria-hidden="true">${LANDS[key].art}</svg>`;
-const sceneSVG = (key) => `<svg viewBox="0 0 320 390" preserveAspectRatio="none" aria-hidden="true">${BGS[key].art}</svg>`;
+const sceneSVG = (key, land = look.land) => `<svg viewBox="0 0 320 390" preserveAspectRatio="none" aria-hidden="true">${skyOf(key, land).art}</svg>`;
 const HEARTS = { red: '#E5484D', pink: '#FF7EB6', gold: '#F5C443', green: '#30A46C', blue: '#5B9BD5' };
 const HEART_PRICE = { red: 0, pink: 50, gold: 80, green: 50, blue: 50 };
 // the coloured under-glow under every box and button
@@ -2145,9 +2340,10 @@ const SCROLLS = { white: ['#FFFFFF', 0], green: ['#30A46C', 30], blue: ['#5B9BD5
 // fill bars: [full, half, low] colours, the time bar changes as your time runs out
 const FILLS = { traffic: [['#30A46C', '#F5C443', '#E5484D'], 0, 'traffic light'] };
 const applyGlow = () => { document.documentElement.style.setProperty('--glow', GLOWS[look.glow][0]); document.documentElement.style.setProperty('--scroll', SCROLLS[look.scroll][0]); };
-let look = { bg: 'day', land: 'meadow', hearts: 'red', glow: 'green', scroll: 'white', fill: 'traffic' };
+let look = { bg: 'match', land: 'meadow', hearts: 'red', glow: 'green', scroll: 'white', fill: 'traffic' };
 try { look = { ...look, ...JSON.parse(localStorage.getItem('hs-home') || '{}') }; } catch (e) {}
-if (!BGS[look.bg]) look.bg = 'day';
+if (!BGS[look.bg]) look.bg = 'match';
+if (look.bg === 'day' && !look.skyMig) { look.bg = 'match'; look.skyMig = 1; }   // 2026-12-26: the plain cream sky becomes each home's own matching sky (doc)
 if (!LANDS[look.land]) look.land = 'meadow';
 if (!GLOWS[look.glow]) look.glow = 'green';
 if (!SCROLLS[look.scroll]) look.scroll = 'white';
@@ -3694,7 +3890,7 @@ function matchInfo() {
 const matchWho = () => equipped === 'default' ? 'capi' : equipped;
 function matchCard() {
   const m = matchInfo(), who = matchWho();
-  return `<div class="set-card match"><div class="mthumb" style="background:${BGS[m.bg].sky};background-color:${LANDS[m.land].ground}"><div class="scene">${sceneSVG(m.bg)}</div><div class="scene">${landSVG(m.land)}</div><img src="img/outfits/${equipped}.webp" alt=""></div>
+  return `<div class="set-card match"><div class="mthumb" style="background:${skyOf(m.bg, m.land).sky};background-color:${LANDS[m.land].ground}"><div class="scene">${sceneSVG(m.bg, m.land)}</div><div class="scene">${landSVG(m.land)}</div><img src="img/outfits/${equipped}.webp" alt=""></div>
     <div><b>${who}'s home</b><small>${lookName('bg', m.bg)} + ${LANDS[m.land].name}</small>
     ${m.on ? '<span class="done">✓ matched!</span>' : `<button type="button" class="mbtn go">${m.cost ? `match it · ${m.cost} coins` : 'match it'}</button>`}</div></div>`;
 }
@@ -3715,7 +3911,7 @@ function buildCustomize(screen) {
   const wrap = document.createElement('div');
   wrap.className = 'set cust';
   wrap.style.setProperty('--k', k);
-  const preview = `<div class="cprev" style="background:${BGS[look.bg].sky};background-color:${LANDS[look.land].ground}"><div class="scene sky">${sceneSVG(look.bg)}</div><div class="scene land">${landSVG(look.land)}</div>
+  const preview = `<div class="cprev" style="background:${skyOf(look.bg, look.land).sky};background-color:${LANDS[look.land].ground}"><div class="scene sky">${sceneSVG(look.bg)}</div><div class="scene land">${landSVG(look.land)}</div>
       <img class="cp-fg" src="img/home_ui.webp" alt=""><img class="cp-gear" src="img/capi/home-gear.webp" alt=""><span class="cp-capi"></span>
       <div class="cp-hearts">${heartSVG(HEARTS[look.hearts]).repeat(4)}</div></div>`;
   wrap.innerHTML = `
@@ -7400,7 +7596,7 @@ function render(dir) {
     };
     const pic = content.querySelector('img');                        // sky-free picture, the sky is painted behind it
     pic.src = 'img/home_ui.webp';
-    Object.assign(content.style, { background: BGS[look.bg].sky, backgroundSize: `100% ${390 * k}px`, backgroundRepeat: 'no-repeat' });
+    Object.assign(content.style, { background: skyOf(look.bg, look.land).sky, backgroundSize: `100% ${390 * k}px`, backgroundRepeat: 'no-repeat' });
     content.style.backgroundColor = LANDS[look.land].ground;
     const art = document.createElement('div');
     art.className = 'scene'; art.innerHTML = sceneSVG(look.bg);
@@ -7810,7 +8006,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261226132944';
+window.BUILD = '20261226133856';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
