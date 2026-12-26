@@ -53,6 +53,8 @@
   .set-card .arrow { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 800; color: #30A46C; font-size: calc(15px * var(--k, 1)); }
   .hl-ic.pro-ic { background: #FFF4CC; } .hl-ic.pro-ic svg, .hl-ic.pro-ic .ic-img { width: 80%; height: auto; margin: auto; }
   .chips { display: flex; flex-wrap: wrap; gap: calc(8px * var(--k)); }
+  .chips.units { display: grid; grid-template-columns: 1fr; gap: calc(10px * var(--k)); }   /* 2026-12-26: fill the card, no empty space */
+  .chips.units .chip { font: 600 calc(19px * var(--k)) Fredoka, Inter, sans-serif; padding: calc(12px * var(--k)) calc(14px * var(--k)); text-align: left; }
   .chips.four { display: grid; grid-template-columns: repeat(4, 1fr); }
   .chips.four .chip { padding-inline: 0; font-size: calc(13px * var(--k)); }
   .chips.four { gap: calc(6px * var(--k)); }
@@ -60,9 +62,10 @@
     border-radius: calc(10px * var(--k)); padding: calc(6px * var(--k)) calc(10px * var(--k)); box-shadow: 0 calc(3px * var(--k)) 0 var(--glow, #236225); cursor: pointer; }
   .chip.on { background: #30A46C; color: #fff; }
   .tog { width: calc(58px * var(--k)); height: calc(32px * var(--k)); border-radius: 999px; border: calc(1.2px * var(--k)) solid #1C2024; background: #fff; position: relative;
-    box-shadow: 0 calc(3px * var(--k)) 0 var(--glow, #236225); cursor: pointer; padding: 0; transition: background .2s; flex: none; }
+    box-shadow: 0 calc(3px * var(--k)) 0 var(--glow, #236225); cursor: pointer; padding: 0; transition: background .25s; flex: none; }
+  .tog:active i { width: calc(29px * var(--k)); } .tog.on:active i { transform: translateX(calc(21px * var(--k))); }
   .tog i { position: absolute; top: calc(3px * var(--k)); left: calc(3px * var(--k)); width: calc(24px * var(--k)); height: calc(24px * var(--k)); border-radius: 50%;
-    background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; box-sizing: border-box; transition: transform .2s; }
+    background: #fff; border: calc(1.2px * var(--k)) solid #1C2024; box-sizing: border-box; transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
   .tog.on { background: #30A46C; }
   .tog.on i { transform: translateX(calc(26px * var(--k))); }
   .streak .hero { justify-items: center; text-align: center; gap: calc(2px * var(--k)); padding-block: calc(14px * var(--k)); }
@@ -263,6 +266,74 @@
   .set-card.logout { font: 700 calc(19px * var(--k)) Inter, -apple-system, sans-serif; color: #C62828; text-align: center; cursor: pointer; }
   .set button:focus-visible { outline: 3px solid #FDF2DE; outline-offset: 2px; }
   .set.shop { gap: calc(12px * var(--k)); }
+  /* 2026-12-26 side quests: waits, my stuff, names, build age, filming */
+  .q-card.q-wait { opacity: .62; } .q-card.q-wait small { color: #8a5a00; }
+  .q-card.nope, .set-card.nope { animation: nope .35s; }
+  .set-card.q-stuff { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(10px * var(--k)); font: inherit; color: #1C2024; text-align: left; cursor: pointer; background: linear-gradient(160deg, #fff 55%, #FFF0F5); }
+  .q-stuff .q-txt b { font: 600 calc(22px * var(--k)) Fredoka, sans-serif; display: block; } .q-stuff .q-txt small { font: 500 calc(13px * var(--k)) Fredoka, sans-serif; color: #4b5446; }
+  .q-stuff-pics { display: flex; font-size: calc(34px * var(--k)); } .q-stuff-pics img { width: calc(44px * var(--k)); height: calc(44px * var(--k)); object-fit: cover; border-radius: calc(9px * var(--k)); border: 1.5px solid #1C2024; margin-left: calc(-12px * var(--k)); background: #fff; transform: rotate(-4deg); }
+  .q-stuff-pics img:nth-child(2) { transform: rotate(3deg); } .q-stuff-pics img:first-child { margin-left: 0; }
+  .qn-in { font: 600 calc(19px * var(--k)) Fredoka, sans-serif; color: #1C2024; width: 100%; box-sizing: border-box; padding: calc(12px * var(--k)) calc(14px * var(--k)); margin: calc(6px * var(--k)) 0 0; }
+  .qn-msg { min-height: 1.3em; color: #B42318 !important; }
+  .qage-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(6px * var(--k)); margin-top: calc(6px * var(--k)); }
+  .qage-grid .chip { display: grid; justify-items: center; padding: calc(6px * var(--k)) 0; font: 600 calc(15px * var(--k)) Fredoka, sans-serif; }
+  .qage-grid .chip small { font-size: calc(10.5px * var(--k)); font-weight: 600; color: #5B6355; }
+  .film-rec { position: absolute; z-index: 70; top: 40%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: calc(10px * var(--k)); background: rgba(28, 32, 36, .78); color: #fff; border-radius: 999px; padding: calc(10px * var(--k)) calc(22px * var(--k)); font: 600 calc(30px * var(--k)) Fredoka, sans-serif; }
+  .film-rec i { width: calc(16px * var(--k)); height: calc(16px * var(--k)); border-radius: 50%; background: #E5484D; animation: recB 1s infinite; } @keyframes recB { 50% { opacity: .2; } }
+  .set-card.q-saved { font: 600 calc(17px * var(--k)) Fredoka, sans-serif; color: #1C2024; cursor: pointer; text-align: center; }
+  .set.stuff { gap: calc(12px * var(--k)); }
+  .stuff-tabs { display: flex; gap: calc(6px * var(--k)); overflow-x: auto; padding-bottom: calc(4px * var(--k)); scrollbar-width: none; } .stuff-tabs .chip { flex: none; font-family: Fredoka, sans-serif; }
+  .stuff-sum { margin: 0; text-align: center; font: 600 calc(14px * var(--k)) Fredoka, sans-serif; color: #FDF2DE; }
+  .stuff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--k)); }
+  .set-card.stuff-it { display: grid; gap: calc(3px * var(--k)); padding: calc(6px * var(--k)) calc(6px * var(--k)) calc(8px * var(--k)); font: inherit; color: #1C2024; text-align: left; cursor: pointer; min-width: 0; position: relative; }
+  .stuff-it > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc(10px * var(--k)); border: 1.2px solid #1C2024; display: block; }
+  .stuff-it b { font: 600 calc(14px * var(--k))/1.15 Fredoka, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 calc(3px * var(--k)); }
+  .stuff-it small { font: 500 calc(11.5px * var(--k)) Fredoka, sans-serif; color: #5B6355; padding: 0 calc(3px * var(--k)); }
+  .stuff-it em { position: absolute; top: calc(12px * var(--k)); right: calc(12px * var(--k)); display: flex; align-items: center; gap: 2px; font: 600 calc(13px * var(--k)) Fredoka, sans-serif; font-style: normal; background: #fff; border: 1.2px solid #1C2024; border-radius: 999px; padding: 1px calc(7px * var(--k)); }
+  .stuff-it em img { width: calc(14px * var(--k)); }
+  .stuff-empty { display: grid; justify-items: center; gap: calc(6px * var(--k)); text-align: center; padding: calc(18px * var(--k)); } .stuff-empty img { width: calc(120px * var(--k)); }
+  .stuff-empty b { font: 600 calc(22px * var(--k)) Fredoka, sans-serif; } .stuff-empty span { font: 500 calc(14px * var(--k))/1.35 Fredoka, sans-serif; color: #4b5446; }
+  .stuff-big img { width: 100%; border-radius: calc(12px * var(--k)); border: 1.5px solid #1C2024; display: block; }
+  /* 2026-12-26 achievements: big medals filling their cards, 3 a row */
+  .set.achv { gap: calc(12px * var(--k)); }
+  .ac-sum { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(4px * var(--k)) calc(14px * var(--k)); padding: calc(12px * var(--k)) calc(16px * var(--k)); }
+  .ac-sum b { font: 600 calc(36px * var(--k))/1 Fredoka, Inter, sans-serif; grid-row: span 2; } .ac-sum b small { font-size: .5em; color: #5B6355; }
+  .ac-sum span { font: 500 calc(14px * var(--k))/1.25 Fredoka, Inter, sans-serif; color: #3d4538; }
+  .ac-sbar, .ac-bar { display: block; height: calc(9px * var(--k)); border: 1.5px solid #1C2024; border-radius: 999px; background: #EEF3EA; overflow: hidden; }
+  .ac-sbar u, .ac-bar u { display: block; height: 100%; background: #30A46C; border-radius: 999px; }
+  .ac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(10px * var(--k)); }
+  .set-card.ac-card { display: grid; justify-items: center; gap: calc(5px * var(--k)); padding: calc(6px * var(--k)) calc(6px * var(--k)) calc(9px * var(--k)); font: inherit; color: #1C2024; cursor: pointer; min-width: 0; }
+  .ac-card:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
+  .ac-medal { position: relative; width: 100%; aspect-ratio: 1; display: block; }
+  .ac-medal > img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .ac-card:not(.got):not(.ready) .ac-medal > img { filter: grayscale(.85) brightness(.9); opacity: .8; }
+  .ac-lock { position: absolute; inset: 22%; border-radius: 50%; background: rgba(28, 32, 36, .55); display: grid; place-items: center; } .ac-lock svg { width: 55%; height: 55%; }
+  .ac-name { font: 600 calc(12.5px * var(--k))/1.1 Fredoka, Inter, sans-serif; text-align: center; min-height: 2.2em; display: grid; place-items: center; }
+  .ac-bar { width: 86%; height: calc(7px * var(--k)); }
+  .ac-card small { font: 600 calc(11.5px * var(--k)) Fredoka, Inter, sans-serif; color: #5B6355; }
+  .ac-card.got small { color: #30A46C; } .ac-card.ready { background: linear-gradient(170deg, #fff 50%, #FFF3C4); } .ac-card.ready small { color: #B7791F; }
+  .ac-card.ready .ac-medal > img { animation: acBob 1.6s ease-in-out infinite; } @keyframes acBob { 50% { transform: translateY(-4%) rotate(-3deg); } }
+  .ac-spark { position: absolute; inset: -15%; pointer-events: none; }
+  .ac-toast { position: absolute; z-index: 80; left: 4%; right: 4%; top: calc(54px * var(--k)); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(10px * var(--k)); padding: calc(8px * var(--k)) calc(14px * var(--k)) calc(8px * var(--k)) calc(8px * var(--k));
+    background: #fff; border: 1.5px solid #1C2024; border-radius: calc(18px * var(--k)); box-shadow: 0 calc(5px * var(--k)) 0 #236225; font: inherit; color: #1C2024; text-align: left; animation: acIn .45s cubic-bezier(.2, 1.4, .4, 1); cursor: pointer; }
+  .ac-toast img { width: calc(52px * var(--k)); height: calc(52px * var(--k)); } .ac-toast small { display: block; font: 600 calc(12px * var(--k)) Fredoka, sans-serif; color: #30A46C; }
+  .ac-toast b { font: 600 calc(18px * var(--k)) Fredoka, sans-serif; } .ac-toast em { font: 600 calc(14px * var(--k)) Fredoka, sans-serif; font-style: normal; color: #fff; background: #30A46C; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(5px * var(--k)) calc(10px * var(--k)); }
+  .ac-toast.bye { transition: transform .4s, opacity .4s; transform: translateY(-140%); opacity: 0; }
+  @keyframes acIn { from { transform: translateY(-140%); } }
+  /* 2026-12-26 market pass: one font (Fredoka) and one set of sizes for every row */
+  .shop .deal .name { font: 600 calc(21px * var(--k))/1.1 Fredoka, Inter, sans-serif; }
+  .shop .deal .sub, .shop .fb-sub { font: 500 calc(13px * var(--k))/1.3 Fredoka, Inter, sans-serif; color: #4b5446; }
+  .shop .deal .price b, .shop .fillbuy .price b { font: 600 calc(22px * var(--k))/1 Fredoka, Inter, sans-serif; }
+  .shop .fb-top b { font: 600 calc(22px * var(--k)) Fredoka, Inter, sans-serif; }
+  .shop .mbox { grid-template-columns: auto 1fr auto; background: linear-gradient(160deg, #fff 55%, #FFF6DA); }
+  .mb-ic { width: calc(52px * var(--k)); height: calc(52px * var(--k)); display: block; } .mb-ic svg, .mb-ic img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .sk-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bq-gift { width: calc(110px * var(--k)); margin: calc(4px * var(--k)) auto; } .bq-gift svg, .bq-gift img { width: 100%; display: block; }
+  .shop-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--k)); }
+  .set-card.shop-tile { display: grid; justify-items: center; align-content: center; gap: calc(8px * var(--k)); padding: calc(14px * var(--k)) calc(8px * var(--k)); font: inherit; color: #1C2024; cursor: pointer; }
+  .set-card.shop-tile b { font: 600 calc(19px * var(--k))/1.1 Fredoka, Inter, sans-serif; text-align: center; }
+  .set-card.shop-tile .hl-ic { width: calc(64px * var(--k)); height: calc(64px * var(--k)); border-radius: calc(18px * var(--k)); }
+  .set-card.shop-tile:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
   .set.shop > * { flex-shrink: 0; }
   .shop .bal img, .deal .price img { width: auto; }
   .shop .bal span { white-space: nowrap; }
@@ -660,6 +731,13 @@
   .scene .shoot { opacity: 0; animation: shoot 7s ease-out infinite; }
   @keyframes shoot { 0%, 80% { opacity: 0; transform: translate(0, 0); } 83% { opacity: 1; } 95%, 100% { opacity: 0; transform: translate(160px, 56px); } }
   .scene .gear { animation: spin 9s linear infinite; }
+  .bee-swarm { position: absolute; z-index: 2; pointer-events: none; }
+  .bee-swarm i { position: absolute; left: var(--x); top: var(--y); width: calc(11px * var(--k) * var(--s)); animation: beeFly var(--t) ease-in-out var(--d) infinite alternate; }
+  .bee-swarm i svg { width: 100%; display: block; animation: beeWing .18s steps(2) infinite; }
+  @keyframes beeFly { 0% { transform: translate(0, 0) rotate(-8deg); } 33% { transform: translate(var(--dx), calc(var(--dy) * -1)) rotate(10deg); } 66% { transform: translate(calc(var(--dx) * -.6), var(--dy)) rotate(-12deg); } 100% { transform: translate(calc(var(--dx) * .4), calc(var(--dy) * .5)) rotate(6deg); } }
+  @keyframes beeWing { 50% { transform: translateY(-1px); } }
+  #phone.trick-on .bee-swarm { opacity: 0; }   /* his trick brings its own swarm */
+  @media (prefers-reduced-motion: reduce) { .bee-swarm i, .bee-swarm i svg { animation: none; } }
   .cust .match { display: grid; grid-template-columns: auto 1fr; gap: calc(10px * var(--k)); align-items: center; }
   .cust .match .mthumb { position: relative; width: calc(78px * var(--k)); aspect-ratio: 320 / 450; border: 1.5px solid #1C2024; border-radius: calc(10px * var(--k)); overflow: hidden; }
   .cust .match .mthumb .scene { position: absolute; inset: 0; }
@@ -900,7 +978,7 @@
   .sk-today { display: flex; gap: calc(12px * var(--k)); align-items: center; } .sk-today img { width: calc(40px * var(--k)); height: auto; }
   .sk-today b { display: block; font-size: calc(16px * var(--k)); } .sk-go { background: none; border: 0; padding: calc(4px * var(--k)) 0 0; font: 700 calc(14px * var(--k)) Fredoka, sans-serif; color: #30A46C; cursor: pointer; }
   .sk-case { display: flex; gap: calc(12px * var(--k)); align-items: center; } .sk-case > div:nth-child(2) { flex: 1; } .sk-case b { display: block; font-size: calc(16px * var(--k)); } .sk-case small { font-size: calc(12.5px * var(--k)); opacity: .75; font-weight: 600; }
-  .sk-box { font-size: calc(36px * var(--k)); } .sk-case.ready { background: linear-gradient(135deg, #fff, #EAF7EF); } .sk-case.ready .sk-box { animation: skWob 1.4s ease-in-out infinite; }
+  .sk-box { font-size: calc(36px * var(--k)); width: calc(50px * var(--k)); height: calc(50px * var(--k)); flex: none; } .sk-case.ready { background: linear-gradient(135deg, #fff, #EAF7EF); } .sk-case.ready .sk-box { animation: skWob 1.4s ease-in-out infinite; }
   @keyframes skWob { 0%, 100% { transform: rotate(0) } 15% { transform: rotate(-12deg) scale(1.08) } 30% { transform: rotate(10deg) scale(1.08) } 45% { transform: rotate(0) } }
   .sk-case .mbtn { margin: 0; width: auto; padding-inline: calc(18px * var(--k)); }
   .sk-calh b { font-size: calc(18px * var(--k)); } .sk-stats { display: flex; gap: calc(8px * var(--k)); margin: calc(8px * var(--k)) 0; flex-wrap: wrap; }
@@ -1487,9 +1565,9 @@
   .party-card .mbtn { width: 100%; }
   .rar { font: 800 calc(11px * var(--k)) Inter, sans-serif; text-transform: uppercase; letter-spacing: .05em; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(2px * var(--k)) calc(9px * var(--k)); color: #1C2024; }
   .card-lock.pro-lock { background: rgba(43, 30, 63, .35); }
-  .rar.premium { background: linear-gradient(90deg, #7FD3F7, #C9B6FF); box-shadow: 0 0 0 2px rgba(127, 211, 247, .4); }
+  .rar.premium { background: #D7F1FA; box-shadow: none; }   /* 2026-12-26: soft flat pills, no glow ring */
   .card-lock.pro-lock.premium { background: rgba(30, 50, 80, .35); }
-  .rar.pro { background: linear-gradient(90deg, #F5C443, #FFE08A); box-shadow: 0 0 0 2px rgba(245, 196, 67, .35); }
+  .rar.pro { background: #FFF1C2; box-shadow: none; }
   .rar.common { background: #E6EAE0; } .rar.rare { background: #9ED3F2; } .rar.legendary { background: linear-gradient(90deg, #F5C443, #FF9EC4); }
   .card-rar { position: absolute; z-index: 2; pointer-events: none; font-size: calc(8.5px * var(--k)) !important; padding: calc(1px * var(--k)) calc(6px * var(--k)) !important; }
   .season-tag { position: absolute; z-index: 3; pointer-events: none; transform: translateX(-50%); white-space: nowrap; background: #2B1E3F; color: #fff; border-radius: 999px; font: 700 calc(10px * var(--k)) Inter, sans-serif; padding: calc(3px * var(--k)) calc(8px * var(--k)); }
@@ -1784,7 +1862,7 @@
   <div id="help">
     <b>Health Scroll · admin</b>
     Tap the buttons like the real app. Swipe right (or press ←) to go back.
-    <br><button id="back">← Back</button> <button id="restart">Restart</button> <button id="t-out">Test: time's up</button> <button id="t-skip">Skip to home</button> <button id="t-tut">Tutorial</button> <button id="t-hp">Test: hearts 0</button> <button id="t-hpmax">Max hearts</button> <button id="t-coin0">Test: 0 coins</button> <button id="t-all">Unlock everything</button> <button id="t-note">Test: notification</button> <button id="t-launch">Test: launch screen</button> <button id="t-photo">Test: photo rejected</button> <button id="t-stsync">Sync with Apple now</button> <button id="t-pinreset">Reset settings code</button>
+    <br><button id="back">← Back</button> <button id="restart">Restart</button> <button id="t-out">Test: time's up</button> <button id="t-scroll">Test: scrolling</button> <button id="t-skip">Skip to home</button> <button id="t-tut">Tutorial</button> <button id="t-hp">Test: hearts 0</button> <button id="t-hpmax">Max hearts</button> <button id="t-coin0">Test: 0 coins</button> <button id="t-all">Unlock everything</button> <button id="t-note">Test: notification</button> <button id="t-launch">Test: launch screen</button> <button id="t-photo">Test: photo rejected</button> <button id="t-stsync">Sync with Apple now</button> <button id="t-pinreset">Reset settings code</button>
     <div id="st-status" style="margin-top:12px;font-weight:700"></div>
   </div>
 </div>
@@ -1799,7 +1877,9 @@ const EX_RATE = { 'push ups': [3, 1, 'rep'], 'sit ups': [1, 1, 'rep'], plank: [6
   'high knees': [10, 30, 'sec'], lunges: [3, 1, 'rep'], 'jump squats': [2, 1, 'rep'], burpees: [4, 1, 'rep'], 'star jumps': [1, 1, 'rep'],
   uppercuts: [5, 10, 'punch'], 'reverse lunges': [3, 1, 'rep'], 'shadow boxing': [3, 10, 'punch'],
   // 2026-12-26: 6 new moves, each counted by the camera counter of a move it's built like
-  'knee push ups': [2, 1, 'rep'], 'wide push ups': [3, 1, 'rep'], 'side plank': [6, 30, 'sec'], crunches: [1, 1, 'rep'], 'pulse squats': [1, 1, 'rep'], hooks: [5, 10, 'punch'] };
+  'knee push ups': [2, 1, 'rep'], 'wide push ups': [3, 1, 'rep'], 'side plank': [6, 30, 'sec'], crunches: [1, 1, 'rep'], 'pulse squats': [1, 1, 'rep'], hooks: [5, 10, 'punch'],
+  // 2026-12-26 (doc 3: "add a lot more exercises"): 5 more, same idea
+  'sumo squats': [2, 1, 'rep'], 'diamond push ups': [4, 1, 'rep'], 'jab cross': [4, 10, 'punch'], 'split squats': [3, 1, 'rep'], 'bicycle crunches': [2, 1, 'rep'] };
 const exRate = (n = window.exercise) => EX_RATE[n] || [1, 1, 'rep'];
 const secEx = (n = window.exercise) => exRate(n)[2] === 'sec';
 const exCoins = (n, units) => { const [c, per] = exRate(n); return Math.floor((units || 0) * c / per); };
@@ -1830,7 +1910,7 @@ const S = {
     tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset'], [16, 516, 290, 64, 'Report a bug', 'bugrep']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -1887,8 +1967,9 @@ const S = {
   visit: { ui: 'visit', tabbar: true },
   timesup: { ui: 'timesup', tabbar: true },
   customize: { ui: 'customize', tabbar: true },
-  achievements: { img: 'achievements', h: 910, tabbar: true, taps: [] },
-  closet: { img: 'closet', h: 5637, tabbar: true, taps: [] },
+  achievements: { ui: 'achv', tabbar: true },
+  mystuff: { ui: 'mystuff', tabbar: true },   // 2026-12-26: every quest photo with its name, date + coins, by section   // 2026-12-26 doc: live screen, big medals that fill their buttons, 3 a row (was the drawn picture)
+  closet: { img: 'closet', h: 5398, tabbar: true, taps: [] },
 };
 
 const DEMO = { email: 'healthscroll@gmail.com', password: 'healthscroll1234#' }; // the account drawn in the designs
@@ -1947,6 +2028,9 @@ const ACTIONS = {
 const OUTFITS = {"front": [12.67, 358.0, 271.67], "place": {"default": [64.0, 126.33, 186.0], "chef": [65.28, 126.33, 183.44], "astronaut": [70.39, 126.33, 173.21], "beekeeper": [67.63, 126.33, 178.75], "samurai": [74.0, 126.33, 166.01], "wizard": [71.88, 126.33, 170.23], "pirate": [69.75, 126.33, 174.5], "gamer": [68.0, 126.33, 178.0], "soldier": [64.62, 126.33, 184.77], "duck": [75.82, 126.33, 162.36], "banana": [67.66, 126.33, 178.67], "robot": [78.04, 126.33, 157.92], "scientist": [60.79, 126.33, 192.41], "punk": [64.32, 126.33, 185.36], "artist": [56.8, 126.33, 200.41], "boxer": [65.35, 126.33, 183.29], "basketball": [67.92, 126.33, 178.15], "snowboarder": [71.47, 126.33, 171.07], "swimmer": [73.7, 126.33, 166.6], "runner": [72.16, 126.33, 169.68], "yoga": [67.88, 126.33, 178.24], "bodybuilder": [71.01, 126.33, 171.98], "surfer": [67.24, 126.33, 179.53], "racer": [68.58, 126.33, 176.85], "dino": [75.63, 126.33, 162.74], "superhero": [72.69, 126.33, 168.61], "ninja": [72.5, 126.33, 169.0], "frog": [75.34, 126.33, 163.31], "ghost": [66.6, 126.33, 180.79], "santa": [72.79, 126.33, 168.42], "professor": [62.3, 126.33, 189.4], "detective": [64.48, 126.33, 185.05], "pilot": [64.1, 126.33, 185.79], "firefighter": [75.85, 126.33, 162.29], "soccer": [62.38, 126.33, 189.23], "knight": [62.06, 126.33, 189.89], "cowboy": [74.96, 126.33, 164.07], "doctor": [58.38, 126.33, 197.25], "viking": [55.71, 126.33, 202.58], "shark": [55.22, 126.33, 203.57], "dj": [57.03, 126.33, 199.94], "king": [59.56, 126.33, 194.89], "tennis": [57.19, 126.33, 199.63], "unicorn": [61.22, 126.33, 191.56], "farmer": [64.97, 126.33, 184.06], "explorer": [61.5, 126.33, 191.0], "hockey": [54.5, 146.41, 205], "elf": [65.62, 126.33, 182.77], "panda": [65.88, 126.33, 182.24], "mermaid": [54.5, 149.13, 205], "rockstar": [54.5, 154.28, 205], "skater": [54.5, 138.94, 205], "baseball": [59.69, 126.33, 194.62], "fairy": [54.5, 188.71, 205], "dragon": [54.5, 150.67, 205], "lifeguard": [59.37, 126.33, 195.26], "police": [74.49, 126.33, 165.02]}, "cards": {"chef": [28, 32, 111, 166], "astronaut": [174, 30, 111, 166], "beekeeper": [23, 230, 111, 166], "samurai": [173, 229, 111, 166], "wizard": [24, 432, 111, 148], "pirate": [166, 436, 111, 144], "gamer": [30, 591, 111, 166], "soldier": [171, 593, 111, 166], "duck": [24, 799, 111, 166], "banana": [170, 800, 111, 166], "robot": [23, 982, 111, 166], "scientist": [168, 983, 111, 166], "punk": [16, 1217, 111, 166], "artist": [159, 1215, 111, 166], "boxer": [23, 1417, 111, 166], "basketball": [170, 1417, 111, 166], "snowboarder": [23, 1617, 111, 166], "swimmer": [170, 1617, 111, 166], "runner": [23, 1817, 111, 166], "yoga": [170, 1817, 111, 166], "bodybuilder": [23, 2017, 111, 166], "surfer": [170, 2017, 111, 166], "racer": [23, 2217, 111, 166], "dino": [170, 2217, 111, 166], "superhero": [23, 2417, 111, 166], "ninja": [170, 2417, 111, 166], "frog": [23, 2617, 111, 166], "ghost": [170, 2617, 111, 166], "santa": [23, 2817, 111, 166], "professor": [170, 2817, 111, 166], "detective": [23, 3017, 111, 166], "pilot": [170, 3017, 111, 166], "firefighter": [23, 3217, 111, 166], "soccer": [170, 3217, 111, 166], "knight": [23, 3417, 111, 166], "cowboy": [170, 3417, 111, 166], "doctor": [23, 3617, 111, 166], "viking": [170, 3617, 111, 166], "shark": [23, 3817, 111, 166], "dj": [170, 3817, 111, 166], "king": [23, 4017, 111, 166], "tennis": [170, 4017, 111, 166], "unicorn": [23, 4217, 111, 166], "farmer": [170, 4217, 111, 166], "explorer": [23, 4417, 111, 166], "hockey": [170, 4417, 111, 166], "elf": [23, 4617, 111, 166], "panda": [170, 4617, 111, 166], "mermaid": [23, 4817, 111, 166], "rockstar": [170, 4817, 111, 166], "skater": [23, 5017, 111, 166], "baseball": [170, 5017, 111, 166], "fairy": [23, 5217, 111, 166], "dragon": [170, 5217, 111, 166], "lifeguard": [23, 5417, 111, 166], "police": [170, 5417, 111, 166]}};
 // 2026-12-26 doc: unicorn + farmer are gone from the game
 ['unicorn', 'farmer'].forEach((o) => { delete OUTFITS.place[o]; delete OUTFITS.cards[o]; });
+// 2026-12-26 doc ("equal spacing"): img/closet.jpg was redrawn as an even grid, 2 centred columns, every row 198 apart
+const CLOSET_ORDER = ["chef", "astronaut", "beekeeper", "samurai", "wizard", "pirate", "gamer", "soldier", "duck", "banana", "robot", "scientist", "punk", "artist", "boxer", "basketball", "snowboarder", "swimmer", "runner", "yoga", "bodybuilder", "surfer", "racer", "dino", "superhero", "ninja", "frog", "ghost", "santa", "professor", "detective", "pilot", "firefighter", "soccer", "knight", "cowboy", "doctor", "viking", "shark", "dj", "king", "tennis", "explorer", "hockey", "elf", "panda", "mermaid", "rockstar", "skater", "baseball", "fairy", "dragon", "lifeguard", "police"];
+OUTFITS.cards = {}; CLOSET_ORDER.forEach((n, i) => { OUTFITS.cards[n] = [i % 2 ? 176 : 33, 30 + Math.floor(i / 2) * 198, 111, 166]; });
 // home look (customise screen): sky background + heart colour; Capi's outfit lives in the closet
 const cloud = (x, y, w, c = '#fff') => `<g fill="${c}" class="drift" style="animation-delay:${-(x % 9)}s"><ellipse cx="${x}" cy="${y}" rx="${w * .5}" ry="${w * .2}"/><circle cx="${x - w * .15}" cy="${y - w * .12}" r="${w * .2}"/><circle cx="${x + w * .12}" cy="${y - w * .16}" r="${w * .25}"/></g>`;
 const stars = (pts) => pts.map(([x, y, r], i) => `<circle class="tw" style="animation-delay:${-i * 1.3}s" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('');
@@ -2372,7 +2456,7 @@ function equip(name) {
   if (equipped !== 'default' && !wallet.stats.outfits.includes(equipped)) { wallet.stats.outfits.push(equipped); saveWallet(); }
   try { localStorage.setItem('hs-outfit', equipped); } catch (e) {}
   render(0);
-  if (stack.at(-1) === 'closet' && was !== equipped) trickPop(equipped, equipped === 'default' ? 'back to normal!' : 'looking good!', was);
+  if (stack.at(-1) === 'closet' && was !== equipped) trickPop(equipped, '', null);   // 2026-12-26 doc: only the animation, no morph from the old outfit, no title
 }
 // closet: put an outfit on → Capi pops up and does its trick (img/lottie/capi/<outfit>.json, LottieFiles), then goes away
 // 2026-12-25 (user's "morph" video): ONE thing at a time. Capi stands in his old outfit, MORPHS into the new one in the
@@ -2382,7 +2466,7 @@ function trickPop(outfit, title = 'looking good!', from = null) {
   const pop = document.createElement('div'); pop.className = 'trick-pop';
   pop.style.setProperty('--k', k);
   const morph = from && from !== outfit;
-  pop.innerHTML = `<div class="tp-card${morph ? ' tp-wait' : ''}"><div class="tp-stage"></div><b>${title}</b></div>`;
+  pop.innerHTML = `<div class="tp-card${morph ? ' tp-wait' : ''}"><div class="tp-stage"></div>${title ? `<b>${title}</b>` : ''}</div>`;
   phone.appendChild(pop);
   const stage = pop.querySelector('.tp-stage');
   let old = null;
@@ -2406,9 +2490,12 @@ function trickPop(outfit, title = 'looking good!', from = null) {
 const DEALS = { 5: { price: 25, stock: 17 }, 10: { price: 50, stock: 10 }, 30: { price: 150, stock: 7 }, 45: { price: 225, stock: 5 }, 60: { price: 300, stock: 3 } };
 const tank = () => wallet.settings?.daily || 60;                    // the bar holds your daily scroll time (settings)
 const FILL_RATE = 5;                                                 // coins a minute, same as the minute deals
-const fillNeed = () => Math.max(0, Math.floor(tank() - wallet.mins));   // whole mins missing (buying tops it right up)
-const fillCan = () => Math.min(fillNeed(), Math.floor(wallet.coins / FILL_RATE));   // (2026-12-16) not enough for a full bar? as many mins as your coins buy
-const fillPrice = () => (fillCan() || fillNeed()) * FILL_RATE;
+const fillNeed = () => { const g = tank() - wallet.mins; return g > 0.01 ? g : 0; };   // mins missing, parts of a minute too (2026-12-26: exact, not whole mins)
+const fillFull = () => Math.ceil(fillNeed() * FILL_RATE);             // coins for a full bar
+// not enough coins for a full bar? EVERY coin you have buys its exact time (84 coins = 16 mins 48 secs); 0 = you can fill it all (or have no coins)
+const fillCan = () => !fillNeed() || wallet.coins <= 0 || wallet.coins >= fillFull() ? 0 : wallet.coins / FILL_RATE;
+const fmtMS = (m) => { const t = Math.round(m * 60), mm = Math.floor(t / 60), ss = t % 60; return !ss ? fmtMins(mm) : mm ? `${fmtMins(mm)} ${ss} sec${ss === 1 ? '' : 's'}` : `${ss} sec${ss === 1 ? '' : 's'}`; };   // (2026-12-16) not enough for a full bar? as many mins as your coins buy
+const fillPrice = () => fillCan() ? wallet.coins : fillFull();
 const START_WALLET = () => ({ coins: 10000, mins: 10, stock: Object.fromEntries(Object.entries(DEALS).map(([m, d]) => [m, d.stock])) });
 let wallet = START_WALLET();
 try { wallet = { ...wallet, ...JSON.parse(localStorage.getItem('hs-wallet') || '{}') }; } catch (e) {}
@@ -2530,13 +2617,16 @@ function stStatus() {
 // ...but never while you're earning: the earn hub, every activity, photo, reading + quiz, reward screens and time's up itself
 // (with real Screen Time on, it never runs down in here: only real use of the locked apps counts)
 const EARNING = ['p23', 'p19', 'p26', 'p22', 'p39', 'p38', 'p37', 'p31', 'p46', 'p45', 'p48', 'p47', 'p44', 'p43', 'p30', 'p42', 'p41', 'p29', 'downset', 'downtime', 'downdone', 'hwset', 'artset', 'arttime', 'readset', 'p35', 'readchap', 'quiz', 'p34', 'timesup', 'bugrep', 'proquest', 'pqtime', 'pqmusic', 'pqwait', 'pqcam', 'pqdone'];
+// 2026-12-26 doc: "time should only go down while you're in social media apps": it no longer runs down just because Health Scroll is open.
+// Real Screen Time (iPhone build) already counts only the locked apps. Admin "Test: scrolling" turns the old pretend countdown back on.
+window.simScroll = false;
 setInterval(() => {
-  if (ST.on || wallet.mins <= 0 || EARNING.includes(stack[stack.length - 1])) return;
+  if (!window.simScroll || ST.on || wallet.mins <= 0 || EARNING.includes(stack[stack.length - 1])) return;
   wallet.mins = Math.max(0, wallet.mins - 1 / 60);
   if (wallet.mins <= 0) { saveWallet(); timesUp(); return; }
   const t = phone.querySelector('.live.mins'), f = phone.querySelector('.fill');
   if (t) t.textContent = minsText();
-  lowCheck();
+  lowCheck(); timeAlerts();
   if (f) { f.style.background = fillColor(); f.style.width = fillW() * k + 'px'; f.style.borderRadius = Math.min(12, fillW() / 2) * k + 'px'; f.hidden = fillW() < 0.5; }
   if (Math.round(wallet.mins * 60) % 5 === 0) saveWallet();
 }, 1000);
@@ -2552,6 +2642,17 @@ const minsText = () => {                                             // live cou
 };
 let lowShown = '', lowQuiet = 0;
 const fillTier = () => { const f = wallet.mins / tank(); return f > .5 ? 0 : f > .2 ? 1 : 2; };
+// 2026-12-26 doc: a heads-up when half your time is used, and at 5 minutes left (cheeky, like duolingo)
+const TIME_ALERTS = { half: ['half your time is gone already 👀 capi is judging (lovingly)', 'halfway! your thumbs need a break more than tiktok needs you', 'half time! even footballers get a break ⚽'],
+  five: ['5 mins left! wrap it up before capi locks the door 🔒', '5 minutes. that video can wait, capi cannot 😤', '5 mins left! go do 10 squats and earn more time 🏃'] };
+let alertSeen = {};
+function timeAlerts() {
+  const st = wallet.settings || {}; if (st.notifications === false || (st.notes && st.notes.low === false)) return;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)], half = wallet.mins <= tank() / 2, five = wallet.mins <= 5;
+  if (!half) alertSeen = {}; else if (!five) delete alertSeen.five;   // bought more time → the alerts can come again
+  if (five && !alertSeen.five) { alertSeen.five = alertSeen.half = 1; iosNote(pick(TIME_ALERTS.five)); try { window.webkit?.messageHandlers?.hsNote?.postMessage({ text: pick(TIME_ALERTS.five) }); } catch (e) {} }
+  else if (half && !alertSeen.half && tank() > 10) { alertSeen.half = 1; iosNote(pick(TIME_ALERTS.half)); }
+}
 function lowCheck() {                                              // shake the bar the moment it turns its "low" colour + point to the market
   if (tut != null || !wallet.onboarded || stack[stack.length - 1].startsWith('ob-')) { lowQuiet = Date.now() + 6000; return; }   // never during onboarding / the tutorial, or right after
   if (fillTier() < 2) { lowShown = ''; return; }
@@ -2602,9 +2703,9 @@ function buyPop(title, lot = 'coin') {
 }
 // market: "buy this?" confirm, or "not enough coins" (tank full / sold out still just shake + toast)
 function askBuy(kind, key, el) {
-  const isFill = kind === 'fill', isMins = kind === 'mins', isLook = kind === 'look', isMatch = kind === 'match', [lk, lkey] = isLook ? key.split(':') : [];
-  const price = isFill ? fillPrice() : isMins ? DEALS[key].price : isLook ? priceOf(lk, lkey) : isMatch ? matchInfo().cost : POWERUPS[key].price;
-  const name = isFill ? (fillCan() && fillCan() < fillNeed() ? `${fmtMins(fillCan())} (all your coins can buy)` : `${fmtMins(fillNeed())} (a full bar)`) : isMins ? `${key} mins` : isLook ? `the ${lookName(lk, lkey)}` : isMatch ? `${matchWho()}'s home` : POWERUPS[key].name;
+  const isFill = kind === 'fill', isMins = kind === 'mins', isLook = kind === 'look', isMatch = kind === 'match', isCase = kind === 'case', [lk, lkey] = isLook ? key.split(':') : [];
+  const price = isCase ? CASE_PRICE : isFill ? fillPrice() : isMins ? DEALS[key].price : isLook ? priceOf(lk, lkey) : isMatch ? matchInfo().cost : POWERUPS[key].price;
+  const name = isFill ? (fillCan() ? `${fmtMS(fillCan())} (all your coins can buy)` : `${fmtMS(fillNeed())} (a full bar)`) : isMins ? `${key} mins` : isLook ? `the ${lookName(lk, lkey)}` : isMatch ? `${matchWho()}'s home` : isCase ? 'a mystery box' : POWERUPS[key].name;
   const shake = () => { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); };
   if (isMins) restock();
   if (isMins && tooBig(key)) { buy(key, el); return; }                                // buy() explains the bar is too small
@@ -2623,7 +2724,7 @@ function askBuy(kind, key, el) {
       <button class="mbtn ghost" type="button">ok</button>
     </div>` : `<div class="modal buyq" role="dialog" aria-label="buy ${name}">
       <h2>buy ${name}?</h2>
-      ${isMins || isFill ? '<div class="ob-lot bq-lot" data-lot="coin"></div>' : '<img class="bq-capi" src="img/capi/shop-power.webp" alt="">'}
+      ${isMins || isFill ? '<div class="ob-lot bq-lot" data-lot="coin"></div>' : isCase ? `<div class="bq-gift">${GIFT_IC}</div>` : '<img class="bq-capi" src="img/capi/shop-power.webp" alt="">'}
       <div class="pricetag">${coin}<span>${price}</span></div>
       <p class="left">you have ${fmtCoins(wallet.coins)} coins, ${fmtCoins(wallet.coins - price)} after</p>
       <div class="mrow"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn go" type="button">buy</button></div>
@@ -2636,10 +2737,10 @@ function askBuy(kind, key, el) {
     close();
     if (short > 0) { go('p23'); return; }
     if (isFill) {
-      const need = fillNeed(), got = fillCan() || need, full = got >= need; sfx('buy'); wallet.coins -= got * FILL_RATE;
-      wallet.mins = full ? tank() : Math.min(tank(), wallet.mins + got); wallet.stats.boughtMins += got; logIt('boughtMins', got);
+      const part = fillCan(), got = part || fillNeed(), full = !part; sfx('buy'); wallet.coins -= part ? wallet.coins : fillFull();
+      wallet.mins = full ? tank() : Math.min(tank(), wallet.mins + got); wallet.stats.boughtMins += Math.round(got * 10) / 10; logIt('boughtMins', Math.round(got * 10) / 10);
       saveWallet(); render(0); phone.querySelector('.coins')?.classList.add('pop');
-      toast(full ? `bar filled! +${fmtMins(got)} 🎉` : `+${fmtMins(got)} for your coins 🎉`); buyPop(full ? 'bar filled!' : `+${fmtMins(got)}!`); return;
+      toast(full ? `bar filled! +${fmtMS(got)} 🎉` : `+${fmtMS(got)} for your coins 🎉`); buyPop(full ? 'bar filled!' : `+${fmtMS(got)}!`); return;
     }
     if (isLook) {
       sfx('buy'); wallet.coins -= price; (wallet.owned[lk] ||= []).push(lkey); saveWallet();
@@ -2649,6 +2750,7 @@ function askBuy(kind, key, el) {
       return;
     }
     if (isMatch) { applyMatch(); return; }
+    if (isCase) { sfx('buy'); wallet.coins -= CASE_PRICE; saveWallet(); render(0); openCase(true); return; }
     if (isMins) buy(key, el); else buyPowerup(key, el);
   };
   phone.appendChild(bg);
@@ -2953,6 +3055,9 @@ function earn(id) {
     setTimeout(() => toast(room ? `daily coin limit: here are your last ${room} coins for today` : `you hit today's coin limit (${lim}). this still counts for your streak!`), 600); }
   wallet.earned.n += lastReward;
   wallet.coins += lastReward;
+  if (id === 'p45') questPaid('grass');                                                          // touch grass: every 12 hrs
+  if (id === 'p47' && window.friendNow) { if (wallet.qfriends.day !== today()) wallet.qfriends = { day: today(), names: [] }; wallet.qfriends.names.push(window.friendNow.toLowerCase()); window.friendNow = null; }
+  galPaid(lastReward, id);
   if (b && --b.left <= 0) wallet.boosts.shift();
   saveWallet();
   if (b && !capped) setTimeout(() => toast(`${b.mult}x coins!` + (b.left > 0 ? ` (${b.left} more ${b.left === 1 ? 'activity' : 'activities'})` : '')), 300);
@@ -3116,7 +3221,7 @@ function buildSettings(screen) {
     </div>
     <button type="button" class="set-card row go-pro"><span class="lbl"><img class="lbl-capi" src="img/capi/king.webp" alt="">pro + premium</span><span class="arrow">${planOf() !== 'free' ? '✓ ' + planOf() : 'try free ›'}</span></button>
     <button type="button" class="set-card row go-friends"><span class="lbl"><span class="lbl-ic">${FRIENDS_SVG}</span>friends</span><span class="arrow">›</span></button>
-    <button type="button" class="set-card row go-cust"><span class="lbl"><span class="lbl-ic">${BRUSH}</span>customise my home</span><span class="arrow">›</span></button>
+    <button type="button" class="set-card row go-cust"><span class="lbl"><span class="lbl-ic">${HOME_IC}</span>customise my home</span><span class="arrow">›</span></button>
     <div class="set-card">
       <div class="lbl"><span class="ob-lot lbl-lot" data-lot="hourglass"></span>daily scroll time</div>
       <div class="chips${[15, 30, 45, 60].includes(st.daily) ? ' four' : ''}">${[...new Set([15, 30, 45, 60, st.daily])].sort((a, b) => a - b).map((m) => `<button type="button" class="chip${st.daily === m ? ' on' : ''}" data-daily="${m}">${m > 60 ? fmtMins(m) : m + ' mins'}</button>`).join('')}</div>
@@ -3131,7 +3236,7 @@ function buildSettings(screen) {
     </div>
     <div class="set-card">
       <div class="lbl"><span class="lbl-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="13" width="32" height="14" rx="3" fill="#30A46C" stroke="#1C2024" stroke-width="3"/><path d="M10 13v6M16 13v4M22 13v6M28 13v4" stroke="#1C2024" stroke-width="2.6" stroke-linecap="round"/></svg></span>units</div>
-      <div class="chips"><button type="button" class="chip${!isImp() ? ' on' : ''}" data-units="metric">metric · km, kg</button><button type="button" class="chip${isImp() ? ' on' : ''}" data-units="imperial">imperial · miles, lb</button></div>
+      <div class="chips units"><button type="button" class="chip${!isImp() ? ' on' : ''}" data-units="metric">metric · km, kg</button><button type="button" class="chip${isImp() ? ' on' : ''}" data-units="imperial">imperial · miles, lb</button></div>
     </div>
     <div class="set-card row"><div class="lbl">sound</div><button type="button" class="tog${st.sound ? ' on' : ''}" data-tog="sound" aria-pressed="${st.sound}"><i></i></button></div>
     <div class="set-card row"><div class="lbl">notifications</div><button type="button" class="tog${st.notifications ? ' on' : ''}" data-tog="notifications" aria-pressed="${st.notifications}"><i></i></button></div>
@@ -3170,7 +3275,8 @@ function buildSettings(screen) {
     const a = b.dataset.app; if (st.apps.length === 1 && st.apps[0] === a) { toast('pick at least 1 app to limit'); return; }
     st.apps = st.apps.includes(a) ? st.apps.filter((x) => x !== a) : [...st.apps, a]; saveWallet(); render(0);
   }));
-  wrap.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { const tk = b.dataset.tog; st[tk] = !(tk === 'share' ? st[tk] !== false : st[tk]); saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y; });   // keep the scroll spot
+  wrap.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { const tk = b.dataset.tog; st[tk] = !(tk === 'share' ? st[tk] !== false : st[tk]); saveWallet(); b.classList.toggle('on'); sfx?.('tap');
+    setTimeout(() => { if (!wrap.isConnected) return; const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y; }, 300); });   // the knob slides, then the page redraws   // keep the scroll spot
   wrap.querySelectorAll('[data-units]').forEach((b) => b.onclick = () => { st.units = b.dataset.units; saveWallet(); const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y;
     toast(isImp() ? 'walks now show miles 🇺🇸' : 'walks now show kilometres 📏'); });
   wrap.querySelector('.go-notify').onclick = () => go('notify');
@@ -3203,7 +3309,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -3353,6 +3459,7 @@ function stillLot(img) {
   const n = (img.getAttribute('src') || '').match(/img\/capi\/([a-z0-9-]+)\.webp/)?.[1];
   if (!n || !STILL_LOT.has(n)) return;
   if (!img.complete || !img.naturalWidth) { img.addEventListener('load', () => stillLot(img), { once: true }); return; }
+  if (!img.isConnected || !img.parentElement) return;   // 2026-12-26 (bot test): the picture loaded after its screen was gone → getComputedStyle(null) threw
   img._lot = 1;
   const par = img.parentElement; if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
   const box = document.createElement('div'); box.className = 'still-lot'; img.after(box);
@@ -3494,7 +3601,7 @@ function buildOnboard(screen, id) {
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
   const forKid = ob.who === 'parent';
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}><span>${html}</span><i class="ob-tick"></i></button>`;
-  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-quiet'];   // capi asks in a chat bubble (BitePal / Duolingo style)
+  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-quiet', 'ob-units'];   // capi asks in a chat bubble (BitePal / Duolingo style)
   const REACT = {   // capi answers what you picked
     'ob-who': { kid: 'yay, a new friend! 🎉', adult: "nice! let's win back your time", parent: 'aww, a helper! your kid is lucky', kidwith: 'teamwork! 🤝' }[ob.who],
     'ob-hours': { 1.5: 'not bad at all! 👍', 3: "that's pretty normal. let's still win some back", 5: "oof, that's a lot 😬 we've got this", 7: "woah! okay, let's fix that together" }[ob.hours],
@@ -3514,6 +3621,8 @@ function buildOnboard(screen, id) {
     'ob-train': ['', forKid ? 'What should your kid get better at?' : 'What do you want to get better at?', 'pick as many as you like. capi builds your workout plan',
       `<div class="ob-list">${TRAIN.map(([t, g]) => opt(ob.train.includes(g), `data-tr="${g}"`, t)).join('')}</div>`, 'continue', !ob.train.length],
     'ob-quiet': ['', 'When should Capi stay quiet?', forKid ? 'no reminders at school or while your kid sleeps' : 'no reminders at school or while you sleep', '<div class="qt-host"></div>', 'continue'],
+    // 2026-12-26 doc: units are picked in onboarding too (still changeable in settings)
+    'ob-units': ['', 'Miles or kilometres?', 'for your walks and steps. you can change it later in settings', `<div class="ob-list">${[['metric · km, kg', 'metric'], ['imperial · miles, lb', 'imperial']].map(([t, u]) => opt((ob.units || 'metric') === u, `data-unit="${u}"`, t)).join('')}</div>`, 'continue'],
     'ob-plan': ['', 'Building your plan', '', '<div class="plan-host"></div>', 'continue', true],
     'ob-hours': [lotHTML('clock', 150), forKid ? 'How long is your kid on their phone each day?' : 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [lotHTML('apps', 150), forKid ? "Which apps eat your kid's time?" : 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
@@ -3647,6 +3756,7 @@ function buildOnboard(screen, id) {
   const ro = new ResizeObserver(() => requestAnimationFrame(fitOb)); wrap.querySelectorAll(':scope > *').forEach((el) => ro.observe(el));   // pictures + fonts arrive late
   wrap.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { ob.hours = +b.dataset.h; render(0); });
   wrap.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { ob.who = b.dataset.who; render(0); });
+  wrap.querySelectorAll('[data-unit]').forEach((b) => b.onclick = () => { ob.units = b.dataset.unit; render(0); });
   wrap.querySelectorAll('[data-tr]').forEach((b) => b.onclick = () => { const g = b.dataset.tr; ob.train = ob.train.includes(g) ? ob.train.filter((x) => x !== g) : [...ob.train, g]; render(0); });
   wrap.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => { const a = b.dataset.app; ob.apps = ob.apps.includes(a) ? ob.apps.filter((x) => x !== a) : [...ob.apps, a]; render(0); });
   const wh = wrap.querySelector('.ob-wheel:not(.mw)');
@@ -3685,6 +3795,7 @@ function buildOnboard(screen, id) {
     wallet.settings ||= DEFAULT_SETTINGS();
     if (id === 'ob-apps') wallet.settings.apps = ob.apps.map((a) => a === 'other' ? (ob.other.trim().toLowerCase() || 'other') : a);
     if (id === 'ob-goal') wallet.settings.daily = ob.daily;
+    if (id === 'ob-units') wallet.settings.units = ob.units || 'metric';
     if (id === 'ob-train') wallet.settings.train = ob.train;
     if (id === 'ob-limit') wallet.settings.coinLimit = ob.limit;
     saveWallet();
@@ -3721,14 +3832,12 @@ function buildShop(screen) {
     ${(() => { const need = fillNeed(), pct = Math.min(100, wallet.mins / tank() * 100);
       return `<button type="button" class="set-card fillbuy${need ? '' : ' full'}"><span class="fb-top"><b>fill my bar</b>${need ? price(fillPrice()) : '<span class="fb-full">full ✓</span>'}</span>
         <span class="fb-bar"><i style="width:${pct}%;background:${fillColor()}"></i>${need ? `<em style="left:${pct}%"></em>` : ''}</span>
-        <span class="fb-sub">${need ? (fillCan() && fillCan() < need ? `+${fmtMins(fillCan())} with your coins · a full bar is ${need * FILL_RATE}` : `+${fmtMins(need)} to fill it up · ${FILL_RATE} coins a min`) : `your bar holds ${fmtMins(tank())} and it's full`}</span></button>`; })()}
+        <span class="fb-sub">${need ? (fillCan() ? `+${fmtMS(fillCan())} for all ${wallet.coins} coins · a full bar is ${fillFull()}` : `+${fmtMS(need)} to fill it up · ${FILL_RATE} coins a min`) : `your bar holds ${fmtMins(tank())} and it's full`}</span></button>`; })()}
     ${Object.entries(DEALS).map(([m, d]) => { const left = wallet.stock[m], big = tooBig(m);
       return `<button type="button" class="set-card deal${left > 0 && !big ? '' : ' out'}" data-mins="${m}"><span class="info"><span class="name">buy ${m} mins</span><span class="sub">${big ? tooBigText() : left > 0 ? left + ' in stock' : 'sold out'}</span></span>${price(d.price)}</button>`; }).join('')}
-    <div class="pu-head"><h1>power ups</h1><img src="img/capi/shop-power.webp" alt=""></div>
-    ${Object.entries(POWERUPS).map(([key, p]) =>
-      `<button type="button" class="set-card deal" data-pu="${key}"><span class="info"><span class="name">${p.name}</span><span class="sub">${PU_TEXT[key]}${key === 'freeze' && wallet.freezes ? ` · you have ${wallet.freezes}` : ''}</span></span>${price(p.price)}</button>`).join('')}
-    <button type="button" class="set-card home-link pro-link"><span class="hl-txt"><b>${planOf() !== 'free' ? `you have ${planOf()} ✓` : 'pro + premium'}</b><span>${Object.keys(OUTFITS.place).filter((o) => planOf() === 'pro' ? tierOf(o) === 'pro' : isPro(o)).length} more outfits and a weekly freeze. earning stays free.</span></span><i class="hl-ic pro-ic">${CROWN_SVG}</i></button>
-    <button type="button" class="set-card home-link"><span class="hl-txt"><b>my home</b><span>${noScrollBar() ? 'skies, lands, hearts and box glow' : 'skies, lands, hearts, box glow and scroll bar'}</span></span>
+    <button type="button" class="set-card deal mbox" data-case="1"><span class="mb-ic">${GIFT_IC}</span><span class="info"><span class="name">mystery box</span><span class="sub">spin for coins, time or a rare outfit</span></span>${price(CASE_PRICE)}</button>
+    <div class="shop-tiles"><button type="button" class="set-card shop-tile pro-link"><i class="hl-ic pro-ic">${CROWN_SVG}</i><b>${planOf() !== 'free' ? `${planOf()} ✓` : 'pro + premium'}</b></button>
+    <button type="button" class="set-card shop-tile home-go">
       <i class="hl-ic"><svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="hlsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ED3F2"/><stop offset="1" stop-color="#E2F3FC"/></linearGradient></defs>
         <rect width="60" height="60" fill="url(#hlsky)"/><circle cx="47" cy="13" r="7" fill="#FFD23F" stroke="#1C2024" stroke-width="1.6"/>
         <g fill="#fff" stroke="#1C2024" stroke-width="1.4"><ellipse cx="16" cy="13" rx="9" ry="4.5"/></g>
@@ -3736,20 +3845,16 @@ function buildShop(screen) {
         <path d="M8 44 L8 32 L17 25 L26 32 L26 42" fill="#FDF2DE" stroke="#1C2024" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 33 L17 23 L29 33" fill="none" stroke="#E5484D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
         <rect x="14.5" y="35" width="5" height="8" rx="1" fill="#7A5A3A" stroke="#1C2024" stroke-width="1.2"/>
         <g transform="rotate(35 44 40)"><rect x="41" y="22" width="6" height="22" rx="2.5" fill="#F5C443" stroke="#1C2024" stroke-width="1.6"/><rect x="40.5" y="42" width="7" height="4" fill="#B5BECA" stroke="#1C2024" stroke-width="1.4"/><path d="M40.5 46 H47.5 L46 54 Q44 57 42 54Z" fill="#FF7EB6" stroke="#1C2024" stroke-width="1.6" stroke-linejoin="round"/></g>
-        <circle cx="34" cy="53" r="3.2" fill="#FF7EB6" stroke="#1C2024" stroke-width="1.2"/></svg></i></button>`;
+        <circle cx="34" cy="53" r="3.2" fill="#FF7EB6" stroke="#1C2024" stroke-width="1.2"/></svg></i><b>my home</b></button></div>`;
   wrap.querySelectorAll('[data-mins]').forEach((b) => b.onclick = () => askBuy('mins', b.dataset.mins, b));
   wrap.querySelector('.fillbuy').onclick = (e) => { const b = e.currentTarget;
     if (!fillNeed()) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); toast(`your bar is full (${fmtMins(tank())}). use some time first.`); return; }
     askBuy('fill', 'fill', b); };
-  wrap.querySelectorAll('[data-pu]').forEach((b) => b.onclick = () => askBuy('pu', b.dataset.pu, b));
+  wrap.querySelector('[data-case]').onclick = (e) => askBuy('case', 'case', e.currentTarget);
   wrap.querySelector('.pro-link').onclick = () => setTimeout(() => go('pro'), 90);
-  wrap.querySelector('.home-link:not(.pro-link)').onclick = () => setTimeout(() => go('customize'), 90);     // the home look is changed only in "my home"
+  wrap.querySelector('.home-go').onclick = () => setTimeout(() => go('customize'), 90);     // the home look is changed only in "my home"
   screen.appendChild(wrap);
-  const focus = shopFocus && wrap.querySelector(`[data-pu="${shopFocus}"]`); shopFocus = null;
-  if (focus) {                            // land with that card in the middle and give it a short glow
-    requestAnimationFrame(() => { wrap.scrollTop = focus.offsetTop - (wrap.clientHeight - focus.offsetHeight) / 2; });
-    focus.classList.add('hl');
-  } else if (prev) requestAnimationFrame(() => { wrap.scrollTop = prev; });
+  if (prev) requestAnimationFrame(() => { wrap.scrollTop = prev; });
 }
 // ---- streak: real days you did something, freezes from the shop ----
 const FLAME = `<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M33 4c4 12 18 18 20 36 2 20-10 34-21 34S8 63 10 46c1-10 8-15 9-25 6 5 8 11 8 16 4-6 6-14 6-33z" fill="#F28C28" stroke="#1C2024" stroke-width="3.5" stroke-linejoin="round"/>
@@ -3788,7 +3893,7 @@ function buildStreak(screen) {
       <button type="button" class="sk-go">${doneToday ? 'earn more time ›' : 'keep my streak ›'}</button></div>
     </div>
     <div class="set-card sk-case${caseOpen ? ' ready' : ''}">
-      <div class="sk-box">🎁</div><div><b>${caseOpen ? "today's streak case is ready!" : wallet.caseDay === today() ? 'case opened today' : 'daily streak case'}</b>
+      <div class="sk-box">${GIFT_IC}</div><div><b>${caseOpen ? "today's streak case is ready!" : wallet.caseDay === today() ? 'case opened today' : 'daily streak case'}</b>
       <small>${caseOpen ? 'spin it to win coins, power-ups, time or a rare outfit' : wallet.caseDay === today() ? 'come back tomorrow for the next one' : 'keep your streak today to unlock it'}</small></div>
       ${caseOpen ? '<button type="button" class="mbtn go sk-open">open</button>' : ''}
     </div>
@@ -3797,12 +3902,10 @@ function buildStreak(screen) {
       <div class="sk-stats"><span><b>${monthDone}</b> days done</span><span><b>${monthIce}</b> freezes used</span><span><b>${wallet.freezes || 0}</b> freezes saved</span></div>
       <div class="sk-grid">${'smtwtfs'.split('').map((c) => `<em>${c}</em>`).join('')}${cal}</div>
     </div>
-    <button type="button" class="set-card cta alt">buy streak freeze</button>
     <div class="test-row"><button type="button" class="test" data-t="did">test: do an activity</button><button type="button" class="test" data-t="next">test: next day ➜</button><button type="button" class="test" data-t="reset">test: reset</button></div>`;
   wrap.querySelector('.set-back').onclick = back;
   wrap.querySelector('.sk-go').onclick = () => go('p23');
   wrap.querySelector('.sk-open')?.addEventListener('click', () => openCase());
-  wrap.querySelector('.cta.alt').onclick = () => { shopFocus = 'freeze'; go('shop'); };
   // TEST ONLY: grow the streak by a day (today first, then one more day back), or wipe it
   wrap.querySelector('[data-t="did"]').onclick = () => {
     if (!wallet.stats.days.includes(today())) wallet.stats.days.push(today());
@@ -3833,25 +3936,28 @@ const CASE_PRIZES = [
   { id: 'c25', name: '25 coins', r: 0, w: 38, pic: 'img/coin.webp', give: () => { wallet.coins += 25; } },
   { id: 'c50', name: '50 coins', r: 1, w: 24, pic: 'img/coin.webp', give: () => { wallet.coins += 50; } },
   { id: 'm5', name: '5 mins', r: 1, w: 10, pic: 'img/ob/time.webp', give: () => { wallet.mins = Math.min(tank(), wallet.mins + 5); } },
-  { id: 'frz', name: 'streak freeze', r: 1, w: 9, pic: 'img/capi/streak-ice.webp', give: () => give('freeze') },
-  { id: 'dbl', name: 'double coins', r: 2, w: 7, pic: 'img/coin.webp', tag: '2×', give: () => give('double') },
-  { id: 'c150', name: '150 coins', r: 2, w: 5.5, pic: 'img/coin.webp', give: () => { wallet.coins += 150; } },
-  { id: 'trp', name: 'triple coins', r: 3, w: 3.5, pic: 'img/coin.webp', tag: '3×', give: () => give('triple') },
-  { id: 'c300', name: '300 coins', r: 3, w: 2.2, pic: 'img/coin.webp', give: () => { wallet.coins += 300; } },
-  { id: 'fit', name: 'rare outfit', r: 4, w: .8, pic: 'img/outfits/default.webp' },
+  { id: 'frz', name: 'streak freeze', r: 1, w: 9, pw: 8, pic: 'img/capi/streak-ice.webp', give: () => give('freeze') },
+  { id: 'm10', name: '10 mins', r: 2, w: 7, pw: 22, pic: 'img/ob/time.webp', give: () => { wallet.mins = Math.min(tank(), wallet.mins + 10); } },
+  { id: 'c150', name: '150 coins', r: 2, w: 5.5, pw: 34, pic: 'img/coin.webp', give: () => { wallet.coins += 150; } },
+  { id: 'm20', name: '20 mins', r: 3, w: 3.5, pw: 10, pic: 'img/ob/time.webp', give: () => { wallet.mins = Math.min(tank(), wallet.mins + 20); } },
+  { id: 'c300', name: '300 coins', r: 3, w: 2.2, pw: 16, pic: 'img/coin.webp', give: () => { wallet.coins += 300; } },
+  { id: 'fit', name: 'rare outfit', r: 4, w: .8, pw: 6, pic: 'img/outfits/default.webp' },
 ];
 const CASE_RAR = [['common', '#9AA39A'], ['rare', '#3B82F6'], ['epic', '#8B5CF6'], ['legend', '#EC4899'], ['mythic', '#F5B70A']];
-const casePick = () => { const t = CASE_PRIZES.reduce((a, p) => a + p.w, 0); let x = Math.random() * t; for (const p of CASE_PRIZES) { if ((x -= p.w) < 0) return p; } return CASE_PRIZES[0]; };
+// a bought mystery box (300 coins) only holds the better prizes (pw weights): 150+ coins, 10/20 mins, a freeze or an outfit
+const CASE_PRICE = 300;
+const casePick = (paid) => { const ws = CASE_PRIZES.map((p) => paid ? p.pw || 0 : p.w), t = ws.reduce((a, b) => a + b, 0); let x = Math.random() * t;
+  for (let i = 0; i < CASE_PRIZES.length; i++) { if ((x -= ws[i]) < 0) return CASE_PRIZES[i]; } return CASE_PRIZES[paid ? 5 : 0]; };
 const caseFits = () => Object.keys(OUTFITS.cards).filter((o) => o !== 'default' && !['pro', 'premium'].includes(tierOf(o)) && !wallet.unlocked.includes(o));
-function openCase() {
-  if (wallet.caseDay === today()) return;
-  let win = casePick(); const fits = caseFits(); if (win.id === 'fit' && !fits.length) win = CASE_PRIZES.find((p) => p.id === 'c300');
+function openCase(paid) {
+  if (!paid && wallet.caseDay === today()) return;
+  let win = casePick(paid); const fits = caseFits(); if (win.id === 'fit' && !fits.length) win = CASE_PRIZES.find((p) => p.id === 'c300');
   const fit = win.id === 'fit' ? fits[Math.floor(Math.random() * fits.length)] : null;
-  wallet.caseDay = today(); saveWallet();   // saved before the spin: closing the app mid-spin can't give a second case
-  const N = 46, WIN = 40, items = Array.from({ length: N }, (_, i) => i === WIN ? win : casePick());
+  if (!paid) wallet.caseDay = today(); saveWallet();   // saved before the spin: closing the app mid-spin can't give a second case
+  const N = 46, WIN = 40, items = Array.from({ length: N }, (_, i) => i === WIN ? win : casePick(paid));
   const pic = (p) => p.id === 'fit' ? `img/outfits/${p === win ? fit : 'default'}.webp` : p.pic;
   const bg = document.createElement('div'); bg.className = 'modal-bg case-bg';
-  bg.innerHTML = `<div class="case-box" role="dialog" aria-label="streak case"><h2>streak case</h2>
+  bg.innerHTML = `<div class="case-box" role="dialog" aria-label="streak case"><h2>${paid ? 'mystery box' : 'streak case'}</h2>
     <div class="case-win"><div class="case-reel">${items.map((p) => `<div class="case-it" style="--rc:${CASE_RAR[p.r][1]}"><img src="${pic(p)}" alt="">${p.tag ? `<em>${p.tag}</em>` : ''}<span>${p.id === 'fit' && p !== win ? '???' : p.name}</span></div>`).join('')}</div><i class="case-mark"></i></div>
     <p class="case-msg">spinning…</p></div>`;
   phone.appendChild(bg);
@@ -4012,7 +4118,7 @@ function dayStats(d) {
 const LOG_SAY = { workouts: null, readMins: (n) => `read for ${n} ${n === 1 ? 'min' : 'mins'} 📖`, boughtMins: (n) => `got ${n} mins of scroll time ⏱`,
   sideQuests: () => null, steps: (n) => `walked ${n} steps 👟`, grass: () => 'touched grass 🌿', art: () => 'made some art 🎨', friends: () => 'met up with friends 👋' };
 // 2026-12-23: the moving exercise Capi next to each exercise in the all-time table (LottieFiles loop via stillLot)
-const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats', 'starjumps', 'sumosquats', 'reverselunges', 'uppercuts', 'kneepushups', 'widepushups', 'sideplank', 'crunches', 'pulsesquats', 'hooks'];
+const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats', 'starjumps', 'sumosquats', 'reverselunges', 'uppercuts', 'kneepushups', 'widepushups', 'sideplank', 'crunches', 'pulsesquats', 'hooks', 'sumosquats', 'diamondpushups', 'jabcross', 'splitsquats', 'bicyclecrunches'];
 const exPic = (x) => { const f = ((typeof EX_IMG !== 'undefined' && EX_IMG[x]) || x).replace(/[^a-z]/gi, '').toLowerCase(); return EX_PICS.includes(f) ? `<img class="ex-pic" src="img/capi/ex-${f}.webp" alt="">` : '<span class="ex-pic"></span>'; };
 function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
   const t0 = today();
@@ -4120,12 +4226,63 @@ function buildProgress(screen) {
     </div>
     ${card('achievements', 'st-3', 'achievements', `${wallet.claimed.length} medals`)}
     ${card('share', 'st-4', 'share my progress', 'show your friends')}
+    ${card('mystuff', 'stuff-album', 'my stuff', gallery.length ? `${gallery.length} quest photo${gallery.length === 1 ? '' : 's'}` : 'your art, meals, builds + books')}
     ${card('closet', 'st-5', "capi's closet", `${have}/${tot} outfits`, `<span class="pg-bar"><i style="width:${Math.max(6, have / tot * 100)}%"></i></span>`)}`;
   const rep = wrap.querySelector('.pg-rep'), head = wrap.querySelector('.pg-head');
   head.onclick = () => { repOpen = !repOpen; rep.classList.toggle('open', repOpen); head.setAttribute('aria-expanded', repOpen); sfx?.('tap'); };
   wrap.querySelectorAll('[data-to]').forEach((b) => b.onclick = () => setTimeout(() => go(b.dataset.to), 90));
   screen.appendChild(wrap);
 }
+let stuffCat = 'all';
+const STUFF_CATS = [['all', 'all'], ['art', '🎨 art'], ['meals', '🍽️ meals'], ['builds', '🧱 builds'], ['books', '📚 books'], ['friends', '👯 friends'], ['outside', '🌱 outside'], ['plants', '🪴 plants'], ['chores', '🧹 chores'], ['homework', '📝 homework']];
+function buildMyStuff(screen) {
+  const wrap = document.createElement('div'); wrap.className = 'set stuff'; wrap.style.setProperty('--k', k);
+  const has = (c) => c === 'all' || gallery.some((g) => g.cat === c), cats = STUFF_CATS.filter(([c]) => has(c));
+  if (!has(stuffCat)) stuffCat = 'all';
+  const list = gallery.filter((g) => stuffCat === 'all' || g.cat === stuffCat).slice().reverse();
+  const when = (t) => { const d = new Date(t); return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toLowerCase()} · ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`; };
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back">${BACK_SVG}</button><h1>my stuff</h1>
+    ${gallery.length ? `<div class="stuff-tabs">${cats.map(([c, n]) => `<button type="button" class="chip${c === stuffCat ? ' on' : ''}" data-c="${c}">${n}</button>`).join('')}</div>
+    <p class="stuff-sum">${list.length} photo${list.length === 1 ? '' : 's'} · ${list.reduce((a, g) => a + (g.coins || 0), 0)} coins earned</p>
+    <div class="stuff-grid">${list.map((g, i) => `<button type="button" class="set-card stuff-it" data-i="${i}"><img src="${g.pic}" alt=""><b>${esc(g.title)}</b><small>${when(g.t)}</small><em>+${g.coins || 0} <img src="img/coin.webp" alt="coins"></em></button>`).join('')}</div>`
+      : `<div class="set-card stuff-empty"><img src="img/capi/stuff-album.webp" alt=""><b>nothing here yet</b><span>do a side quest with a photo (art, a meal, a build, a book…) and it lands here with the date and the coins you got</span></div>`}`;
+  wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { stuffCat = b.dataset.c; render(0); });
+  wrap.querySelectorAll('.stuff-it').forEach((b) => b.onclick = () => { const g = list[+b.dataset.i];
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal buyq stuff-big" role="dialog" aria-label="photo"><img src="${g.pic}" alt=""><h2>${esc(g.title)}</h2><p class="left">${when(g.t)} · +${g.coins || 0} coins</p><button class="mbtn go" type="button">close</button></div>`;
+    bg.onclick = (e) => { if (e.target === bg || e.target.classList.contains('go')) bg.remove(); }; phone.appendChild(bg); });
+  screen.appendChild(wrap);
+}
+function buildAchv(screen) {
+  const wrap = document.createElement('div'); wrap.className = 'set achv'; wrap.style.setProperty('--k', k);
+  const got = MEDALS.filter((m) => wallet.claimed.includes(m.name)).length, ready = MEDALS.filter((m) => !wallet.claimed.includes(m.name) && statValue(m.stat) >= m.goal).length;
+  wrap.innerHTML = `<button class="set-back" type="button" aria-label="back">${BACK_SVG}</button><h1>achievements</h1>
+    <div class="set-card ac-sum"><b>${got}<small>/${MEDALS.length}</small></b><span>${ready ? `${ready} ready to claim! tap the shiny ${ready === 1 ? 'one' : 'ones'} ✨` : got ? 'medals unlocked. keep going!' : 'do things in the app to win medals'}</span><i class="ac-sbar"><u style="width:${got / MEDALS.length * 100}%"></u></i></div>
+    <div class="ac-grid">${MEDALS.map((m, i) => { const v = Math.min(statValue(m.stat), m.goal), g = wallet.claimed.includes(m.name), r = !g && v >= m.goal;
+      return `<button type="button" class="set-card ac-card${g ? ' got' : r ? ' ready' : ''}" data-i="${i}" aria-label="${m.name}"><span class="ac-medal"><img src="img/medals/${m.img}.webp" alt="" loading="lazy">${g || r ? '' : `<span class="ac-lock">${LOCK_SVG}</span>`}</span>
+        <span class="ac-name">${m.name}</span><span class="ac-bar"><u style="width:${v / m.goal * 100}%"></u></span><small>${g ? 'unlocked ✓' : r ? 'claim it!' : `${v}/${m.goal}`}</small></button>`; }).join('')}</div>`;
+  wrap.querySelector('.set-back').onclick = back;
+  wrap.querySelectorAll('.ac-card').forEach((b) => b.onclick = () => setTimeout(() => tapMedal(MEDALS[+b.dataset.i]), 60));
+  wrap.querySelectorAll('.ac-card.ready .ac-medal').forEach((el) => { const sp = document.createElement('div'); sp.className = 'ob-lot ac-spark'; sp.dataset.lot = 'sparkles'; el.appendChild(sp); startLot(sp); });
+  screen.appendChild(wrap);
+}
+// "you just got" (doc 2026-12-26): a medal you can claim pops a banner the first time, on any screen
+try { wallet.medalSeen ||= MEDALS.filter((m) => wallet.claimed.includes(m.name) || statValue(m.stat) >= m.goal).map((m) => m.name); } catch (e) { wallet.medalSeen ||= []; }
+function medalCheck() {
+  if (!wallet.onboarded || !phone || EARNING.includes(stack.at(-1))) return;
+  const fresh = MEDALS.filter((m) => !wallet.medalSeen.includes(m.name) && !wallet.claimed.includes(m.name) && statValue(m.stat) >= m.goal);
+  if (!fresh.length) return;
+  fresh.forEach((m) => wallet.medalSeen.push(m.name));
+  try { localStorage.setItem('hs-wallet', JSON.stringify(wallet)); } catch (e) {}
+  const m = fresh[0]; phone.querySelector('.ac-toast')?.remove();
+  const t = document.createElement('button'); t.type = 'button'; t.className = 'ac-toast'; t.style.setProperty('--k', k);
+  t.innerHTML = `<img src="img/medals/${m.img}.webp" alt=""><span><small>you just got a medal!</small><b>${m.name}${fresh.length > 1 ? ` +${fresh.length - 1} more` : ''}</b></span><em>claim ›</em>`;
+  t.onclick = () => { t.remove(); go('achievements'); };
+  phone.appendChild(t); sfx('quest');
+  setTimeout(() => { t.classList.add('bye'); setTimeout(() => t.remove(), 400); }, 5200);
+}
+setInterval(medalCheck, 1500);
 function buildShare(screen) {
   const n = streakDays(), st = wallet.stats;
   const items = [['workouts', st.workouts || 0], ['mins read', st.readMins || 0], ['side quests', st.sideQuests || 0], ['medals', wallet.claimed.length]];
@@ -4436,6 +4593,11 @@ const EX_POSE = (() => {
     crunches: { poses: [lie, lie.map(([x, y], i) => i <= 1 ? [x + 8, y - 12] : i >= 7 ? [x + 6, y - 8] : [x, y]), lie], dur: 1.4, floor: true },
     'pulse squats': { poses: [squat, squat.map(([x, y], i) => i >= 3 && i <= 6 ? [x, y] : [x, y - 6]), squat], dur: .8 },
     hooks: { poses: [guard, guard.map(([x, y], i) => i === 9 ? [64, 22] : i === 10 ? [44, 18] : [x, y]), guard, guard.map(([x, y], i) => i === 7 ? [36, 22] : i === 8 ? [56, 18] : [x, y]), guard], dur: 1.3 },
+    'sumo squats': { poses: [stand, squat.map(([x, y], i) => i === 4 ? [x - 10, y] : i === 6 ? [x + 10, y] : [x, y]), stand], dur: 1.6 },
+    'diamond push ups': { poses: [pushUp, pushDn, pushUp].map((P) => P.map(([x, y], i) => i === 8 || i === 10 ? [24, 82] : [x, y])), dur: 1.8, floor: true },
+    'jab cross': { poses: [guard, punchR, guard, punchL, guard], dur: 1.1 },
+    'split squats': { poses: [lunge.map(([x, y], i) => i === 4 || i === 6 ? [x, y] : [x, y - 9]), lunge, lunge.map(([x, y], i) => i === 4 || i === 6 ? [x, y] : [x, y - 9])], dur: 1.8 },
+    'bicycle crunches': { poses: [lie, lie.map(([x, y], i) => i <= 1 ? [x + 7, y - 10] : i >= 7 ? [x + 5, y - 6] : [x, y]), lie], dur: 1.2, floor: true },
   };
 })();
 const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the move in one line]
@@ -4459,14 +4621,19 @@ const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the mo
   crunches: ['🔄', 1, 'phone on the floor, about 1.5 m away, side-on to you', 'lie back, lift your shoulders up, lie back down'],
   'pulse squats': ['🦵', 2, 'lean the phone up about 2 m away so it sees head to feet', 'stay low in a squat and bounce up and down'],
   hooks: ['🥊', 2, 'lean the phone up about 2 m away so it sees your arms', 'fists up, swing round punches from the side'],
+  'sumo squats': ['🦵', 2, 'lean the phone up about 2 m away so it sees head to feet', 'feet extra wide, toes out, squat low, stand up'],
+  'diamond push ups': ['💎', 3, 'phone on the floor, about 1.5 m away, side-on to you', 'hands together under your chest, chest down, push up'],
+  'jab cross': ['🥊', 1, 'lean the phone up about 2 m away so it sees your arms', 'punch straight out, left then right, fists back to your chin'],
+  'split squats': ['🦵', 2, 'lean the phone up about 2 m away, side-on to you', 'one foot forward, drop your back knee down, come back up'],
+  'bicycle crunches': ['🚲', 2, 'phone on the floor, about 1.5 m away, side-on to you', 'lie back, knee to the other elbow, swap sides'],
 };
 const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees', 'star jumps', 'reverse lunges', 'uppercuts',
-  'knee push ups', 'wide push ups', 'side plank', 'crunches', 'pulse squats', 'hooks'];
+  'knee push ups', 'wide push ups', 'side plank', 'crunches', 'pulse squats', 'hooks', 'sumo squats', 'diamond push ups', 'jab cross', 'split squats', 'bicycle crunches'];
 // 2026-12-25: 4 EXTRA exercises for pro (the free 10 stay free). Each uses the camera counter of a move it's built like.
 const PRO_EX = ['star jumps', 'reverse lunges', 'uppercuts'];   // sumo squats removed (doc 2026-12-26)
 const EX_IMG = {};   // every exercise has its own Gemini Capi picture (img/capi/ex-<name>.webp)   // 2026-12-25: the 4 pro exercises have their own Gemini Capi pictures now
 const exImg = (n) => `img/capi/ex-${EX_IMG[n] || n.replace(/ /g, '')}.webp`;
-const isPunch = (n) => n === 'shadow boxing' || n === 'uppercuts' || n === 'hooks';
+const isPunch = (n) => n === 'shadow boxing' || n === 'uppercuts' || n === 'hooks' || n === 'jab cross';
 function exFigure(name, big) {
   const d = EX_POSE[name]; if (!d) return '';
   const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8], [1, 9], [9, 10]];
@@ -4569,7 +4736,8 @@ function bigPop(content, n) {
   content.appendChild(b); setTimeout(() => b.remove(), 800);
 }
 const CAM_EX = { 'push ups': 'pushups', plank: 'plank', squats: 'squats', 'sit ups': 'situps', 'jump squats': 'jumpsquats', burpees: 'burpees', 'shadow boxing': 'boxing', 'jumping jacks': 'jumpingjacks', lunges: 'lunges', 'high knees': 'highknees', 'star jumps': 'jumpingjacks', 'sumo squats': 'squats', 'reverse lunges': 'lunges', uppercuts: 'boxing',
-  'knee push ups': 'pushups', 'wide push ups': 'pushups', 'side plank': 'plank', crunches: 'situps', 'pulse squats': 'squats', hooks: 'boxing' };   // every exercise is coached by the camera
+  'knee push ups': 'pushups', 'wide push ups': 'pushups', 'side plank': 'plank', crunches: 'situps', 'pulse squats': 'squats', hooks: 'boxing',
+  'sumo squats': 'squats', 'diamond push ups': 'pushups', 'jab cross': 'boxing', 'split squats': 'lunges', 'bicycle crunches': 'situps' };   // every exercise is coached by the camera
 function camReps(content, bump, fallback, id, sec) {
   const cam = document.createElement('div'); cam.className = 'cam';
   cam.innerHTML = '<video class="cam-v" playsinline muted autoplay></video><canvas class="cam-sk"></canvas>';
@@ -5046,7 +5214,8 @@ function shoot(next, what, verdict) {
     if (!veil.isConnected || stack.join('>') !== at) return;      // you left while capi was checking: no photo, no coins
     veil.remove();
     const no = v === undefined ? rej || Math.random() < 0.25 : !v;
-    if (!no) { sfx('quest'); window.photoNo = null; go(next); return; }
+    if (!no) { sfx('quest'); window.photoNo = null; if (next === 'pqdone') { stack.pop(); pqFinish(window.pqMinsDone); return; } go(next); return; }   // 2026-12-26: photo quests paid nothing before (no earn on the way to pqdone)
+    window.galPending = null;
     const msg = window.photoNo || PHOTO_NO[what]; window.photoNo = null;
     const dbg = localStorage.getItem('capi-dbg') === '1' && window.photoDbg ? ` · test: ${window.photoDbg}` : '';
     const bg = document.createElement('div'); bg.className = 'modal-bg';
@@ -5178,20 +5347,80 @@ function buildDownDone(screen) {
 // Tap a quest → (timed ones) capi asks how long → do it → photo check when it has one → coins. No "start" button, no typing.
 // kinds: before/after photos (tidy, laundry) = 10 coins · timer (+ optional photo) = 1 coin a minute · music: capi listens,
 // 1 coin per minute it hears you playing · photo only (plants) = 10 coins.
+// 2026-12-26 (doc 3): walk the dog + laundry gone, help make dinner → eat a meal, plants = a 5 sec film every 12 h,
+// build = before/after + its name + the box's age rating, books + builds can't repeat a name, meals can't reuse a photo,
+// limits: grass + plants every 12 h, tidy + bed once a day, meals 3 a day, the same friend once a day.
+// key: limits + "my stuff" · cat: the "my stuff" section · coins: what a photo quest pays · every: hours between · perDay: times a day
 const QUESTS = [
-  { t: 'Touch Grass', pic: 'capi/rw-p45', go: 'p46', pay: '10 coins' },
-  { t: 'Meet a Friend', pic: 'capi/friends', go: 'p48', pay: '10 coins' },
-  { t: 'Art', pic: 'capi/art', go: 'artset', pay: '1 coin a min' },
-  { t: 'Homework', pic: 'capi/homework', go: 'hwset', pay: '1 coin a min' },
-  { t: 'Tidy Your Room', pic: 'capi/q-tidy', kind: 'beforeafter', pro: 1, pay: '10 coins', how: 'photo your messy room, tidy it, photo it again', what: 'your room' },
-  { t: 'Help Make Dinner', pic: 'capi/q-cook', kind: 'timer', photo: 'meal', pro: 1, pay: '1 coin a min', how: 'help cook, then photo the meal', what: 'the meal' },
-  { t: 'Practise Music', pic: 'capi/q-music', kind: 'music', pro: 1, pay: '1 coin a min', how: 'capi listens while you play' },
-  { t: 'Play Outside', pic: 'capi/q-outside', kind: 'timer', pro: 1, pay: '1 coin a min', how: 'bike, ball, climbing, a walk with family' },
-  { t: 'Walk the Dog', pic: 'capi/q-dog', kind: 'timer', pro: 1, pay: '1 coin a min', how: 'take your dog out with a grown-up' },
-  { t: 'Water the Plants', pic: 'capi/q-plants', kind: 'photo', photo: 'plants', pro: 1, pay: '10 coins', how: 'water them, then photo the plants', what: 'the plants' },
-  { t: 'Help with Laundry', pic: 'capi/q-laundry', kind: 'beforeafter', pro: 1, pay: '10 coins', how: 'photo the pile, fold it, photo it again', what: 'the laundry' },
-  { t: 'Build Something', pic: 'capi/q-build', kind: 'timer', photo: 'build', pro: 1, pay: '1 coin a min', how: 'lego, blocks, a fort… then photo it', what: 'what you built' },
+  { t: 'Touch Grass', key: 'grass', cat: 'outside', pic: 'capi/rw-p45', go: 'p46', pay: '10 coins · every 12 hrs', every: 12 },
+  { t: 'Meet a Friend', key: 'friend', cat: 'friends', pic: 'capi/friends', go: 'p48', pay: '10 coins · each friend once a day' },
+  { t: 'Art', key: 'art', cat: 'art', pic: 'capi/art', go: 'artset', pay: '1 coin a min' },
+  { t: 'Homework', key: 'homework', cat: 'homework', pic: 'capi/homework', go: 'hwset', pay: '1 coin a min' },
+  { t: 'Tidy Your Room', key: 'tidy', cat: 'chores', pic: 'capi/q-tidy', kind: 'beforeafter', coins: 10, perDay: 1, pro: 1, pay: '10 coins · once a day', how: 'photo your messy room, tidy it, photo it again', what: 'your room' },
+  { t: 'Eat a Meal', key: 'meal', cat: 'meals', pic: 'capi/q-meal', kind: 'photo', photo: 'meal', coins: 10, perDay: 3, pro: 1, pay: '10 coins · 3 a day', how: 'photo your plate before you eat', what: 'your meal' },
+  { t: 'Eat Fruit or Veg', key: 'fruit', cat: 'meals', pic: 'capi/q-fruit', kind: 'photo', photo: 'meal', coins: 5, perDay: 3, pay: '5 coins · 3 a day', how: 'photo the fruit or veg, then eat it', what: 'your fruit or veg' },
+  { t: 'Practise Music', key: 'music', cat: 'music', pic: 'capi/q-music', kind: 'music', pro: 1, pay: '1 coin a min', how: 'capi listens while you play' },
+  { t: 'Play Outside', key: 'outside', cat: 'outside', pic: 'capi/q-outside', kind: 'timer', pro: 1, pay: '1 coin a min', how: 'bike, ball, climbing, a walk with family' },
+  { t: 'Stretch', key: 'stretch', cat: 'outside', pic: 'capi/q-stretch', kind: 'timer', pay: '1 coin a min', how: 'reach, bend and hold each stretch' },
+  { t: 'Water the Plants', key: 'plants', cat: 'plants', pic: 'capi/q-plants', kind: 'film', coins: 5, every: 12, pro: 1, pay: '5 coins · every 12 hrs', how: 'film yourself watering them for 5 seconds', what: 'the plants' },
+  { t: 'Build Something', key: 'build', cat: 'builds', pic: 'capi/q-build', kind: 'build', named: 'build', pro: 1, pay: 'coins by its age rating', how: 'photo the pieces, build it, photo it again', what: 'what you built' },
+  { t: 'Finish a Book', key: 'book', cat: 'books', pic: 'capi/q-book', kind: 'photo', photo: 'book', named: 'book', coins: 20, pay: '20 coins · each book once', how: 'photo the cover of the book you finished', what: 'the cover' },
+  { t: 'Make Your Bed', key: 'bed', cat: 'chores', pic: 'capi/q-bed', kind: 'beforeafter', coins: 5, perDay: 1, pay: '5 coins · once a day', how: 'photo your messy bed, make it, photo it again', what: 'your bed' },
+  { t: 'Do the Dishes', key: 'dishes', cat: 'chores', pic: 'capi/q-dishes', kind: 'beforeafter', coins: 10, perDay: 2, pay: '10 coins · 2 a day', how: 'photo the dirty dishes, wash them, photo them again', what: 'the dishes' },
 ];
+// what a build pays by the age on its box (the user's table; 20+ = 50)
+const BUILD_PAY = (age) => age >= 20 ? 50 : age >= 18 ? 25 : ({ 8: 10, 9: 11, 10: 12, 11: 13, 12: 14, 13: 14, 14: 15, 15: 17, 16: 18, 17: 20 })[age] ?? Math.max(1, age);
+// ---- quest limits: wallet.qlog[key] = times it paid (ms). wallet.qnames[cat] = names used (books + builds). wallet.qfriends = { day, names }
+wallet.qlog ||= {}; wallet.qnames ||= {}; wallet.qfriends ||= { day: '', names: [] };
+const fmtWait = (ms) => { const m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return h ? `${h} hr${h > 1 ? 's' : ''}${m % 60 ? ` ${m % 60} min${m % 60 === 1 ? '' : 's'}` : ''}` : `${m} min${m === 1 ? '' : 's'}`; };
+function questWait(q) {   // '' = you can do it now, else why not yet
+  const log = wallet.qlog[q.key] || [], t = Date.now();
+  if (q.every) { const last = log.at(-1) || 0, left = last + q.every * 36e5 - t; if (left > 0) return `you can ${q.t.toLowerCase()} again in ${fmtWait(left)}`; }
+  if (q.perDay) { const n = log.filter((x) => dayKey(new Date(x + (wallet.testDays || 0) * 864e5)) === today()).length;
+    if (n >= q.perDay) return q.perDay === 1 ? `you already did "${q.t.toLowerCase()}" today. come back tomorrow!` : `that's ${q.perDay} today already. come back tomorrow!`; }
+  return '';
+}
+const questByKey = (key) => QUESTS.find((q) => q.key === key);
+function questPaid(key) { if (!key) return; (wallet.qlog[key] ||= []).push(Date.now()); wallet.qlog[key] = wallet.qlog[key].slice(-20); }
+// ---- my stuff (doc: "a gallery of all your artworks, meals… with the time, date and coins"): small copies of every proof photo,
+// on this phone only (not in the online backup). A photo that looks just like one already in that section is turned down.
+const GAL_KEY = 'hs-gallery';
+let gallery = []; try { gallery = JSON.parse(localStorage.getItem(GAL_KEY) || '[]'); } catch (e) {}
+const galSave = () => { for (let keep = 300; keep >= 40; keep = Math.floor(keep / 2)) { try { gallery = gallery.slice(-keep); localStorage.setItem(GAL_KEY, JSON.stringify(gallery)); return; } catch (e) {} } };
+function galThumb(c) { const w = 220, h = Math.round(w * c.height / c.width), t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(c, 0, 0, w, h); return t.toDataURL('image/jpeg', .6); }
+function galHash(c) { const a = tiny(c); let m = 0; a.forEach((x) => m += x); m /= a.length; let h = ''; for (let i = 0; i < a.length; i += 4) h += ((a[i] > m) | (a[i + 1] > m) << 1 | (a[i + 2] > m) << 2 | (a[i + 3] > m) << 3).toString(16); return h; }
+function galSame(cat, c) {   // the same picture again? (bits that differ, of 768)
+  const h = galHash(c), bits = (x) => { let n = 0; while (x) { n += x & 1; x >>= 1; } return n; };
+  return gallery.some((g) => g.cat === cat && g.h && g.h.length === h.length && [...h].reduce((a, ch, i) => a + bits(parseInt(ch, 16) ^ parseInt(g.h[i], 16)), 0) < 60);
+}
+// a photo that passed: waits here until its coins are paid (earn), then goes into my stuff with the coins it got
+function galKeep(cat, title, c, key) { window.galPending = { cat, title, pic: galThumb(c), h: galHash(c), key }; }
+function galPaid(coins, id) {
+  const g = window.galPending; if (!g) return;
+  const want = { art: 'p43', homework: 'p29', friends: 'p47' }[g.cat] || (g.title.startsWith('touched grass') ? 'p45' : 'pqdone');
+  if (id !== want) return; window.galPending = null;   // only the activity that took the photo files it
+  questPaid(g.key); if (g.name) (wallet.qnames[g.cat] ||= []).push(g.name.toLowerCase());
+  gallery.push({ cat: g.cat, title: g.title, pic: g.pic, h: g.h, t: Date.now(), coins }); galSave();
+}
+// type a name (a book, a build, a friend) in a little sheet
+function askName(title, ph, used, done) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq qname" role="dialog" aria-label="${title}"><h2>${title}</h2><input class="set-card qn-in" type="text" maxlength="40" placeholder="${ph}" enterkeyhint="done" autocomplete="off">
+    <p class="left qn-msg"></p><div class="mrow"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn go" type="button">next</button></div></div>`;
+  const inp = bg.querySelector('input'), msg = bg.querySelector('.qn-msg');
+  const ok = () => { const v = inp.value.trim(); if (v.length < 2) { msg.textContent = 'type the name first'; return; }
+    if (used(v.toLowerCase())) { msg.textContent = `you already did "${v}". capi only pays once for each one!`; inp.select(); return; } bg.remove(); done(v); };
+  bg.querySelector('.ghost').onclick = () => bg.remove(); bg.querySelector('.go').onclick = ok; inp.onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+  phone.appendChild(bg); setTimeout(() => inp.focus(), 60);
+}
+// meet a friend: their name (each friend once a day) + capi's random challenge for the photo
+const FRIEND_DO = ['wave 👋', 'do a peace sign ✌️', 'give a thumbs up 👍', 'make a silly face 😜', 'do bunny ears 🐰', 'put your hands on your head 🙆', 'do a big smile 😁', 'point at the camera 👉'];
+function meetFriend() {
+  if (wallet.qfriends.day !== today()) wallet.qfriends = { day: today(), names: [] };
+  askName('who are you meeting?', "your friend's first name", (v) => wallet.qfriends.names.includes(v), (name) => {
+    window.friendNow = name; window.friendChal = FRIEND_DO[Math.floor(Math.random() * FRIEND_DO.length)];
+    go('p48'); });
+}
 const PQ_MINS = [10, 15, 20, 30];
 let pq = { i: 4, mins: 15, end: 0, hiddenAt: 0, done: 0, phase: '', before: null, heard: 0 };
 const pqQ = () => QUESTS[pq.i];
@@ -5202,15 +5431,24 @@ function buildQuests(screen) {
   const free = planOf() === 'free';
   const wrap = document.createElement('div'); wrap.className = 'set qlist';
   wrap.innerHTML = `<h1>side quests</h1>
-    ${QUESTS.map((q, i) => `<button type="button" class="q-card" data-i="${i}"><span class="q-txt"><b>${q.t}</b><small>${q.pay}${q.pro && free ? ' · 👑 pro' : ''}</small></span><img src="${qPic(q)}" alt=""></button>`).join('')}`;
+    <button type="button" class="set-card q-stuff"><span class="q-txt"><b>my stuff</b><small>${gallery.length ? `${gallery.length} photo${gallery.length === 1 ? '' : 's'}: art, meals, builds, books…` : 'every quest photo you take lands here'}</small></span><span class="q-stuff-pics">${gallery.slice(-3).reverse().map((g) => `<img src="${g.pic}" alt="">`).join('') || '📸'}</span></button>
+    ${QUESTS.map((q, i) => { const wait = questWait(q); return `<button type="button" class="q-card${wait ? ' q-wait' : ''}" data-i="${i}"><span class="q-txt"><b>${q.t}</b><small>${wait ? '⏳ ' + wait.replace(/^you can .* again /, 'again ').replace(/^you already did .*/, 'done today ✓').replace(/^that's .*/, 'done for today ✓') : q.pay}${q.pro && free && !wait ? ' · 👑 pro' : ''}</small></span><img src="${qPic(q)}" alt="" loading="lazy"></button>`; }).join('')}`;
+  wrap.querySelector('.q-stuff').onclick = () => go('mystuff');
   wrap.querySelectorAll('.q-card').forEach((b) => b.onclick = () => {
     const q = QUESTS[+b.dataset.i]; sfx('tab');
+    const wait = questWait(q); if (wait) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); toast(wait); return; }
+    if (q.key === 'friend') { meetFriend(); return; }
     if (q.go) { go(q.go); return; }
     if (q.pro && free) { proTier = 'pro'; toast('this quest comes with pro 👑'); setTimeout(() => go('pro'), 600); return; }
-    pq.i = +b.dataset.i; pq.before = null; pq.heard = 0; pq.done = 0;
-    if (q.kind === 'beforeafter') { pq.phase = 'before'; go('pqcam'); return; }
-    if (q.kind === 'photo') { pq.phase = 'photo'; go('pqcam'); return; }
-    askMins(q);
+    pq.i = +b.dataset.i; pq.before = null; pq.heard = 0; pq.done = 0; pq.name = ''; pq.age = 0;
+    const start = () => {
+      if (q.kind === 'beforeafter' || q.kind === 'build') { pq.phase = 'before'; go('pqcam'); return; }
+      if (q.kind === 'photo') { pq.phase = 'photo'; go('pqcam'); return; }
+      if (q.kind === 'film') { pq.phase = 'film'; go('pqcam'); return; }
+      askMins(q);
+    };
+    if (q.named) { askName(q.named === 'book' ? 'which book did you finish?' : 'what are you building?', q.named === 'book' ? 'the book title' : 'e.g. lego castle', (v) => (wallet.qnames[q.cat] || []).includes(v), (v) => { pq.name = v; start(); }); return; }
+    start();
   });
   screen.appendChild(wrap);
 }
@@ -5295,7 +5533,7 @@ function buildPqMusic(screen) {
   screen.appendChild(wrap);
 }
 // ---- quest photos: before/after (tidy, laundry), the meal, the plants, what you built
-const pqHint = () => { const q = pqQ(); return pq.phase === 'before' ? `photo ${q.what} before you start 📸` : pq.phase === 'after' ? `all done? photo ${q.what} now ✨` : `photo ${q.what} 📸`; };
+const pqHint = () => { const q = pqQ(); return pq.phase === 'film' ? 'tap to film 5 secs of you watering 🎥' : pq.phase === 'before' ? (q.kind === 'build' ? 'photo the pieces before you build 🧱' : `photo ${q.what} before you start 📸`) : pq.phase === 'after' ? `all done? photo ${q.what} now ✨` : `photo ${q.what} 📸`; };
 function tiny(c) {   // a 32×24 grey copy of a photo, to compare two photos
   const t = document.createElement('canvas'); t.width = 32; t.height = 24; const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 32, 24);
   const d = g.getImageData(0, 0, 32, 24).data, a = new Float32Array(768); for (let i = 0; i < 768; i++) a[i] = .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2]; return a;
@@ -5309,6 +5547,7 @@ Object.assign(ACTIONS, {
   shootPq: () => {
     const c = snap(640); if (!c) return null; const q = pqQ(), b = photoBusy(c);
     if (b.mean < 25) { window.photoNo = "it's too dark. turn a light on and try again"; return shoot('pqdone', 'quest', false); }
+    if (pq.phase === 'film') { filmPlants(c); return null; }
     if (pq.phase === 'before') {
       if (phone.querySelector('.check-veil, .modal-bg')) return null;
       pq.before = tiny(c); pq.phase = 'after'; sfx('check'); toast(`got it! now go for it 💪 then come back and photo ${q.what}`); buyPop('before photo ✓', 'img:' + q.pic.replace('capi/', '')); stack.pop(); go('pqwait'); return null;
@@ -5318,18 +5557,51 @@ Object.assign(ACTIONS, {
       const a = tiny(c); let diff = 0; for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - pq.before[i]); diff /= a.length;
       window.photoDbg = `change ${diff.toFixed(1)} (needs 7 to 75)`;
       ok = diff >= 7 && diff <= 75;
-      if (!ok) window.photoNo = diff < 7 ? "it looks the same as before. finish tidying, then take the photo from the same spot" : `that looks like a different place. photo ${q.what} from the same spot as before`;
-      window.pqMinsDone = 10;
+      if (!ok) window.photoNo = diff < 7 ? `it looks the same as before. finish it, then take the photo from the same spot` : `that looks like a different place. photo ${q.what} from the same spot as before`;
+      window.pqMinsDone = q.coins || 10;
+      if (ok && q.kind === 'build') { if (galSame(q.cat, c)) { window.photoNo = "you've already shown capi that build! build something new"; return shoot('pqdone', 'quest', false); }
+        galKeep(q.cat, pq.name, c, q.key); window.galPending.name = pq.name; buildAge(); return null; }
     } else if (q.photo === 'plants') {
       const gs = grassScore(c); window.photoDbg = `green ${Math.round((gs?.green || 0) * 100)}% (needs 10)`;
-      ok = (gs?.green || 0) >= .1; if (!ok) window.photoNo = "capi can't see any plants. get the green leaves in the photo"; window.pqMinsDone = 10;
+      ok = (gs?.green || 0) >= .1; if (!ok) window.photoNo = "capi can't see any plants. get the green leaves in the photo"; window.pqMinsDone = q.coins || 10;
+    } else if (q.kind === 'photo') {
+      window.photoDbg = `detail ${b.sd.toFixed(0)} / ${b.edge.toFixed(1)} (needs 18 / 4)`;
+      ok = b.sd >= 18 && b.edge >= 4; if (!ok) window.photoNo = `capi can't see ${q.what}. get closer so it fills the photo`; window.pqMinsDone = q.coins || 10;
     } else {
       window.photoDbg = `detail ${b.sd.toFixed(0)} / ${b.edge.toFixed(1)} (needs 18 / 4)`;
       ok = b.sd >= 18 && b.edge >= 4; if (!ok) window.photoNo = `capi can't see ${q.what}. get closer so it fills the photo`; window.pqMinsDone = pq.done || pq.mins;
     }
+    if (ok && galSame(q.cat, c)) { ok = false; window.photoNo = q.cat === 'meals' ? "capi has seen that exact photo before! photo the meal you're having now 🍽️" : "you've used that photo before. capi wants a new one!"; }
+    if (ok) { galKeep(q.cat, pq.name || q.t.toLowerCase(), c, q.key); if (pq.name) window.galPending.name = pq.name; }
     return shoot('pqdone', 'quest', ok);
   },
 });
+// build: what age is on the box? (the user's coin table)
+function buildAge() {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  const ages = [...Array.from({ length: 18 }, (_, i) => i + 1), 20];
+  bg.innerHTML = `<div class="modal buyq qage" role="dialog" aria-label="age rating"><h2>nice build! 🧱</h2><p class="how">what age is on its box?</p><p class="left">no box? pick how old you'd guess it's for</p>
+    <div class="qage-grid">${ages.map((a) => `<button type="button" class="chip" data-a="${a}">${a === 20 ? '20+' : a + '+'}<small>${BUILD_PAY(a)}🪙</small></button>`).join('')}</div></div>`;
+  bg.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { bg.remove(); const a = +b.dataset.a; window.pqMinsDone = BUILD_PAY(a); window.galPending.title = `${pq.name} (${a === 20 ? '20+' : a + '+'})`; sfx('quest'); stack.pop(); pqFinish(BUILD_PAY(a)); });
+  phone.appendChild(bg);
+}
+// water the plants: capi films 5 seconds (3 stills) and wants green leaves AND movement (you, watering)
+function filmPlants(c0) {
+  if (phone.querySelector('.check-veil, .modal-bg, .film-rec')) return;
+  const q = pqQ(), rec = document.createElement('div'); rec.className = 'film-rec'; rec.innerHTML = '<i></i><b>5</b>'; phone.appendChild(rec);
+  const shots = [c0]; let n = 5; sfx('check');
+  const iv = setInterval(() => { n--; rec.querySelector('b').textContent = n; if (n === 3 || n === 0) { const c = snap(640); if (c) shots.push(c); }
+    if (n > 0) return; clearInterval(iv); rec.remove();
+    const greens = shots.map((c) => grassScore(c)?.green || 0), ts = shots.map(tiny); let move = 0;
+    for (let i = 1; i < ts.length; i++) { let d = 0; for (let j = 0; j < ts[i].length; j++) d += Math.abs(ts[i][j] - ts[i - 1][j]); move = Math.max(move, d / ts[i].length); }
+    window.photoDbg = `green ${Math.round(Math.max(...greens) * 100)}% (needs 10), movement ${move.toFixed(1)} (needs 3)`;
+    let ok = Math.max(...greens) >= .1 && move >= 3;
+    if (!ok) window.photoNo = Math.max(...greens) < .1 ? "capi can't see any plants. get the green leaves in the video" : "capi didn't see any watering. film yourself pouring the water";
+    window.pqMinsDone = q.coins || 5;
+    if (ok) galKeep(q.cat, 'watered the plants', shots[shots.length - 1], q.key);
+    shoot('pqdone', 'quest', ok);
+  }, 1000);
+}
 // between the before + after photos: a calm "go do it" screen (no timer: take as long as you need)
 function buildPqWait(screen) {
   const q = pqQ();
@@ -5344,11 +5616,13 @@ function buildPqWait(screen) {
 function buildPqDone(screen) {
   const q = pqQ();
   const wrap = document.createElement('div'); wrap.className = 'set quiz pq';
-  const what = q.kind === 'beforeafter' || q.kind === 'photo' ? q.t.toLowerCase() : `${q.t.toLowerCase()}: ${pq.done} min${pq.done === 1 ? '' : 's'}`;
+  const what = q.kind === 'build' ? `${pq.name || 'your build'} 🧱` : q.kind === 'beforeafter' || q.kind === 'photo' || q.kind === 'film' ? (pq.name ? `${q.t.toLowerCase()}: ${pq.name}` : q.t.toLowerCase()) : `${q.t.toLowerCase()}: ${pq.done} min${pq.done === 1 ? '' : 's'}`;
   wrap.innerHTML = `<div class="pu-head"><h1>quest done!</h1><img src="${qPic(q)}" alt=""></div>
     <div class="set-card qdone"><div class="spark-host dd-spark"><img src="img/capi/trophy.webp" alt=""><div class="ob-lot spark-over" data-lot="sparkles"></div></div><b>${what}</b><span>+${lastReward} coins</span></div>
+    ${q.cat && gallery.length && Date.now() - gallery.at(-1).t < 6e4 ? '<button type="button" class="set-card q-saved">📸 saved in my stuff ›</button>' : ''}
     <button type="button" class="set-card cta go">home</button>`;
   wrap.querySelector('.cta').onclick = () => go('home');
+  wrap.querySelector('.q-saved')?.addEventListener('click', () => go('mystuff'));
   if (lastReward) setTimeout(() => sfx('coin'), 300);
   startLot(wrap.querySelector('.spark-over'));
   screen.appendChild(wrap);
@@ -5539,11 +5813,13 @@ async function countFaces(canvas) {
 }
 window.lastPhoto = null;   // the photo you took (shown on the homework "checked" screen)
 Object.assign(ACTIONS, {
-  shootGrass: () => { const sc = grassLive?.v.videoWidth ? grassScore(grassLive.v) : null; if (sc) { window.lastGrass = sc; window.photoDbg = `green ${Math.round(sc.green * 100)}% (needs 20), texture ${sc.tex.toFixed(1)} (needs 5)`; } return shoot('p45', 'grass', sc ? isGrass(sc) : false); },
+  shootGrass: () => { const sc = grassLive?.v.videoWidth ? grassScore(grassLive.v) : null; { const c = snap(480); if (c && sc && isGrass(sc)) galKeep('outside', 'touched grass 🌱', c, null); } if (sc) { window.lastGrass = sc; window.photoDbg = `green ${Math.round(sc.green * 100)}% (needs 20), texture ${sc.tex.toFixed(1)} (needs 5)`; } return shoot('p45', 'grass', sc ? isGrass(sc) : false); },
   shootFriend: () => {
     const c = snap(640); if (!c) return null;
     return shoot('p47', 'friend', countFaces(c).then((n) => { window.photoDbg = `${n} face${n === 1 ? '' : 's'} (needs 2)`;
       if (n < 2) window.photoNo = n === 1 ? "capi only sees 1 person. get your friend in the photo too! 👯" : "capi can't see any faces. get you and your friend in the picture, faces showing";
+      if (n >= 2 && galSame('friends', c)) { window.photoNo = "capi has seen that photo before! take a new one together"; return false; }
+      if (n >= 2) galKeep('friends', window.friendNow ? `with ${window.friendNow}${window.friendChal ? ' · ' + window.friendChal : ''}` : 'met a friend', c, 'friend');
       return n >= 2; }).catch(() => { window.photoNo = "capi couldn't check the photo (no internet?). try again"; return false; }));
   },
   shootArt: () => {
@@ -5557,13 +5833,15 @@ Object.assign(ACTIONS, {
     const ok = p.paper >= .5 && p.ink - (art.before ?? 0) >= .04;
     if (!ok) window.photoNo = p.paper < .5 ? "capi can't see your page. photo the drawing on your paper" : "capi can't see enough new drawing yet. keep going, then take the photo again!";
     window.artMinsDone = art.mins;
+    if (ok && galSame('art', c)) { ok = false; window.photoNo = "capi has seen that drawing before! make a new one 🎨"; }
+    if (ok) galKeep('art', `art · ${art.mins} min${art.mins === 1 ? '' : 's'}`, c, 'art');
     return shoot('p43', 'art', ok);
   },
   shootBook: () => {
     const c = snap(900); if (!c) return null; const p = pageScore(c);
     window.photoDbg = `paper ${Math.round(p.paper * 100)}% (needs 50), marks ${p.marks} (needs 150)`;
     const ok = isHomework(p);
-    if (ok) window.lastPhoto = c.toDataURL('image/jpeg', .8);
+    if (ok) { window.lastPhoto = c.toDataURL('image/jpeg', .8); galKeep('homework', `homework · ${hw.done || hw.mins} mins`, c, 'homework'); }
     else window.photoNo = p.paper < .5 ? "capi can't see a page. photo your homework sheet, filling the screen" : "capi can't see much writing. photo your finished homework up close";
     window.hwMinsDone = hw.done || hw.mins;
     return shoot('p41', 'book', ok);
@@ -5617,7 +5895,8 @@ function liveTabbar(h) {
 const RARITY = { legendary: ['dragon', 'king', 'unicorn', 'knight', 'dino', 'superhero', 'bodybuilder', 'astronaut', 'samurai', 'wizard', 'santa', 'ghost'],
   rare: ['ninja', 'pirate', 'gamer', 'robot', 'racer', 'pilot', 'detective', 'professor', 'snowboarder', 'surfer', 'scientist', 'beekeeper'] };
 const rarityOf = (n) => isPro(n) ? tierOf(n) : RARITY.legendary.includes(n) ? 'legendary' : RARITY.rare.includes(n) ? 'rare' : 'common';
-const DIAMOND_SVG = '<img class="ic-img" src="img/ic/ic-diamond.webp" alt="">';   // 2026-12-23: Gemini sticker icon (was a drawn svg)
+const DIAMOND_SVG = `<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M18 8 H46 Q49 8 51 10 L59 20 Q61 23 59 26 L35 51 Q32 54 29 51 L5 26 Q3 23 5 20 L13 10 Q15 8 18 8Z" fill="#9EE6F5" stroke="#1C2024" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M5 23 H59 M22 9 L18 23 L32 50 L46 23 L42 9" fill="none" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round" opacity=".55"/><path d="M15 14 Q17 11 21 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;   // 2026-12-26: soft drawn diamond
 const SEASON = { santa: [11, 'december'], elf: [11, 'december'] };               // ghost is a pro outfit now           // [month index, name]
 const inSeason = (n) => !SEASON[n] || now().getMonth() === SEASON[n][0];
 const homeMatched = () => { const m = OUTFIT_HOME[equipped] || OUTFIT_HOME.default; return m !== OUTFIT_HOME.default && look.bg === m[0] && look.land === m[1]; };   // the free default pair doesn't count
@@ -5772,7 +6051,11 @@ function buildQuiz(screen) {
 // ---- health scroll pro (paywall). rule: never locks earning time ----
 let proPlan = 'year';
 // 2026-12-23: the pro screen in the app's own style: green + ink, a drawn crown (no emoji)
-const CROWN_SVG = '<img class="ic-img" src="img/ic/ic-crown.webp" alt="">';   // 2026-12-23: Gemini sticker icon (was a drawn svg)
+// 2026-12-26 (doc): soft drawn crown, round tips and no sharp ridges, in the app's own colours (was a Gemini sticker)
+const CROWN_SVG = `<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M10 40 C8 30 7 22 8 15 C14 20 18 23 22 22 C26 20 29 13 32 8 C35 13 38 20 42 22 C46 23 50 20 56 15 C57 22 56 30 54 40 Q32 45 10 40Z" fill="#FFD66B" stroke="#1C2024" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 38 Q32 42 52 38" fill="none" stroke="#F0B43A" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="13" r="4.2" fill="#FFD66B" stroke="#1C2024" stroke-width="2.6"/><circle cx="32" cy="6.5" r="4.2" fill="#FFD66B" stroke="#1C2024" stroke-width="2.6"/><circle cx="56" cy="13" r="4.2" fill="#FFD66B" stroke="#1C2024" stroke-width="2.6"/>
+  <ellipse cx="32" cy="30" rx="5" ry="4.5" fill="#30A46C" stroke="#1C2024" stroke-width="2.4"/><circle cx="18" cy="32" r="2.8" fill="#FF8FAB" stroke="#1C2024" stroke-width="2"/><circle cx="46" cy="32" r="2.8" fill="#FF8FAB" stroke="#1C2024" stroke-width="2"/><path d="M14 24 Q16 19 20 19" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg>`;
+const GIFT_IC = '<img class="gift-img" src="img/ic/ic-gift.webp" alt="">';   // 2026-12-26 (doc): Gemini present, health scroll green
 const PLANS = {
   pro: { name: 'pro', icon: '👑', year: 599, month: 80, save: 38, perks: [['17 pro outfits: soldier, robot, gamer + more', '#FF7EB6'], ['their matching homes', '#30A46C'], ['1 free streak freeze every week', '#5B9BD5'], ['+5 gems every week', '#B48CFF'], ['change the app icon', '#F5C443']] },
   premium: { name: 'premium', icon: '💎', year: 1299, month: 180, save: 40, perks: [['everything in pro', '#F5C443'], ['10 premium outfits: ninja, dino, pirate, duck + more', '#7FD3F7'], ['every matching home', '#30A46C'], ['+10 gems every week', '#B48CFF'], ['gold + diamond app icons', '#F5C443'], ['all 27 paid outfits', '#FF7EB6'], ['support capi\'s makers', '#E5484D']] },
@@ -5844,8 +6127,17 @@ function buildPro(screen) {
 // ---- friends ----
 wallet.friends ||= [{ n: 'sam', o: 'gamer', s: 12, m: 140 }, { n: 'maya', o: 'artist', s: 5, m: 95 }, { n: 'jay', o: 'surfer', s: 2, m: 40 }];
 wallet.code ||= 'CAPI-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-const FRIENDS_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="14" r="6" fill="#F5C443" stroke="#1C2024" stroke-width="2.4"/><path d="M4 32 Q4 22 15 22 Q26 22 26 32Z" fill="#F5C443" stroke="#1C2024" stroke-width="2.4" stroke-linejoin="round"/>
-  <circle cx="27" cy="13" r="5.5" fill="#FF7EB6" stroke="#1C2024" stroke-width="2.4"/><path d="M21 21 Q24 20 27 20 Q37 20 37 30 H27" fill="#FF7EB6" stroke="#1C2024" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+const FRIENDS_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#1C2024" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="28.5" cy="11.5" r="3" fill="#A8693F"/><circle cx="20.5" cy="12.5" r="2.6" fill="#A8693F"/><path d="M17.5 21c0-6 4-9.5 9-9.5s9 3.5 9 9.5-3.5 9-9 9-9-3-9-9z" fill="#B9794A"/>
+  <path d="M22 23.5c1 1.6 2.6 2.4 4.5 2.4s3.5-.8 4.5-2.4" fill="#8E5A36"/><path d="M22.5 18.6q1-1 2 0M28.5 18.6q1-1 2 0" fill="none"/>
+  <circle cx="16.5" cy="15" r="3.2" fill="#B97A47"/><circle cx="6" cy="16" r="2.8" fill="#B97A47"/><path d="M3 25.5c0-6.5 4.3-10.3 9.8-10.3S22.6 19 22.6 25.5s-3.8 9.8-9.8 9.8S3 32 3 25.5z" fill="#C88A57"/>
+  <path d="M3.6 21.2c2.6-1.8 5.8-2.7 9.2-2.7s6.6.9 9.2 2.7l-.5 3.4c-2.6-1.6-5.5-2.4-8.7-2.4s-6.1.8-8.7 2.4z" fill="#30A46C"/>
+  <path d="M8 28.4c1.2 1.8 3 2.7 4.8 2.7s3.6-.9 4.8-2.7" fill="#8E5A36"/></g></svg>`;
+// 2026-12-26 doc: softer health scroll icons for friends + customise my home
+const HOME_IC = `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#1C2024" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M7 19.5V32a2.5 2.5 0 0 0 2.5 2.5h16A2.5 2.5 0 0 0 28 32V19.5" fill="#FFF7E6"/><path d="M3.8 20.5 16 9.8a2.4 2.4 0 0 1 3.1 0l12.2 10.7" fill="none"/>
+  <path d="M3.8 20.5 16 9.8a2.4 2.4 0 0 1 3.1 0l12.2 10.7-2.4 1.9L17.5 12.6 6.2 22.4z" fill="#30A46C"/><path d="M14 34.5v-7a3.5 3.5 0 0 1 7 0v7" fill="#C88A57"/>
+  <path d="M27.5 24.5 34.8 13a2.4 2.4 0 0 1 4 2.6l-7.3 11.5z" fill="#FFD66B"/><path d="M27.5 24.5c-2.5.4-4 2.4-3.6 5.4 2.6.8 5.2-.4 6-2.9z" fill="#FF8FA3"/></g></svg>`;
 function buildFriends(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set friends';
   const me = { n: 'you', o: equipped, s: streakDays(), m: weekStats().boughtMins, me: true };   // this week, same as the weekly report
@@ -5877,6 +6169,13 @@ function buildFriends(screen) {
 // ---- notifications ----
 const NOTES = [['low', '5 mins left! go earn more time 🏃'], ['streak', 'your 5 day streak ends tonight! 🔥'], ['heal', 'capi misses you. he lost a heart 💔'],
   ['morning', "good morning! today's goal: scroll less, move more ☀️"], ['friend', 'sam nudged you 👋 come earn some time']];
+// 2026-12-26 doc: cheeky ones, like duolingo's owl (the test button sends one of these)
+const NOTE_CHEEKY = { low: ['5 mins left! go earn more time 🏃', "your scroll time is running on fumes ⛽ capi's got squats ready", 'tick tock 🕰️ 5 mins. capi is tapping his watch'],
+  streak: ['your 5 day streak ends tonight! 🔥', "it'd be a shame if something happened to your streak 🔥👀", 'capi made you a streak. please do not let it die 🥺'],
+  heal: ['capi misses you. he lost a heart 💔', "capi is fine. totally fine. he only cried a bit 💔", 'a heart fell off capi. only you can fix this 🩹'],
+  morning: ["good morning! today's goal: scroll less, move more ☀️", 'rise and grind (gently) ☀️ capi already did 3 stretches', 'new day, new coins 🌞 first one to move wins'],
+  friend: ['sam nudged you 👋 come earn some time', 'sam just did 20 squats. just saying 👀', 'your friends are earning coins without you 😱'] };
+const cheeky = (key) => { const a = NOTE_CHEEKY[key] || []; return a[Math.floor(Math.random() * a.length)] || (NOTES.find(([k]) => k === key) || NOTES[0])[1]; };
 // 2026-12-23: a little moving icon after each reminder's name (LottieFiles: hourglass / flame / bell, or a moving Capi picture)
 const NOTE_LOT = { low: '<span class="ob-lot n-lot" data-lot="hourglass"></span>', streak: '<span class="ob-lot n-lot" data-lot="flame"></span>',
   heal: '<img class="n-capi" src="img/capi/confused.webp" alt="">', morning: '<img class="n-capi" src="img/capi/hello.webp" alt="">', friend: '<span class="ob-lot n-lot" data-lot="bell"></span>' };
@@ -5894,14 +6193,18 @@ function buildNotify(screen) {
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pu-head"><h1>reminders</h1><img src="img/capi/alarm.webp" alt=""></div>
     ${off ? `<p class="off-note">${offMsg}</p>` : ''}
+    ${NOTES.every(([key]) => st.notes[key]) || off ? '' : '<button type="button" class="set-card cta n-all">🔔 turn on all reminders</button>'}
     ${NOTES.map(([key, text]) => `<div class="set-card nrow"><div class="npre"><img src="${iconSrc()}" alt=""><div><b>${NOTE_NAMES[key]}${NOTE_LOT[key]}</b><span>"${text}"</span></div></div><button type="button" class="tog${st.notes[key] && !off ? ' on' : ''}${off ? ' dis' : ''}" data-n="${key}" aria-pressed="${st.notes[key] && !off}"${off ? ' aria-disabled="true"' : ''} aria-label="${NOTE_NAMES[key]}"><i></i></button></div>`).join('')}
     ${(() => { const q = quietOf(); return `<button type="button" class="set-card qt-link"><span><span class="lbl">quiet times</span><span class="qt-sum">${['school', 'night'].map((w) => `${w} ${q[w] ? quietTxt(q, w) : 'off'}`).join(' · ')}</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="#1C2024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; })()}
     <button type="button" class="set-card cta go">send me a test</button>`;
   wrap.querySelector('.set-back').onclick = back;
-  wrap.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { if (off) { toast(offMsg); return; } st.notes[b.dataset.n] = !st.notes[b.dataset.n]; saveWallet(); render(0);
-    if (st.notes[b.dataset.n]) phone.querySelector(`.tog[data-n="${b.dataset.n}"]`)?.closest('.nrow')?.classList.add('n-pop'); });   // switched on: the row pops and its icon jumps
+  wrap.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { if (off) { toast(offMsg); return; } st.notes[b.dataset.n] = !st.notes[b.dataset.n]; saveWallet(); b.classList.toggle('on'); sfx?.('tap');
+    if (st.notes[b.dataset.n]) b.closest('.nrow')?.classList.add('n-pop'); setTimeout(() => { if (wrap.isConnected) { const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.set'); if (nw) nw.scrollTop = y; } }, 300); });
+  wrap.querySelector('.n-all')?.addEventListener('click', () => { if (off) { toast(offMsg); return; } NOTES.forEach(([key]) => { st.notes[key] = true; }); saveWallet();
+    wrap.querySelectorAll('[data-n]').forEach((b, i) => setTimeout(() => { b.classList.add('on'); b.closest('.nrow')?.classList.add('n-pop'); }, i * 90)); sfx('quest'); toast('all reminders on 🔔');
+    setTimeout(() => { if (wrap.isConnected) render(0); }, NOTES.length * 90 + 350); });   // switched on: the row pops and its icon jumps
   wrap.querySelector('.qt-link').onclick = () => go('quiet');
-  wrap.querySelector('.cta').onclick = () => { if (off) { toast('notifications are off, so no test · turn them on in settings'); return; } const on = NOTES.filter(([key]) => st.notes[key]); iosNote((on[Math.floor(Math.random() * on.length)] || NOTES[0])[1]); buyPop('test sent!', 'bell'); };
+  wrap.querySelector('.cta').onclick = () => { if (off) { toast('notifications are off, so no test · turn them on in settings'); return; } const on = NOTES.filter(([key]) => st.notes[key]); iosNote(cheeky((on[Math.floor(Math.random() * on.length)] || NOTES[0])[0])); buyPop('test sent!', 'bell'); };
   wrap.querySelectorAll('.n-lot').forEach((el) => startLot(el));
   screen.appendChild(wrap);
 }
@@ -7280,7 +7583,7 @@ setTimeout(() => { if (wallet.icon) setIcon(wallet.icon); weeklyFreeze(); }, 0);
 // on a short phone the screen trims this empty space instead of shrinking the whole drawing.
 const PIC_FREE = {"p01": [34, 100], "p09": [31, 100], "p04": [23, 176], "p10": [23, 132], "p07": [40, 118], "p11": [40, 118], "p23": [110, 243], "p39": [275, 166], "p38": [10, 0], "p37": [94, 54], "p19": [94, 124], "p22": [192, 206], "p31": [111, 170], "p45": [66, 232], "p47": [76, 208], "p44": [28, 0], "p43": [101, 228], "p30": [194, 192], "p29": [58, 184], "p35": [206, 169], "p34": [90, 204], "stats": [72, 36]};
 let fitShrinkId = null;
-const PIC_BACK = ['p39', 'p38', 'p26', 'p46', 'p48', 'p44', 'p30', 'p42', 'p41', 'p35', 'achievements', 'closet'];   // drawn screens without a drawn back button
+const PIC_BACK = ['p39', 'p38', 'p26', 'p46', 'p48', 'p44', 'p30', 'p42', 'p41', 'p35', 'closet'];   // drawn screens without a drawn back button
 // ---- Health Scroll API (2026-12-25): anonymous usage counts + bug reports for coins (server/hs-api/worker.js) ----
 // HS_API stays '' until the server is deployed: then counts are skipped and bug reports wait on the phone to be sent.
 const HS_API = 'https://hs-api.healthscroll.workers.dev';
@@ -7437,6 +7740,8 @@ function render(dir) {
   if (s.ui === 'wkmake') buildWkMake(screen);
   if (s.ui === 'settings') buildSettings(screen);
   if (s.ui === 'progress') buildProgress(screen);
+  if (s.ui === 'achv') buildAchv(screen);
+  if (s.ui === 'mystuff') buildMyStuff(screen);
   if (s.ui === 'streak') buildStreak(screen);
   if (s.ui === 'share') buildShare(screen);
   if (s.ui === 'forgot') buildForgot(screen);
@@ -7459,7 +7764,7 @@ function render(dir) {
   if (id === 'p46') grassCam(content);
   if (id === 'pqcam') { photoCam(content, [124, 573, 84, 82], 'shootPq', 'environment', pqHint()); camPal(content, pqQ().pic.replace('capi/', ''), [214, 556, 90]); }
   if (id === 'p44') photoCam(content, [124, 573, 84, 82], 'shootArt', 'environment', art.phase === 'after' ? 'photo your drawing 🎨' : 'photo your blank page 📄');
-  if (id === 'p48') { photoCam(content, [132, 565, 84, 82], 'shootFriend', 'user', 'get you + your friend in the photo 👯'); camPal(content, 'rw-p47', [214, 546, 78]); loadFaces().catch(() => {}); }   /* 2026-12-24: smaller + further in, both capis were cut off at the right edge */   // + the moving BFF Capis (2026-12-23)   // selfie: front camera
+  if (id === 'p48') { photoCam(content, [132, 565, 84, 82], 'shootFriend', 'user', window.friendChal ? `capi's challenge: get ${window.friendNow || 'your friend'} to ${window.friendChal}` : 'get you + your friend in the photo 👯'); camPal(content, 'rw-p47', [214, 546, 78]); loadFaces().catch(() => {}); }   /* 2026-12-24: smaller + further in, both capis were cut off at the right edge */   // + the moving BFF Capis (2026-12-23)   // selfie: front camera
   if (id === 'p42') photoCam(content, [135, 585, 84, 82], 'shootBook', 'environment', 'photo your finished homework 📝');
   if (id === 'p30') hwTimer(content);
   if (id === 'p41') hwChecked(content);
@@ -7627,6 +7932,13 @@ function render(dir) {
     content.insertBefore(art, pic); content.insertBefore(land, pic); Object.assign(pic.style, { position: 'relative', zIndex: 0 });
     const playTrick = capiRig(content, equipped, OUTFITS.place[equipped]);
     hpYayCheck(content.querySelector('.rig .cbody'));
+    if (equipped === 'beekeeper') {
+      const [bx, by, bw] = OUTFITS.place.beekeeper, sw = document.createElement('div'); sw.className = 'bee-swarm';
+      Object.assign(sw.style, { left: (bx - 30) * k + 'px', top: (by - 20) * k + 'px', width: (bw + 60) * k + 'px', height: (400 - by) * k + 'px' });
+      let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      sw.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="--x:${(8 + rnd() * 84).toFixed(1)}%;--y:${(4 + rnd() * 70).toFixed(1)}%;--dx:${(rnd() * 40 - 20).toFixed(0)}px;--dy:${(rnd() * 30 - 15).toFixed(0)}px;--t:${(1.6 + rnd() * 1.8).toFixed(2)}s;--d:-${(rnd() * 3).toFixed(2)}s;--s:${(0.7 + rnd() * 0.5).toFixed(2)}">${ART.bee}</i>`).join('');
+      content.appendChild(sw);
+    }
     if (wallet.hp <= 0) { const cb0 = content.querySelector('.rig .cbody'); cb0?.insertAdjacentHTML('beforeend', sadFaceSVG(equipped)); content.querySelector('.rig')?.classList.add('sadface-on'); }
     layer('img/outfits/capiname.webp', [OUTFITS.front[0], OUTFITS.front[1], OUTFITS.front[2]]);
     [45, 115, 185, 255].forEach((cx, i) => {
@@ -7658,7 +7970,7 @@ function render(dir) {
     // customise my home: brush button under the cog
     const cu = document.createElement('button');
     cu.type = 'button'; cu.className = 'cust-btn'; cu.setAttribute('aria-label', 'customise my home');
-    cu.innerHTML = BRUSH;
+    cu.innerHTML = HOME_IC;
     Object.assign(cu.style, { left: 250 * k + 'px', top: 92 * k + 'px', width: 46 * k + 'px', height: 46 * k + 'px', borderWidth: Math.max(1.5, 1.2 * k) + 'px', boxShadow: `0 ${3 * k}px 0 var(--glow, #236225)` });
     cu.onclick = () => go('customize');
     const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'home-btn2'; fb.setAttribute('aria-label', 'friends'); fb.innerHTML = FRIENDS_SVG;
@@ -7687,7 +7999,7 @@ function render(dir) {
     fill.className = 'fill';
     fill.hidden = fillW() < 0.5;
     Object.assign(fill.style, { left: 20 * k + 'px', top: 522.3 * k + 'px', height: 34.7 * k + 'px', borderRadius: Math.min(12, fillW() / 2) * k + 'px',
-      width: fillW() * k + 'px', background: fillColor(), borderWidth: k + 'px', boxShadow: `${3 * k}px ${3 * k}px 0 #F0F0F3` });
+      width: fillW() * k + 'px', background: fillColor(), borderWidth: k + 'px' });   // 2026-12-26 doc: no light shadow (it showed as a white line over the bar's black outline)
     content.appendChild(fill);
     setTimeout(lowCheck, 700);
   }
@@ -7742,7 +8054,7 @@ function render(dir) {
     Object.assign(content.style, { height: (drawnTab[1] - 2) * k + 'px', overflow: 'hidden' });
   }
   else if (drawnTab) { const tb = liveTabbar((imgH || H) - drawnTab[1] + 2); Object.assign(tb.style, { top: (drawnTab[1] - 2) * k + 'px', bottom: 'auto' }); content.appendChild(tb); }
-  if (id === 'achievements') {
+  if (id === 'achievements' && s.img) {   // the old drawn medal page (now a live screen: buildAchv)
     MEDALS.forEach((m) => {
       const v = statValue(m.stat), got = wallet.claimed.includes(m.name), ready = !got && v >= m.goal;
       const [sx, sy, sw, sh] = m.sign;
@@ -7901,6 +8213,7 @@ function go(to) {
   if (!to) return;
   if (to === 'home') to = HOME;
   if (to === stack[stack.length - 1]) { render(0); return; }
+  if (to === 'p46') { const w = questWait(questByKey('grass')); if (w) { toast(w); return; } }   // touch grass: every 12 hrs, from anywhere
   if (to === HOME) stack = [HOME];
   else if (to === 'shop' || to === 'stats') stack = [HOME, to];
   else stack.push(to);
@@ -7939,7 +8252,8 @@ document.getElementById('t-all').onclick = () => {
   });
   saveWallet(); render(0); toast('everything unlocked!');
 };
-document.getElementById('t-note').onclick = () => iosNote(NOTES[Math.floor(Math.random() * NOTES.length)][1]);
+document.getElementById('t-scroll').onclick = (e) => { window.simScroll = !window.simScroll; e.target.textContent = window.simScroll ? 'Stop scrolling' : 'Test: scrolling'; };
+document.getElementById('t-note').onclick = () => iosNote(cheeky(NOTES[Math.floor(Math.random() * NOTES.length)][0]));
 document.getElementById('t-launch').onclick = () => launchScreen();
 setTimeout(launchScreen, 50);
 document.getElementById('t-photo').onclick = () => { window.rejectNext = true; toast('the next side quest photo gets rejected'); };
@@ -8026,7 +8340,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261226143127';
+window.BUILD = '20261226203549';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
