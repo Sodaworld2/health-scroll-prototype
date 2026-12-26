@@ -1797,7 +1797,9 @@ const EX_COINS = 3;   // (old flat rate; each exercise has its own price now)
 // 2026-12-26 (the user's doc): each exercise's price: [coins, for this many, unit]. high knees + plank count seconds.
 const EX_RATE = { 'push ups': [3, 1, 'rep'], 'sit ups': [1, 1, 'rep'], plank: [6, 30, 'sec'], squats: [1, 1, 'rep'], 'jumping jacks': [1, 1, 'rep'],
   'high knees': [10, 30, 'sec'], lunges: [3, 1, 'rep'], 'jump squats': [2, 1, 'rep'], burpees: [4, 1, 'rep'], 'star jumps': [1, 1, 'rep'],
-  uppercuts: [5, 10, 'punch'], 'reverse lunges': [3, 1, 'rep'], 'shadow boxing': [3, 10, 'punch'] };
+  uppercuts: [5, 10, 'punch'], 'reverse lunges': [3, 1, 'rep'], 'shadow boxing': [3, 10, 'punch'],
+  // 2026-12-26: 6 new moves, each counted by the camera counter of a move it's built like
+  'knee push ups': [2, 1, 'rep'], 'wide push ups': [3, 1, 'rep'], 'side plank': [6, 30, 'sec'], crunches: [1, 1, 'rep'], 'pulse squats': [1, 1, 'rep'], hooks: [5, 10, 'punch'] };
 const exRate = (n = window.exercise) => EX_RATE[n] || [1, 1, 'rep'];
 const secEx = (n = window.exercise) => exRate(n)[2] === 'sec';
 const exCoins = (n, units) => { const [c, per] = exRate(n); return Math.floor((units || 0) * c / per); };
@@ -1807,7 +1809,8 @@ const EARN_IC = { quest: ['🗺️', 'quick photo quests'], ex: ['💪', 'capi c
 const HOME = 'p08';
 const TABS = (y) => [[14, y, 80, 85, 'p08'], [110, y, 82, 85, 'shop'], [205, y, 80, 85, 'stats']];
 const EXERCISES = ['push ups', 'plank', 'squats', 'sit ups', 'jump squats', 'burpees'];
-const timed = () => window.exercise === 'plank';      // plank is held, so it counts seconds, not reps
+const HELD = (n) => n === 'plank' || n === 'side plank';   // held moves count seconds
+const timed = () => HELD(window.exercise);      // plank is held, so it counts seconds, not reps
 const S = {
   // login
   // real text boxes: input = [x, y, w, h, field, font size, placeholder]. Continue checks what was typed.
@@ -3240,7 +3243,7 @@ const trainGoals = () => { const st = wallet.settings || {}, txt = (st.trainText
 const trainFocus = () => { const g = trainGoals(), c = {}; g.forEach((x) => (TRAIN_EX[x] || []).forEach((n) => { c[n] = (c[n] || 0) + 1; }));
   return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 3); };
 const andList = (a) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
-const TR_SETS = (n) => n === 'plank' ? '3 × 20 secs' : isPunch(n) ? '3 × 30 punches' : '3 × 10';
+const TR_SETS = (n) => HELD(n) ? '3 × 20 secs' : isPunch(n) ? '3 × 30 punches' : '3 × 10';
 function trainWeek() {            // mon..sun: two exercises a day from your goals, sunday off
   const ex = trainEx(trainGoals()); if (!ex.length) return [];
   return ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d, i) => [d, i === 6 ? [] : [...new Set([ex[(i * 2) % ex.length], ex[(i * 2 + 1) % ex.length]])]]);
@@ -3993,8 +3996,8 @@ function weekStats() {
 const daysAgo = (n) => { const d = now(); d.setDate(d.getDate() - n); return dayKey(d); };
 const exOf = (e) => e.x || (e.k === 'plankSecs' ? 'plank' : 'older workouts');
 const isEx = (e) => e.k === 'reps' || e.k === 'plankSecs';
-const exUnit = (x) => x === 'plank' ? 'seconds' : isPunch(x) ? 'punches' : x === 'older workouts' ? 'reps' : 'reps';
-const exNum = (x, n, short) => x !== 'plank' ? `${n}` : n < 60 || short ? `${n}s` : n % 60 ? `${Math.floor(n / 60)}m ${n % 60}s` : `${n / 60}m`;
+const exUnit = (x) => HELD(x) ? 'seconds' : isPunch(x) ? 'punches' : x === 'older workouts' ? 'reps' : 'reps';
+const exNum = (x, n, short) => !HELD(x) ? `${n}` : n < 60 || short ? `${n}s` : n % 60 ? `${Math.floor(n / 60)}m ${n % 60}s` : `${n / 60}m`;
 function exTotals(from, to = today()) {   // { 'push ups': { n: total reps, sets: times done } }
   const t = {};
   (wallet.stats.log || []).filter((e) => isEx(e) && e.d >= from && e.d <= to).forEach((e) => { const o = t[exOf(e)] ||= { n: 0, sets: 0 }; o.n += e.n; o.sets += 1; });
@@ -4009,7 +4012,7 @@ function dayStats(d) {
 const LOG_SAY = { workouts: null, readMins: (n) => `read for ${n} ${n === 1 ? 'min' : 'mins'} 📖`, boughtMins: (n) => `got ${n} mins of scroll time ⏱`,
   sideQuests: () => null, steps: (n) => `walked ${n} steps 👟`, grass: () => 'touched grass 🌿', art: () => 'made some art 🎨', friends: () => 'met up with friends 👋' };
 // 2026-12-23: the moving exercise Capi next to each exercise in the all-time table (LottieFiles loop via stillLot)
-const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats', 'starjumps', 'sumosquats', 'reverselunges', 'uppercuts'];
+const EX_PICS = ['burpees', 'highknees', 'jumpingjacks', 'jumpsquats', 'lunges', 'plank', 'pushups', 'shadowboxing', 'situps', 'squats', 'starjumps', 'sumosquats', 'reverselunges', 'uppercuts', 'kneepushups', 'widepushups', 'sideplank', 'crunches', 'pulsesquats', 'hooks'];
 const exPic = (x) => { const f = ((typeof EX_IMG !== 'undefined' && EX_IMG[x]) || x).replace(/[^a-z]/gi, '').toLowerCase(); return EX_PICS.includes(f) ? `<img class="ex-pic" src="img/capi/ex-${f}.webp" alt="">` : '<span class="ex-pic"></span>'; };
 function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
   const t0 = today();
@@ -4035,7 +4038,7 @@ function exSection(kind) {   // kind: 'today' | 'weekly' | 'alltime'
       <div class="ex-row"><span class="ex-nm">${exPic(x)}${x}<i>${td[x].sets}× · ${exUnit(x)}</i></span><b>${exNum(x, td[x].n)}</b></div>`).join('')}</div>` : '';
   const when = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const feed = (wallet.stats.log || []).filter((e) => e.d === t0 && e.t).map((e) => {
-    const say = isEx(e) ? `${exNum(exOf(e), e.n)} ${exOf(e) === 'plank' ? 'plank' : exOf(e)} 💪` : LOG_SAY[e.k]?.(e.n);
+    const say = isEx(e) ? `${exNum(exOf(e), e.n)} ${exOf(e)} 💪` : LOG_SAY[e.k]?.(e.n);
     return say ? `<div class="ex-row"><span class="ex-tm">${when(e.t)}</span><span class="ex-say">${say}</span></div>` : '';
   }).filter(Boolean).reverse();
   return ex + (feed.length ? `<p class="ex-h">your day</p><div class="set-card ex-tbl ex-feed">${feed.join('')}</div>` : '');
@@ -4427,6 +4430,12 @@ const EX_POSE = (() => {
     'sumo squats': { poses: [stand.map(([x, y], i) => [i >= 3 && i <= 6 ? 50 + (x - 50) * 2.2 : x, y]), sumoDn, stand.map(([x, y], i) => [i >= 3 && i <= 6 ? 50 + (x - 50) * 2.2 : x, y])], dur: 2 },
     'reverse lunges': { poses: [stand, lunge.map(([x, y]) => [100 - x, y]), stand], dur: 2.2 },
     uppercuts: { poses: [guard, upR, guard, upL, guard], dur: 1.3 },
+    'knee push ups': { poses: [pushUp, pushDn, pushUp].map((P) => P.map(([x, y], i) => i === 4 || i === 6 ? [70, 86] : [x, y])), dur: 1.6, floor: true },
+    'wide push ups': { poses: [pushUp, pushDn, pushUp].map((P) => P.map(([x, y], i) => i === 8 ? [12, 82] : i === 10 ? [34, 82] : [x, y])), dur: 2, floor: true },
+    'side plank': { poses: [0, -2, 0].map((d) => [[16,42],[24,48],[54,64],[71,73],[88,82],[71,73],[88,82],[24,66],[20,82],[34,40],[40,26]].map(([x, y], i) => [x, i === 4 || i === 6 || i === 8 ? y : y + d])), dur: 2.4, floor: true },
+    crunches: { poses: [lie, lie.map(([x, y], i) => i <= 1 ? [x + 8, y - 12] : i >= 7 ? [x + 6, y - 8] : [x, y]), lie], dur: 1.4, floor: true },
+    'pulse squats': { poses: [squat, squat.map(([x, y], i) => i >= 3 && i <= 6 ? [x, y] : [x, y - 6]), squat], dur: .8 },
+    hooks: { poses: [guard, guard.map(([x, y], i) => i === 9 ? [64, 22] : i === 10 ? [44, 18] : [x, y]), guard, guard.map(([x, y], i) => i === 7 ? [36, 22] : i === 8 ? [56, 18] : [x, y]), guard], dur: 1.3 },
   };
 })();
 const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the move in one line]
@@ -4444,13 +4453,20 @@ const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the mo
   'sumo squats': ['🦵', 2, 'lean the phone up about 2 m away so it sees head to feet', 'feet extra wide, toes out, hips down low, stand up tall'],
   'reverse lunges': ['🏃', 2, 'lean the phone up about 2 m away so it sees head to feet', 'step one foot BACK, back knee down, step up again'],
   uppercuts: ['🥊', 2, 'lean the phone up about 2 m away so it sees your arms', 'fists up, then punch upward like hitting under a chin'],
+  'knee push ups': ['💪', 1, 'phone on the floor, about 1.5 m away, side-on to you', 'knees on the floor, chest down, push back up'],
+  'wide push ups': ['💪', 3, 'phone on the floor, about 1.5 m away, side-on to you', 'hands extra wide, chest down to the floor, push up'],
+  'side plank': ['🧱', 2, 'phone on the floor, about 1.5 m away, facing you', 'on one elbow, hips up, body straight. hold it!'],
+  crunches: ['🔄', 1, 'phone on the floor, about 1.5 m away, side-on to you', 'lie back, lift your shoulders up, lie back down'],
+  'pulse squats': ['🦵', 2, 'lean the phone up about 2 m away so it sees head to feet', 'stay low in a squat and bounce up and down'],
+  hooks: ['🥊', 2, 'lean the phone up about 2 m away so it sees your arms', 'fists up, swing round punches from the side'],
 };
-const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees', 'star jumps', 'reverse lunges', 'uppercuts'];
+const EX_ORDER = ['push ups', 'squats', 'plank', 'sit ups', 'jumping jacks', 'shadow boxing', 'lunges', 'high knees', 'jump squats', 'burpees', 'star jumps', 'reverse lunges', 'uppercuts',
+  'knee push ups', 'wide push ups', 'side plank', 'crunches', 'pulse squats', 'hooks'];
 // 2026-12-25: 4 EXTRA exercises for pro (the free 10 stay free). Each uses the camera counter of a move it's built like.
 const PRO_EX = ['star jumps', 'reverse lunges', 'uppercuts'];   // sumo squats removed (doc 2026-12-26)
-const EX_IMG = {};   // 2026-12-25: the 4 pro exercises have their own Gemini Capi pictures now
+const EX_IMG = {};   // every exercise has its own Gemini Capi picture (img/capi/ex-<name>.webp)   // 2026-12-25: the 4 pro exercises have their own Gemini Capi pictures now
 const exImg = (n) => `img/capi/ex-${EX_IMG[n] || n.replace(/ /g, '')}.webp`;
-const isPunch = (n) => n === 'shadow boxing' || n === 'uppercuts';
+const isPunch = (n) => n === 'shadow boxing' || n === 'uppercuts' || n === 'hooks';
 function exFigure(name, big) {
   const d = EX_POSE[name]; if (!d) return '';
   const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8], [1, 9], [9, 10]];
@@ -4465,7 +4481,7 @@ function exFigure(name, big) {
     <line x1="${big ? -40 : 4}" y1="89" x2="${big ? 100 : 96}" y2="89" class="exf-floor"/>${phone}
     <g class="exf-body">${bones}<circle r="7" cx="${p0[0][0]}" cy="${p0[0][1]}" class="exf-head">${v(0, 'cx')}${v(0, 'cy')}</circle></g></svg>`;
 }
-function exBest(name) { const b = (wallet.stats.bestBy || {})[name]; return b ? `${b} ${name === 'plank' ? 's' : isPunch(name) ? 'punches' : 'reps'}` : '—'; }
+function exBest(name) { const b = (wallet.stats.bestBy || {})[name]; return b ? `${b} ${HELD(name) ? 's' : isPunch(name) ? 'punches' : 'reps'}` : '—'; }
 function buildExPick(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set expick';
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back"><svg viewBox="0 0 40 40"><path d="M24 8 L11 20 L24 32" fill="none" stroke="#1C2024" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -4487,7 +4503,7 @@ function buildExPick(screen) {
   screen.appendChild(wrap);
 }
 // ---- workout maker (2026-12-25, pro): pick moves + how many, save it, then capi runs them one after another ----
-const wkTarget = (it) => it.ex === 'plank' ? `${it.n} secs` : isPunch(it.ex) ? `${it.n} punches` : `${it.n} reps`;
+const wkTarget = (it) => HELD(it.ex) ? `${it.n} secs` : isPunch(it.ex) ? `${it.n} punches` : `${it.n} reps`;
 let wkDraft = null;
 function buildWkMake(screen) {
   const pro = planOf() !== 'free', list = wallet.workouts ||= [];
@@ -4505,7 +4521,7 @@ function buildWkMake(screen) {
         <div class="chips">${EX_ORDER.map((n) => `<button type="button" class="chip" data-add="${n}">+ ${n}</button>`).join('')}</div>
         <div class="mrow"><button type="button" class="mbtn ghost wk-cancel">cancel</button><button type="button" class="mbtn go wk-save">save workout</button></div></div>`
     : `<button type="button" class="set-card cta wk-new">+ make a workout</button>`}
-    ${list.map((w, i) => `<div class="set-card wk-card"><div class="wk-top"><b>${w.name}</b><small>${w.items.length} moves · ~${Math.max(1, Math.round(w.items.reduce((a, it) => a + (it.ex === 'plank' ? it.n : it.n * 3), 0) / 60))} min</small></div>
+    ${list.map((w, i) => `<div class="set-card wk-card"><div class="wk-top"><b>${w.name}</b><small>${w.items.length} moves · ~${Math.max(1, Math.round(w.items.reduce((a, it) => a + (HELD(it.ex) ? it.n : it.n * 3), 0) / 60))} min</small></div>
       <div class="wk-list">${w.items.map((it) => `<span>${it.ex} · ${wkTarget(it)}</span>`).join('')}</div>
       <div class="mrow"><button type="button" class="mbtn ghost" data-ed="${i}">edit</button><button type="button" class="mbtn ghost" data-del="${i}">delete</button><button type="button" class="mbtn go" data-go="${i}">start ▶</button></div></div>`).join('')}`;
   const redraw = () => { const y = wrap.scrollTop; render(0); const nw = phone.querySelector('.wkmake'); if (nw) nw.scrollTop = y; };
@@ -4515,9 +4531,9 @@ function buildWkMake(screen) {
   if (draft) {
     wrap.querySelector('.wk-name').oninput = (e) => draft.name = e.target.value;
     wrap.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { if (draft.items.length >= 10) return toast('10 moves max'); const ex = b.dataset.add;
-      draft.items.push({ ex, n: ex === 'plank' ? 30 : ex === 'burpees' ? 5 : 10 }); sfx('tap'); redraw(); });
+      draft.items.push({ ex, n: HELD(ex) ? 30 : ex === 'burpees' ? 5 : 10 }); sfx('tap'); redraw(); });
     wrap.querySelectorAll('.wk-row').forEach((r) => { const i = +r.dataset.i, it = draft.items[i];
-      r.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { const st = it.ex === 'plank' ? 10 : it.n >= 20 ? 5 : 1; it.n = Math.max(st, Math.min(it.ex === 'plank' ? 300 : 100, it.n + st * +b.dataset.d)); redraw(); });
+      r.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { const st = HELD(it.ex) ? 10 : it.n >= 20 ? 5 : 1; it.n = Math.max(st, Math.min(HELD(it.ex) ? 300 : 100, it.n + st * +b.dataset.d)); redraw(); });
       r.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { const j = i + +b.dataset.m; if (j < 0 || j >= draft.items.length) return; [draft.items[i], draft.items[j]] = [draft.items[j], draft.items[i]]; redraw(); });
       r.querySelector('[data-x]').onclick = () => { draft.items.splice(i, 1); redraw(); }; });
     wrap.querySelector('.wk-cancel').onclick = () => { wkDraft = null; redraw(); };
@@ -4552,7 +4568,8 @@ function bigPop(content, n) {
   const b = document.createElement('div'); b.className = 'rep-pop'; b.textContent = n;
   content.appendChild(b); setTimeout(() => b.remove(), 800);
 }
-const CAM_EX = { 'push ups': 'pushups', plank: 'plank', squats: 'squats', 'sit ups': 'situps', 'jump squats': 'jumpsquats', burpees: 'burpees', 'shadow boxing': 'boxing', 'jumping jacks': 'jumpingjacks', lunges: 'lunges', 'high knees': 'highknees', 'star jumps': 'jumpingjacks', 'sumo squats': 'squats', 'reverse lunges': 'lunges', uppercuts: 'boxing' };   // every exercise is coached by the camera
+const CAM_EX = { 'push ups': 'pushups', plank: 'plank', squats: 'squats', 'sit ups': 'situps', 'jump squats': 'jumpsquats', burpees: 'burpees', 'shadow boxing': 'boxing', 'jumping jacks': 'jumpingjacks', lunges: 'lunges', 'high knees': 'highknees', 'star jumps': 'jumpingjacks', 'sumo squats': 'squats', 'reverse lunges': 'lunges', uppercuts: 'boxing',
+  'knee push ups': 'pushups', 'wide push ups': 'pushups', 'side plank': 'plank', crunches: 'situps', 'pulse squats': 'squats', hooks: 'boxing' };   // every exercise is coached by the camera
 function camReps(content, bump, fallback, id, sec) {
   const cam = document.createElement('div'); cam.className = 'cam';
   cam.innerHTML = '<video class="cam-v" playsinline muted autoplay></video><canvas class="cam-sk"></canvas>';
@@ -8009,7 +8026,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261226142440';
+window.BUILD = '20261226143127';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
