@@ -65,6 +65,9 @@
   .pics button:hover { border-color: var(--green); } .pics img { width: 100%; height: 100%; object-fit: contain; }
   .empty { color: #6B6F73; font-size: 14px; line-height: 1.45; } .empty kbd { background: var(--cream); border: 1.5px solid var(--line); border-radius: 6px; padding: 0 5px; font-family: inherit; }
   .changes { font-size: 13px; color: #6B6F73; margin-top: 8px; }
+  .layers { display: flex; flex-direction: column; gap: 3px; max-height: 300px; overflow-y: auto; }
+  .layers button { text-align: left; border: 2px solid var(--line); border-radius: 9px; background: #fff; padding: 4px 8px; font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .layers button:hover { border-color: var(--green); } .layers button.on { background: #E7F7EC; border-color: var(--green); }
   .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; }
   .toast.on { opacity: 1; }
   .modal { position: fixed; inset: 0; background: rgba(28,32,36,.45); display: none; place-items: center; z-index: 50; }
@@ -177,9 +180,22 @@ function style(el, v) {
   if (v.gone) s.display = 'none';
 }
 const getComputedStyleSafe = (el) => (W ? W.getComputedStyle(el) : { position: '' });
+// a still mockup (wireframe): no animations, no clocks, no loops, so nothing moves while you edit and nothing lags
+function freeze() {
+  const st = D.createElement('style'); st.id = 'ed-freeze';
+  st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}';
+  D.head.appendChild(st);
+  const last = W.setTimeout(() => {}, 0); for (let i = 0; i <= last; i++) { W.clearInterval(i); W.clearTimeout(i); }
+  W.setInterval = () => 0;
+  let inFrame = false; const raf = W.requestAnimationFrame.bind(W);
+  W.requestAnimationFrame = (cb) => inFrame ? 0 : raf((t) => { inFrame = true; try { cb(t); } finally { inFrame = false; } });
+  try { W.lottie && W.lottie.freeze(); } catch (e) {}
+  D.querySelectorAll('video,audio').forEach((m) => m.pause());
+}
 fr.addEventListener('load', () => {
-  W = fr.contentWindow; D = fr.contentDocument;
-  new W.MutationObserver(() => { if (!applying) { clearTimeout(applyAll.t); applyAll.t = setTimeout(() => { applyAll(); fillScreens(); }, 30); } })
+  W = fr.contentWindow; D = fr.contentDocument; freeze();
+  let lastScr = '';
+  new W.MutationObserver(() => { if (applying || applyAll.t) return; applyAll.t = setTimeout(() => { applyAll.t = 0; applyAll(); const s = screenId(); if (s !== lastScr) { lastScr = s; fillScreens(); deselect(); } else renderLayers(); }, 120); })
     .observe(D.body, { childList: true, subtree: true });
   setTimeout(() => { fillScreens(); applyAll(); fit(); }, 400);
   D.addEventListener('keydown', onKey);
@@ -202,14 +218,35 @@ $('#z-in').onclick = () => setZoom(zoom + .1); $('#z-out').onclick = () => setZo
 
 // ---- picking things on the phone ----
 const local = (e) => { const r = fr.getBoundingClientRect(); return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom }; };
+// can you actually see it? (pictures, drawings, text, filled or outlined boxes; not the invisible tap areas on top)
+function seen(el) {
+  const cs = W.getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+  if (/^(IMG|SVG|CANVAS|VIDEO|INPUT|TEXTAREA|SELECT)$/i.test(el.tagName)) return true;
+  if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return true;
+  const bg = cs.backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) return true;
+  if (cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== 'none') return true;
+  return false;
+}
+// whole drawings: a click on any part of an svg picks the outer svg
+const unit = (el) => { let s = el; while (s && s.ownerSVGElement) s = s.ownerSVGElement; return s || el; };
+function candidates(alt) {
+  const ph = phoneEl(); if (!ph) return []; const P = ph.getBoundingClientRect(), out = [];
+  ph.querySelectorAll('*').forEach((el) => {
+    if (el.ownerSVGElement || el.closest('[contenteditable=true]') && el !== sel) return;
+    const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
+    if (r.bottom < P.top || r.top > P.bottom || r.right < P.left || r.left > P.right) return;
+    if (!alt && r.width >= P.width * .9 && r.height >= P.height * .85) return;
+    if (!seen(el)) return; out.push([el, r]);
+  });
+  return out;
+}
 function pick(e) {
   if (!D) return null; const { x, y } = local(e);
-  // the smallest thing under the pointer; full-screen backgrounds only with Alt held (they'd move the whole screen)
-  const ph = phoneEl(); if (!ph) return null; const P = ph.getBoundingClientRect();
-  const all = D.elementsFromPoint(x, y).filter((el) => el !== ph && ph.contains(el));
-  const ok = all.filter((el) => { const r = el.getBoundingClientRect(); return e.altKey || !(r.width >= P.width * .9 && r.height >= P.height * .85); });
-  if (!ok.length) return null;
-  return ok.reduce((a, b) => { const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return rb.width * rb.height < ra.width * ra.height ? b : a; });
+  // the smallest thing you can see under the pointer; full-screen backgrounds only with Alt held
+  const hit = candidates(e.altKey).filter(([, r]) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  if (!hit.length) return null;
+  return unit(hit.reduce((a, b) => b[1].width * b[1].height < a[1].width * a[1].height ? b : a)[0]);
 }
 function boxOf(el) { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
 function place(div, el) { const b = boxOf(el); Object.assign(div.style, { display: 'block', left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' }); }
@@ -220,13 +257,16 @@ function drawSel() {
   $('#sel-name').textContent = nameOf(sel) + (v.rot ? ` · ${Math.round(v.rot)}°` : '');
 }
 const nameOf = (el) => { const t = el.tagName.toLowerCase(); const c = (el.className && typeof el.className === 'string') ? '.' + el.className.split(' ')[0] : '';
-  const txt = (el.innerText || '').trim().slice(0, 18); return t === 'img' ? '🖼 picture' : txt ? `"${txt}"` : t + c; };
+  const txt = (el.innerText || '').trim().slice(0, 18); const src = t === 'img' ? (el.getAttribute('src') || '').split('/').pop().split('.')[0].replace(/[-_]/g, ' ') : '';
+  if (t === 'img') return '🖼 ' + (/capi|cos-|ex-|pose/.test(src) ? 'capi · ' : '') + (src || 'picture'); if (t === 'svg') { const h = /heart/.test(el.outerHTML.slice(0, 300) + (el.parentElement?.className || '')) || el.querySelector('path[d*="C"]') && el.parentElement?.children.length === 4; const pc = (typeof el.parentElement?.className === 'string' ? el.parentElement.className.split(' ')[0] : '') || ''; return (h ? '❤️ heart' : '✏️ drawing') + (pc && !h ? ' · ' + pc : ''); } return txt ? `"${txt}"` : t + c; };
 function select(el) { sel = el; if (el) el.dataset.edPath = pathOf(el); drawSel(); renderInsp(); }
 function deselect() { sel = null; drawSel(); renderInsp(); }
 
+let hovQ = null;
 ov.addEventListener('pointermove', (e) => {
-  if (drag) return; const el = pick(e);
-  if (el && el !== sel) place(hov, el); else hov.style.display = 'none';
+  if (drag) return; const first = !hovQ; hovQ = e; if (!first) return;
+  requestAnimationFrame(() => { const ev = hovQ; hovQ = null; if (drag) return; const el = pick(ev);
+    if (el && el !== sel) place(hov, el); else hov.style.display = 'none'; });
 });
 ov.addEventListener('pointerleave', () => hov.style.display = 'none');
 let drag = null;
@@ -347,6 +387,13 @@ function openPicker(cb) {
 $('#pk-close').onclick = () => $('#picker').classList.remove('on');
 
 // ---- inspector ----
+function renderLayers() {
+  const box = insp.querySelector('#layers'); if (!box) return;
+  const list = candidates(true).map(([el]) => unit(el)).filter((el, i, a) => a.indexOf(el) === i);
+  window._layers = list;
+  box.innerHTML = list.slice(0, 120).map((el, i) => `<button type="button" data-l="${i}" class="${el === sel ? 'on' : ''}">${nameOf(el).replace(/</g, '&lt;')}</button>`).join('') || '<span class="empty">nothing here</span>';
+  box.onclick = (e) => { const b = e.target.closest('[data-l]'); if (b) select(window._layers[+b.dataset.l]); };
+}
 function renderInsp() {
   const n = Object.keys(edits[screenId()] || {}).length, total = Object.values(edits).reduce((a, s) => a + Object.keys(s).length, 0);
   if (mode === 'play') { insp.innerHTML = `<h2>👆 play mode</h2><p class="empty">tap around the app like on your phone to get to the screen you want, then switch back to <b>✏️ edit</b> (or press <kbd>E</kbd>).</p><p class="changes">${total} change${total === 1 ? '' : 's'} saved</p>`; return; }
@@ -355,7 +402,8 @@ function renderInsp() {
       • drag it to move it<br>• corners resize, the top dot spins it<br>• double-click to change text or swap a picture<br>
       • <kbd>⌘D</kbd> duplicate · <kbd>⌫</kbd> delete · <kbd>⌘Z</kbd> undo<br>• arrows nudge (<kbd>⇧</kbd> = 10)<br>• <kbd>Esc</kbd> picks the box around it<br>
       • <kbd>[</kbd> <kbd>]</kbd> send back / front · <kbd>G</kbd> grid</p>
-      <p class="changes">this screen: ${n} change${n === 1 ? '' : 's'} · all screens: ${total}</p>`; return;
+      <p class="changes">this screen: ${n} change${n === 1 ? '' : 's'} · all screens: ${total}</p>
+      <div class="card"><label>everything on this screen</label><div class="layers" id="layers"></div></div>`; renderLayers(); return;
   }
   const p = pathOf(sel), v = cur()[p] || {}, cs = W.getComputedStyle(sel), b = boxOf(sel), isImg = sel.tagName === 'IMG';
   const hex = (c) => { const m = String(c).match(/\d+(\.\d+)?/g); if (!m || (m[3] !== undefined && +m[3] === 0)) return '#ffffff'; return '#' + m.slice(0, 3).map((x) => (+x).toString(16).padStart(2, '0')).join(''); };
@@ -377,7 +425,9 @@ function renderInsp() {
       <button class="tb" type="button" data-a="dup">duplicate</button><button class="tb" type="button" data-a="front">front</button><button class="tb" type="button" data-a="back">back</button>
       <button class="tb" type="button" data-a="hide">${v.hidden ? 'show' : 'hide'}</button><button class="tb" type="button" data-a="parent">box around it</button><button class="tb" type="button" data-a="del">delete</button>
       <button class="tb" type="button" id="i-undoel">undo changes to this</button></div></div>
-    <p class="changes">this screen: ${n} change${n === 1 ? '' : 's'}</p>`;
+    <p class="changes">this screen: ${n} change${n === 1 ? '' : 's'}</p>
+    <div class="card"><label>everything on this screen</label><div class="layers" id="layers"></div></div>`;
+  renderLayers();
   const num = (id, key) => { const el = insp.querySelector(id); if (el) el.onchange = () => change((v) => v[key] = +el.value); };
   num('#i-dx', 'dx'); num('#i-dy', 'dy'); num('#i-w', 'w'); num('#i-h', 'h'); num('#i-fs', 'fs'); num('#i-radius', 'radius');
   const live = (id, key, conv = (x) => x) => { const el = insp.querySelector(id); if (!el) return; el.onpointerdown = () => snapshot();
