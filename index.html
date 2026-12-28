@@ -8344,7 +8344,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261228115017';
+window.BUILD = '20261228115439';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
@@ -8356,8 +8356,11 @@ if (SW) {
   const swap = () => { if (swapped) return; if (document.querySelector('.cam')) { setTimeout(swap, 5000); return; } swapped = true; location.reload(); };   // never in the middle of a workout
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) swap(); });
   // the pictures download in the background while the app is open, and carry on next time if the phone slept
-  const warm = () => navigator.serviceWorker.ready.then((r) => r.active && r.active.postMessage('warm')).catch(() => {});
+  let warmDone = false;
+  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'hs-warm-done') warmDone = true; });
+  const warm = () => { if (!warmDone) navigator.serviceWorker.ready.then((r) => r.active && r.active.postMessage('warm')).catch(() => {}); };
   setTimeout(warm, 3000);
+  setInterval(() => { if (document.visibilityState === 'visible') warm(); }, 27000);   // 25 s at a time until it has everything
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {}); setTimeout(warm, 2000); } });
 }
 (function () {

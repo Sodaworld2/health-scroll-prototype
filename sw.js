@@ -6,7 +6,7 @@
 // Installing a build only downloads the small core (the page + its scripts) plus what changed; files that didn't change
 // are copied from the old copy. Everything else downloads in the background whenever the app is open ("warm"), and
 // carries on where it stopped next time (iOS pauses it when the phone sleeps).
-const BUILD = '20261228115017';
+const BUILD = '20261228115439';
 const CACHE = 'hs-' + BUILD, FONTS = 'hs-fonts';
 const BASE = new URL('./', self.location).href;                 // …/health-scroll-prototype/
 const META = BASE + '__files.json';                               // the list this copy was made from
@@ -25,14 +25,14 @@ async function save(cache, p, hash) {
   await cache.put(BASE + p, new Response(await res.blob(), { status: 200, headers: h }));
 }
 // fill this build's copy: copy unchanged files from older copies, download the rest (only the core when installing)
-async function fill(list, installing) {
+async function fill(list, installing, deadline = Infinity) {
   const cache = await caches.open(CACHE);
   const olds = [];
   for (const k of await caches.keys()) if (k.startsWith('hs-') && k !== CACHE && k !== FONTS) olds.push(await caches.open(k));
   const paths = Object.keys(list);
   let i = 0, failed = 0;
   const worker = async () => {
-    while (i < paths.length) {
+    while (i < paths.length && Date.now() < deadline) {   // iOS stops long jobs: do a bit, the page asks again
       const p = paths[i++], url = BASE + p, want = list[p];
       const have = await cache.match(url);
       if (have && have.headers.get('x-hs') === want) continue;
@@ -43,7 +43,7 @@ async function fill(list, installing) {
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));                       // 6 at a time
-  return failed;
+  return failed + (paths.length - Math.min(i, paths.length));                 // 0 = this copy has everything
 }
 
 self.addEventListener('install', (e) => {
@@ -61,14 +61,14 @@ self.addEventListener('activate', (e) => {
 let warming = null;
 async function warm() {
   const cache = await caches.open(CACHE), list = await getList(cache);
-  const failed = await fill(list, false);
+  const failed = await fill(list, false, Date.now() + 25000);
   if (!failed) for (const k of await caches.keys()) if (k.startsWith('hs-') && k !== CACHE && k !== FONTS) await caches.delete(k);   // complete: drop the old copies
   return failed;
 }
 self.addEventListener('message', (e) => {
   if (e.data !== 'warm') return;
   warming ||= warm().catch(() => 1).finally(() => { warming = null; });
-  e.waitUntil(warming);
+  e.waitUntil(warming.then((left) => e.source && e.source.postMessage(left ? 'hs-warm-more' : 'hs-warm-done')));
 });
 
 self.addEventListener('fetch', (e) => {
