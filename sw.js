@@ -3,39 +3,72 @@
 // opens and works with no internet. Same web address as online, so coins and time (localStorage) stay the same.
 //
 // files.json lists every file with a short hash (tools/bump-prototype.sh writes it, and stamps BUILD below).
-// A new build only downloads the files whose hash changed; the rest are copied from the old copy.
-const BUILD = '20261228114113';
+// Installing a build only downloads the small core (the page + its scripts) plus what changed; files that didn't change
+// are copied from the old copy. Everything else downloads in the background whenever the app is open ("warm"), and
+// carries on where it stopped next time (iOS pauses it when the phone sleeps).
+const BUILD = '20261228115017';
 const CACHE = 'hs-' + BUILD, FONTS = 'hs-fonts';
 const BASE = new URL('./', self.location).href;                 // …/health-scroll-prototype/
 const META = BASE + '__files.json';                               // the list this copy was made from
+const isCore = (p) => !p.includes('/') || p.startsWith('lib/');   // index.html, the scripts, lottie
 
-async function precache() {
-  const list = await (await fetch(`files.json?v=${BUILD}`, { cache: 'reload' })).json();
+async function getList(cache) {
+  const m = cache && await cache.match(META);
+  if (m) return m.json();
+  return (await fetch(`files.json?v=${BUILD}`, { cache: 'reload' })).json();
+}
+// a file saved with its hash, so any later build can tell if it's still the same file
+async function save(cache, p, hash) {
+  const res = await fetch(`${p}?v=${hash}`, { cache: 'reload' });
+  if (!res.ok) throw new Error(p + ' ' + res.status);
+  const h = new Headers(res.headers); h.set('x-hs', hash); h.delete('vary');
+  await cache.put(BASE + p, new Response(await res.blob(), { status: 200, headers: h }));
+}
+// fill this build's copy: copy unchanged files from older copies, download the rest (only the core when installing)
+async function fill(list, installing) {
   const cache = await caches.open(CACHE);
-  const olds = (await caches.keys()).filter((k) => k.startsWith('hs-') && k !== CACHE && k !== FONTS);
-  let old = null, oldList = {};
-  for (const k of olds) { const c = await caches.open(k), m = await c.match(META); if (m) { old = c; oldList = await m.json(); break; } }
+  const olds = [];
+  for (const k of await caches.keys()) if (k.startsWith('hs-') && k !== CACHE && k !== FONTS) olds.push(await caches.open(k));
   const paths = Object.keys(list);
-  let i = 0;
+  let i = 0, failed = 0;
   const worker = async () => {
     while (i < paths.length) {
-      const p = paths[i++], url = BASE + p;
-      if (await cache.match(url)) continue;                                   // got it already (an earlier try of this build)
-      const same = old && oldList[p] === list[p] && await old.match(url);
-      if (same) { await cache.put(url, same); continue; }
-      const res = await fetch(`${p}?v=${list[p]}`, { cache: 'reload' });
-      if (!res.ok) throw new Error(p + ' ' + res.status);
-      await cache.put(url, res);
+      const p = paths[i++], url = BASE + p, want = list[p];
+      const have = await cache.match(url);
+      if (have && have.headers.get('x-hs') === want) continue;
+      let copied = false;
+      for (const o of olds) { const r = await o.match(url); if (r && r.headers.get('x-hs') === want) { await cache.put(url, r); copied = true; break; } }
+      if (copied || (installing && !isCore(p))) continue;
+      try { await save(cache, p, want); } catch (e) { if (installing) throw e; failed++; }
     }
   };
-  await Promise.all(Array.from({ length: 6 }, worker));                       // 6 downloads at a time
-  await cache.put(META, new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } }));
+  await Promise.all(Array.from({ length: 6 }, worker));                       // 6 at a time
+  return failed;
 }
 
-self.addEventListener('install', (e) => { e.waitUntil(precache().then(() => self.skipWaiting())); });
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const list = await getList(null);
+    await fill(list, true);
+    await (await caches.open(CACHE)).put(META, new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } }));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('hs-') && k !== CACHE && k !== FONTS).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  // older copies stay until this one has everything (they still hold pictures to copy over)
+  e.waitUntil(self.clients.claim());
+});
+let warming = null;
+async function warm() {
+  const cache = await caches.open(CACHE), list = await getList(cache);
+  const failed = await fill(list, false);
+  if (!failed) for (const k of await caches.keys()) if (k.startsWith('hs-') && k !== CACHE && k !== FONTS) await caches.delete(k);   // complete: drop the old copies
+  return failed;
+}
+self.addEventListener('message', (e) => {
+  if (e.data !== 'warm') return;
+  warming ||= warm().catch(() => 1).finally(() => { warming = null; });
+  e.waitUntil(warming);
 });
 
 self.addEventListener('fetch', (e) => {
@@ -49,9 +82,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(CACHE).then(async (c) => {
       const hit = await c.match(key);
       if (hit) return hit;
-      const res = await fetch(r);                                               // not in the copy (yet): online only
-      if (res.ok && !p.startsWith('vendor/')) c.put(key, res.clone());
-      return res;
+      try { return await fetch(r); }                                           // not in the copy yet: from the internet
+      catch (err) {                                                            // offline: an older copy may still have it
+        for (const k of await caches.keys()) { if (!k.startsWith('hs-') || k === FONTS) continue; const o = await (await caches.open(k)).match(key); if (o) return o; }
+        throw err;
+      }
     }));
   } else if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {   // the Fredoka font, offline too
     e.respondWith(caches.open(FONTS).then(async (c) => {
