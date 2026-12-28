@@ -7872,6 +7872,7 @@ function render(dir) {
     Object.assign(c.style, { left: 82 * k + 'px', width: 160 * k + 'px', top: 385 * k + 'px', height: 120 * k + 'px', WebkitTextStrokeWidth: 9 * k + 'px' });
     const dist = document.createElement('div'); dist.className = 'steps-dist';
     Object.assign(dist.style, { left: 82 * k + 'px', width: 160 * k + 'px', top: 492 * k + 'px', fontSize: 15 * k + 'px' });
+    let target = 0, climbT = 0, meters = 0;   // (2026-12-28 sweep: declared before show() uses them; the walk screen crashed)
     const show = () => { const len = String(n).length; c.textContent = n; c.style.fontSize = Math.min(118, 165 / (len * 0.62)) * k + 'px';
       dist.textContent = fmtDist(target > 0 && meters > 0 ? meters * n / target : n * STEP_M); };
     show(); content.appendChild(c); content.appendChild(dist);
@@ -7881,7 +7882,6 @@ function render(dir) {
     // counted live from when the walk starts. Anywhere else (Safari, older app builds): tap the screen to test.
     clearInterval(window.walkPoll);
     const STEP_X = 1;                                              // 1 real step = 1 step (the user tried ×3 on 2026-12-16 and asked for 1:1)
-    let target = 0, climbT = 0, meters = 0;
     // 2026-12-25: counts up fast. Small gaps tick one by one; a big gap (phone was locked or in your pocket) races to catch up in about a second
     const climb = () => { if (climbT) return; const tick = () => {
       if (!c.isConnected || n >= target) { climbT = 0; return; }
@@ -8344,7 +8344,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261228115439';
+window.BUILD = '20261228115904';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
