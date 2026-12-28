@@ -3111,7 +3111,7 @@ const fmtCoins = (n) => n.toLocaleString('en-US').replace(/,/g, ' ');
 const phone = document.getElementById('phone');
 // ?s= starts on a screen (used when switching players). Otherwise: stay signed in (2026-12-12): once you've set up and
 // haven't logged out, the app opens straight on home; everything else is already saved on the phone (hs-wallet).
-const startAt = new URLSearchParams(location.search).get('s');
+const startAt = (window.ReactNativeWebView || window.__safeInsets) ? null : new URLSearchParams(location.search).get('s');   // no screen shortcuts in the app (2026-12-28)
 let stack = [startAt in S ? startAt : wallet.onboarded && !wallet.loggedOut ? HOME : 'p01'];
 if (location.search.includes('s=')) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // so a later reopen starts on sign in again
 // 2026-12-23: only phones get the full-screen app. An iPad shows the phone frame + admin panel like a computer (the user preferred that)
@@ -8333,6 +8333,10 @@ document.addEventListener('scroll', syncEdges, { capture: true, passive: true })
 addEventListener('load', syncEdges);
 // preload every screen so taps feel instant
 [...new Set(Object.keys(S).filter((id) => !S[id].ui).map((id) => S[id].img || id)), 'tabbar', 'hometab'].forEach((n) => { new Image().src = `img/${n}.jpg`; });   // built screens (ui) have no picture
+// 2026-12-28 (user: "make it so I can't add coins with the admin panel"): inside the iPhone/iPad app there is NO admin panel
+// at all: no free time, no unlock everything, no restart, no removing the settings code. (The web preview keeps it for testing.)
+const IN_APP = !!(window.ReactNativeWebView || window.__safeInsets);
+if (IN_APP) { document.getElementById('admin-btn')?.remove(); document.getElementById('help')?.remove(); window.simScroll = false; }
 fit();
 render(0);
 </script>
@@ -8340,7 +8344,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261226203549';
+window.BUILD = '20261228113500';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 (function () {
   const check = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
