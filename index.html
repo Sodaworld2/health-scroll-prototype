@@ -1066,6 +1066,11 @@
   .fd-earn { font: 600 calc(13px * var(--k)) Fredoka, sans-serif; color: #FDF2DE; text-align: center; margin: 2px 0 10px; }
   .fd-add .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 8px 0; } .fd-sug { max-height: 38vh; overflow-y: auto; text-align: left; margin: 6px 0; }
   .fd-sug button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 9px 4px; border-bottom: 1px solid #0001; font: 500 15px Fredoka, sans-serif; } .fd-sug button small { color: #8A8F86; white-space: nowrap; }
+  .fd-wadd { all: unset; cursor: pointer; font: 700 calc(14px * var(--k)) Fredoka, sans-serif; background: #7FD3F7; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(8px * var(--k)) calc(14px * var(--k)); box-shadow: 0 calc(2px * var(--k)) 0 #1C2024; }
+  .fd-glasses { display: flex; gap: calc(6px * var(--k)); margin-top: calc(10px * var(--k)); } .fd-glasses i { flex: 1; height: calc(28px * var(--k)); border: 1.5px solid #1C2024; border-radius: 4px 4px calc(9px * var(--k)) calc(9px * var(--k)); background: #F1F5F7; } .fd-glasses i.on { background: linear-gradient(#BFEBFB, #7FD3F7); }
+  .fd-tipline { margin: 8px 0 0; font: 500 calc(12.5px * var(--k)) Fredoka, sans-serif; color: #8A8F86; }
+  .fd-tip { display: flex; gap: 10px; align-items: center; margin-top: calc(14px * var(--k)); background: #FDF2DE; border: 1.5px solid #1C2024; border-radius: calc(18px * var(--k)); padding: calc(10px * var(--k)) calc(12px * var(--k)); font: 500 calc(14px * var(--k))/1.3 Fredoka, sans-serif; color: #1C2024; } .fd-tip img { width: calc(40px * var(--k)); } .fd-tip b { display: block; font-weight: 700; }
+  .fd-warn { color: #C2410C; font-size: 12px; display: block; }
   .fd-picked { text-align: left; font: 500 14px Fredoka, sans-serif; } .fd-picked div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; } .fd-picked button { all: unset; cursor: pointer; color: #E5484D; font-weight: 700; padding: 0 4px; }
   .live-tabs { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-items: center; background: #FDF2DE; border-top: calc(1.5px * var(--k)) solid #6C7D5B; padding: 0 calc(10px * var(--k)) calc(6px * var(--k)); }
   .live-tabs .tb { all: unset; cursor: pointer; display: grid; justify-items: center; gap: calc(2px * var(--k)); width: calc(80px * var(--k)); -webkit-tap-highlight-color: transparent; }
@@ -1966,7 +1971,7 @@ const S = {
     tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-foodgoal', 'ob-diet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset'], [16, 516, 290, 64, 'Report a bug', 'bugrep']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -3375,7 +3380,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-foodgoal', 'ob-diet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -3401,6 +3406,8 @@ function kcalFor(sex, age, cm, kg, act) {
   const v = sex === 'boy' ? one(true) : sex === 'girl' ? one(false) : (one(true) + one(false)) / 2;
   return Math.round(Math.min(4000, Math.max(1200, v)) / 50) * 50;
 }
+const FOOD_GOALS = [['more fruit + veg', 'fv'], ['less sugar + junk food', 'sugar'], ['more protein for muscles', 'protein'], ['drink more water', 'water'], ['eat real meals, not skip them', 'meals']];
+const DIETS = [['i eat everything', 'all'], ['vegetarian', 'veggie'], ['vegan', 'vegan'], ['no pork', 'nopork'], ['nut allergy', 'nuts'], ['no dairy', 'dairy'], ['no gluten', 'gluten']];
 const isImpOb = () => (ob.units || wallet.settings?.units) === 'imperial';
 const ftIn = (inch) => `${Math.floor(inch / 12)} ft ${inch % 12} in`;
 const AGES = Array.from({ length: 75 }, (_, i) => i + 6);                    // 6 ... 80
@@ -3691,7 +3698,7 @@ function buildOnboard(screen, id) {
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
   const forKid = ob.who === 'parent';
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}><span>${html}</span><i class="ob-tick"></i></button>`;
-  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active'];   // capi asks in a chat bubble (BitePal / Duolingo style)
+  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-foodgoal', 'ob-diet'];   // capi asks in a chat bubble (BitePal / Duolingo style)
   const REACT = {   // capi answers what you picked
     'ob-who': { kid: 'yay, a new friend! 🎉', adult: "nice! let's win back your time", parent: 'aww, a helper! your kid is lucky', kidwith: 'teamwork! 🤝' }[ob.who],
     'ob-hours': { 1.5: 'not bad at all! 👍', 3: "that's pretty normal. let's still win some back", 5: "oof, that's a lot 😬 we've got this", 7: "woah! okay, let's fix that together" }[ob.hours],
@@ -3727,6 +3734,10 @@ function buildOnboard(screen, id) {
         <div class="ob-card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"><span><b style="font-size:1.25em">${g(.5, 4)} g</b><br>carbs</span><span><b style="font-size:1.25em">${g(.3, 9)} g</b><br>fats</span><span><b style="font-size:1.25em">${g(.2, 4)} g</b><br>proteins</span></div>
         <div class="ob-card"><span>plus <b style="display:inline;font-size:1em">5 fruit + veg</b> and lots of water every day</span></div>
         <p class="ob-p" style="font-size:.8em;opacity:.8">from the energy formula the US + Canadian dietary guidelines use (National Academies, 2023), for ${forKid ? 'their' : 'your'} age, size and activity. it's a guide, not a diet: never skip meals. change it any time in the food tab.</p></div>`, 'sounds good']; })(),
+    'ob-foodgoal': ['', forKid ? 'What should your kid get better at with food?' : 'What do you want to get better at with food?', 'pick as many as you like. capi gives tips for these',
+      `<div class="ob-list">${FOOD_GOALS.map(([t, v]) => opt((ob.fgoals || []).includes(v), `data-fg="${v}"`, t)).join('')}</div>`, 'continue', !(ob.fgoals || []).length],
+    'ob-diet': ['', forKid ? 'Any foods your kid doesn\'t eat?' : 'Any foods you don\'t eat?', 'capi warns you if a food has them',
+      `<div class="ob-list">${DIETS.map(([t, v]) => opt((ob.diet || []).includes(v), `data-diet="${v}"`, t)).join('')}</div>`, 'continue', !(ob.diet || []).length],
     'ob-plan': ['', 'Building your plan', '', '<div class="plan-host"></div>', 'continue', true],
     'ob-hours': [lotHTML('clock', 150), forKid ? 'How long is your kid on their phone each day?' : 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [lotHTML('apps', 150), forKid ? "Which apps eat your kid's time?" : 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
@@ -3864,6 +3875,8 @@ function buildOnboard(screen, id) {
   wrap.querySelectorAll('[data-food]').forEach((b) => b.onclick = () => { ob.food = b.dataset.food; render(0); });
   wrap.querySelectorAll('[data-sex]').forEach((b) => b.onclick = () => { ob.sex = b.dataset.sex; ob.height = ob.weight = null; render(0); });
   wrap.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => { ob.act = +b.dataset.act; render(0); });
+  wrap.querySelectorAll('[data-fg]').forEach((b) => b.onclick = () => { const g = b.dataset.fg, a = ob.fgoals ||= []; ob.fgoals = a.includes(g) ? a.filter((x) => x !== g) : [...a, g]; render(0); });
+  wrap.querySelectorAll('[data-diet]').forEach((b) => b.onclick = () => { const g = b.dataset.diet; let a = ob.diet || []; a = a.includes(g) ? a.filter((x) => x !== g) : g === 'all' ? ['all'] : [...a.filter((x) => x !== 'all'), g]; ob.diet = a; render(0); });
   wrap.querySelectorAll('[data-tr]').forEach((b) => b.onclick = () => { const g = b.dataset.tr; ob.train = ob.train.includes(g) ? ob.train.filter((x) => x !== g) : [...ob.train, g]; render(0); });
   wrap.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => { const a = b.dataset.app; ob.apps = ob.apps.includes(a) ? ob.apps.filter((x) => x !== a) : [...ob.apps, a]; render(0); });
   const wh = wrap.querySelector('.ob-wheel:not(.mw)');
@@ -3906,6 +3919,8 @@ function buildOnboard(screen, id) {
     if (id === 'ob-train') wallet.settings.train = ob.train;
     if (id === 'ob-units' && (ob.height != null || ob.weight != null)) { ob.height = ob.weight = null; }   // re-picked units: the wheels start again in the new units
     if (id === 'ob-food') { wallet.settings.food = ob.food === 'yes'; if (ob.food !== 'yes') { saveWallet(); go('ob-plan'); return; } }
+    if (id === 'ob-foodgoal') wallet.settings.fgoals = ob.fgoals || [];
+    if (id === 'ob-diet') wallet.settings.diet = (ob.diet || []).filter((x) => x !== 'all');
     if (id === 'ob-kcal') { wallet.settings.kcal = window.obKcal || 1800; wallet.settings.body = { sex: ob.sex, age: ob.age, height: ob.height, weight: ob.weight, units: isImpOb() ? 'imperial' : 'metric', act: ob.act }; }
     if (id === 'ob-limit') wallet.settings.coinLimit = ob.limit;
     saveWallet();
@@ -4348,7 +4363,25 @@ const STUFF_CATS = [['all', 'all'], ['art', '🎨 art'], ['meals', '🍽️ meal
 // ---- food (2026-12-31): the Plate Pug food tracker inside health scroll. Type what you ate ("2 eggs and toast"), the food brain
 // (USDA list, works offline) finds the calories + macros. Logging a meal earns coins (3 meals a day) and fruit + veg fill your 5 a day.
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
-const FOOD_COINS = 5, FOOD_MEALS = 3, FV_COINS = 10;
+const FOOD_COINS = 5, FOOD_MEALS = 3, FV_COINS = 10, WATER_COINS = 5;
+const waterGoal = () => { const a = wallet.settings.body?.age ?? 13; return a < 9 ? 6 : a < 14 ? 7 : 8; };   // glasses (~250 ml) a day for kids/teens, roughly what health services suggest
+const waterDay = () => (wallet.water?.d === today() ? wallet.water.n : 0);
+// words that give a food away for each diet (a simple check on the food's name)
+const DIET_WORDS = { veggie: ['chicken', 'beef', 'pork', 'ham', 'bacon', 'turkey', 'fish', 'salmon', 'tuna', 'steak', 'sausage', 'lamb', 'shrimp', 'prawn', 'meat', 'pepperoni', 'burger'],
+  vegan: ['chicken', 'beef', 'pork', 'ham', 'bacon', 'turkey', 'fish', 'salmon', 'tuna', 'steak', 'sausage', 'lamb', 'shrimp', 'meat', 'egg', 'milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream', 'honey', 'ice cream', 'burger', 'pepperoni'],
+  nopork: ['pork', 'ham', 'bacon', 'pepperoni', 'salami', 'chorizo'], nuts: ['nut', 'peanut', 'almond', 'cashew', 'walnut', 'hazelnut', 'pistachio', 'pecan', 'nutella'],
+  dairy: ['milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream', 'ice cream', 'latte'], gluten: ['bread', 'toast', 'pasta', 'wheat', 'flour', 'cake', 'cookie', 'biscuit', 'cereal', 'pizza', 'noodle', 'bagel', 'muffin', 'cracker', 'croissant', 'wrap', 'burger'] };
+const DIET_NAME = { veggie: 'vegetarian', vegan: 'vegan', nopork: 'no pork', nuts: 'nut allergy', dairy: 'no dairy', gluten: 'no gluten' };
+const dietClash = (name) => (wallet.settings.diet || []).filter((d) => (DIET_WORDS[d] || []).some((w) => name.toLowerCase().includes(w))).map((d) => DIET_NAME[d]);
+function foodTip(t) {   // one tip a day, picked from the goals you chose in onboarding and what you've eaten
+  const g = wallet.settings.fgoals || [], tips = [];
+  if (g.includes('fv') || !g.length) tips.push(t.fv >= 5 ? 'all 5 fruit + veg done today. legend!' : `${5 - Math.min(5, Math.floor(t.fv))} more fruit or veg to go. an apple or carrot sticks count!`);
+  if (g.includes('water')) tips.push(waterDay() >= waterGoal() ? 'water goal done. your brain says thanks!' : 'a glass of water before each meal makes the goal easy');
+  if (g.includes('protein')) tips.push(t.p >= kcalGoal() * .2 / 4 * .8 ? 'great protein today for your muscles!' : 'eggs, yogurt, beans, chicken or fish help muscles grow after workouts');
+  if (g.includes('sugar')) tips.push('swap a fizzy drink for water or milk: that\'s about 10 sugar cubes less');
+  if (g.includes('meals')) tips.push(foodDay().some((m) => m.meal === 'breakfast') ? 'breakfast done: your body has energy for the day' : 'a real breakfast gives you energy for school and workouts');
+  return tips.length ? tips[nameSeed(today()) % tips.length] : '';
+}
 const CAT_COL = { fruit: '#FF8A8A', veg: '#7BCB5A', drink: '#7FD3F7', snack: '#F5C443', meal: '#E9B26E', dairy: '#FFFFFF', protein: '#D9965B', grain: '#F4E2C6' };
 const foodDay = (d = today()) => { const f = (wallet.food ||= {}); return (f[d] ||= []); };
 const kcalGoal = () => wallet.settings.kcal || 1800;
@@ -4369,10 +4402,15 @@ function buildFood(screen) {
       <div class="fd-ring" role="button" aria-label="log what you ate"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R0}" fill="none" stroke="#EEF0EA" stroke-width="9"/><circle cx="50" cy="50" r="${R0}" fill="none" stroke="${t.kcal > goal ? '#F5A04A' : '#7BCB5A'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg><b><svg viewBox="0 0 26 26"><path d="M13 4 V22 M4 13 H22" stroke="#1C2024" stroke-width="3.4" stroke-linecap="round"/></svg></b></div></div>
       <div class="fd-mac">${mac('carbs', t.c, Math.round(goal * .5 / 4), '#F5C443')}${mac('fats', t.f, Math.round(goal * .3 / 9), '#FF9AB0')}${mac('proteins', t.p, Math.round(goal * .2 / 4), '#7FB7D6')}</div>
       <div class="fd-fv">fruit + veg today<div class="dots">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < fv ? 'on' : ''}"></i>`).join('')}</div></div></div>
+    <div class="fd-card fd-water" style="margin-top:calc(14px * var(--k))"><div class="fd-top"><div><div class="fd-lbl">water</div><div class="fd-big" style="font-size:calc(30px * var(--k))">${waterDay()} <small>/ ${waterGoal()} glasses</small></div></div><button type="button" class="fd-wadd" aria-label="add a glass of water">+ glass</button></div>
+      <div class="fd-glasses">${Array.from({ length: waterGoal() }, (_, i) => `<i class="${i < waterDay() ? 'on' : ''}"></i>`).join('')}</div><p class="fd-tipline">+${WATER_COINS} coins when you hit your goal</p></div>
+    ${foodTip(t) ? `<div class="fd-tip"><img src="img/ob/head-sm.webp" alt=""><span><b>capi's tip</b>${esc(foodTip(t))}</span></div>` : ''}
     <div class="fd-card" style="margin-top:calc(14px * var(--k))">${list.length ? MEALS.filter((m) => list.some((x) => x.meal === m)).map((m) => { const ms = list.filter((x) => x.meal === m), kc = ms.reduce((a, x) => a + x.items.reduce((b, it) => b + (it.kcal || 0), 0), 0);
         return `<div class="fd-meal"><h3>${m}<small>${kc} kcal</small></h3>${ms.flatMap((x) => x.items.map((it, j) => `<div class="fd-row"><span class="cat" style="background:${CAT_COL[it.cat] || '#E9B26E'}"></span><div><b>${esc(it.name)}</b><small>${esc(it.amount || '')}</small></div><em>${it.kcal}</em><button type="button" data-del="${list.indexOf(x)}:${j}" aria-label="remove ${esc(it.name)}">×</button></div>`)).join('')}</div>`; }).join('')
       : `<div class="fd-empty"><img src="img/capi/cheer.webp" alt="">nothing logged today. tap + and tell capi what you ate!</div>`}</div>`;
   wrap.querySelector('.fd-ring').onclick = foodAdd;
+  wrap.querySelector('.fd-wadd').onclick = () => { const n = waterDay() + 1; wallet.water = { d: today(), n }; logIt('water', 1); sfx('tap');
+    if (n === waterGoal() && wallet.waterPaid !== today()) { wallet.waterPaid = today(); foodPay(WATER_COINS, 'water goal done!'); } saveWallet(); render(0); };
   wrap.querySelector('.fd-goal').onclick = () => { const bg = document.createElement('div'); bg.className = 'modal-bg';
     bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="calorie goal"><h2>daily calorie goal</h2><p class="how">kids 7-12 need about 1,600-2,200. teens about 2,000-2,800.</p><div class="chips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[1400, 1600, 1800, 2000, 2200, 2500, 2800].map((v) => `<button type="button" class="chip${v === goal ? ' on' : ''}" data-v="${v}">${v}</button>`).join('')}</div><button class="mbtn go" type="button" style="margin-top:10px">done</button></div>`;
     bg.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { wallet.settings.kcal = +b.dataset.v; saveWallet(); bg.remove(); render(0); }); bg.querySelector('.go').onclick = () => bg.remove(); phone.appendChild(bg); };
@@ -4387,9 +4425,9 @@ function foodAdd() {
   const inp = bg.querySelector('input'), sug = bg.querySelector('.fd-sug'), pk = bg.querySelector('.fd-picked'), go = bg.querySelector('.go');
   const drawPicked = () => { pk.innerHTML = picked.map((it, i) => `<div><span>${esc(it.name)} <small style="color:#8A8F86">${esc(it.amount || '')}</small></span><span>${it.kcal} kcal <button type="button" data-x="${i}" aria-label="remove">×</button></span></div>`).join('');
     pk.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { picked.splice(+b.dataset.x, 1); drawPicked(); }); go.disabled = !picked.length; go.textContent = picked.length ? `log it · ${picked.reduce((a, x) => a + x.kcal, 0)} kcal` : 'log it'; };
-  const add = (item) => { picked.push({ name: item.name, cat: item.cat, kcal: item.kcal, p: item.p, c: item.c, f: item.f, fv: item.fv || 0, amount: item.serving || item.amount }); drawPicked(); inp.value = ''; sug.innerHTML = ''; inp.focus(); };
+  const add = (item) => { const cl = dietClash(item.name); if (cl.length) toast(`heads up: ${item.name} might not be ok for ${cl.join(', ')}`); picked.push({ name: item.name, cat: item.cat, kcal: item.kcal, p: item.p, c: item.c, f: item.f, fv: item.fv || 0, amount: item.serving || item.amount }); drawPicked(); inp.value = ''; sug.innerHTML = ''; inp.focus(); };
   const show = () => { const q = inp.value.trim(); if (!window.FoodBrain?.ready) return; if (q.length < 2) { sug.innerHTML = '<p class="left">type a food, or a whole meal and press enter</p>'; return; }
-    const r = window.FoodBrain.search(q, 8); sug.innerHTML = r.length ? r.map((o, i) => `<button type="button" data-i="${i}"><span>${esc(o.item.name)}</span><small>${esc(o.amount)} · ${o.item.kcal} kcal</small></button>`).join('') : '<p class="left">capi doesn\'t know that one. try another word</p>';
+    const r = window.FoodBrain.search(q, 8); sug.innerHTML = r.length ? r.map((o, i) => `<button type="button" data-i="${i}"><span>${esc(o.item.name)}${dietClash(o.item.name).length ? `<small class="fd-warn">careful: ${dietClash(o.item.name).join(', ')}</small>` : ''}</span><small>${esc(o.amount)} · ${o.item.kcal} kcal</small></button>`).join('') : '<p class="left">capi doesn\'t know that one. try another word</p>';
     sug.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => add(r[+b.dataset.i].item)); };
   inp.oninput = show;
   inp.onkeydown = (e) => { if (e.key !== 'Enter' || !window.FoodBrain?.ready) return; const parts = window.FoodBrain.parse(inp.value); const known = parts.filter((x) => x.item); known.forEach((x) => add(x.item));
@@ -7379,14 +7417,16 @@ const DCH = [
   { id: 'jump', t: 'do 15 jump squats', ic: '⚡', k: 'reps', x: 'jump squats', of: 15, go: () => { window.exercise = 'jump squats'; return 'p26'; } },
   { id: 'plank', t: 'plank for 60 seconds in total', ic: '🧱', k: 'plankSecs', of: 60, unit: 's', go: () => { window.exercise = 'plank'; return 'p26'; } },
   { id: 'steps', t: 'walk 2,000 steps', ic: '👟', k: 'steps', of: 2000, go: () => 'walk' },
+  { id: 'fv3', t: 'eat 3 fruit or veg', ic: '🌱', k: 'fv', of: 3, food: true, go: () => 'food' },
+  { id: 'water6', t: 'drink 6 glasses of water', ic: '💧', k: 'water', of: 6, food: true, go: () => 'food' },
   { id: 'read', t: 'read for 20 minutes', ic: '📚', k: 'readMins', of: 20, unit: ' min', go: () => 'readset' },
 ];
 const DCH_COINS = 50, DCH_GEMS = 2;
 function dch() {
   const d = (wallet.dch ||= { streak: 0, last: '' });
-  if (d.day !== today()) { let h = nameSeed('dch' + today()); const pool = DCH.filter((c) => c.id !== d.id); h = (h * 1103515245 + 12345) >>> 0; d.id = pool[(h >>> 8) % pool.length].id; d.day = today(); d.done = false; saveWallet(); }
+  if (d.day !== today()) { let h = nameSeed('dch' + today()); const pool = DCH.filter((c) => c.id !== d.id && (!c.food || wallet.settings?.food !== false)); h = (h * 1103515245 + 12345) >>> 0; d.id = pool[(h >>> 8) % pool.length].id; d.day = today(); d.done = false; saveWallet(); }
   const c = DCH.find((x) => x.id === d.id) || DCH[0];
-  const n = (wallet.stats.log || []).filter((e) => e.d === today() && e.k === c.k && (!c.x || e.x === c.x)).reduce((a, e) => a + (+e.n || 0), 0);
+  const n = c.k === 'fv' ? Math.floor(foodTotals().fv) : (wallet.stats.log || []).filter((e) => e.d === today() && e.k === c.k && (!c.x || e.x === c.x)).reduce((a, e) => a + (+e.n || 0), 0);
   return { ...c, n: Math.min(n, c.of), done: d.done, streak: d.streak };
 }
 function dchCheck() {   // pays once when today's challenge is reached
@@ -8683,7 +8723,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231144352';
+window.BUILD = '20261231144740';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
