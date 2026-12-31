@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="description" content="Health Scroll: earn your scrolling time by moving, reading and getting outside, with Capi.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Health Scroll Prototype</title>
@@ -8,7 +9,7 @@
 <style>#nl-badge-frame:not(meta), #nl-hud-frame { display: none !important; }</style>
 <link rel="icon" href="img/app_icon_180.png">
 <link rel="apple-touch-icon" href="img/app_icon_180.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">   <!-- 2026-12-31 (Lighthouse): fonts no longer hold up the first screen -->
 <style>
   :root { --bg: #e9e6dc; --ink: #2f3a26; --muted: #6b7360; --green: #6C7D5B; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1b1f18; --ink: #e6ead9; --muted: #a3ab95; } }
@@ -21,6 +22,7 @@
     border-radius: 34px; box-shadow: 0 0 0 10px #111, 0 24px 60px rgba(0,0,0,.35); user-select: none; -webkit-user-select: none; }
   .screen { position: absolute; inset: 0; }
   .screen img { display: block; width: 100%; pointer-events: none; -webkit-user-drag: none; }
+  .scroll:focus { outline: none; }
   .scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .scroll::-webkit-scrollbar { display: none; }
   .content { position: relative; }
@@ -3212,6 +3214,23 @@ function placeToast(t) {
 }
 const fmtCoins = (n) => n.toLocaleString('en-US').replace(/,/g, ' ');
 const phone = document.getElementById('phone');
+// (2026-12-31, from axe-core + Lighthouse) every tap zone, toggle, icon button and number box gets a name screen readers can say.
+// Runs after each screen change, so new screens are covered too.
+const a11yName = (t) => String(t).replace(/^(buy|pu|ex):/, '$1 ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_:]+/g, ' ').replace(/^p\d+$/, 'next').toLowerCase().trim();
+function a11yFix() {
+  phone.querySelectorAll('[role=button]:not([aria-label]), button:not([aria-label])').forEach((el) => {
+    if ((el.textContent || '').trim() || el.querySelector('img[alt]:not([alt=""])')) return;
+    const nm = el.dataset.tog || el.dataset.name || (el.dataset.n && 'nudge ' + el.dataset.n) || (el.id || '').replace(/^tap-/, '') || el.className.split(' ')[0];
+    if (nm) el.setAttribute('aria-label', a11yName(nm));
+  });
+  phone.querySelectorAll('input:not([aria-label]):not([type=hidden]), select:not([aria-label]), textarea:not([aria-label])').forEach((el) => {
+    if (el.id && phone.querySelector(`label[for="${el.id}"]`)) return;
+    const lbl = el.closest('.set-card, label, .row')?.querySelector('.lbl')?.textContent || el.placeholder || el.name || (el.type === 'number' ? 'number' : 'text');
+    el.setAttribute('aria-label', lbl.trim().slice(0, 60));
+  });
+  phone.querySelectorAll('.scroll:not([tabindex])').forEach((el) => el.setAttribute('tabindex', '0'));   // scroll with the keyboard too
+}
+{ let a11yT = 0; new MutationObserver(() => { if (!a11yT) a11yT = requestAnimationFrame(() => { a11yT = 0; a11yFix(); }); }).observe(phone, { childList: true, subtree: true }); }
 // ?s= starts on a screen (used when switching players). Otherwise: stay signed in (2026-12-12): once you've set up and
 // haven't logged out, the app opens straight on home; everything else is already saved on the phone (hs-wallet).
 const startAt = (window.ReactNativeWebView || window.__safeInsets) ? null : new URLSearchParams(location.search).get('s');   // no screen shortcuts in the app (2026-12-28)
@@ -6576,7 +6595,7 @@ function buildNotify(screen) {
 // ---- launch screen ----
 function launchScreen() {
   const s = document.createElement('div'); s.className = 'launch';
-  s.innerHTML = `<img src="${wallet.icon && wallet.icon !== 'classic' ? iconSrc() : 'img/app_icon.png'}" alt=""><b>health scroll</b>`;
+  s.innerHTML = `<img src="${wallet.icon && wallet.icon !== 'classic' ? iconSrc() : 'img/app_icon_360.png'}" alt=""><b>health scroll</b>`;
   phone.appendChild(s); setTimeout(() => s.classList.add('out'), 1300); setTimeout(() => s.remove(), 1800);
 }
 const CONF = ['#E5484D', '#F5C443', '#30A46C', '#5B9BD5', '#FF7EB6', '#9B6BD6'];
@@ -8053,12 +8072,12 @@ function backupSheet() {
 }
 function cloudLogout() { if (HS_API && wallet.acct?.token) acctCall('/acct/logout', {}).catch(() => {}); wallet.acct = null; }
 var cloudT = 0, cloudLast = '';
-function cloudPush(now) {   // at most one upload every 8 s (saves happen every few seconds), right away when asked
+function cloudPush(now) {   // at most one upload every 90 s (2026-12-31: was 8 s, which used up the free server's daily limit), right away when asked / leaving the app
   try { if (!HS_API || !wallet.acct?.token || wallet.loggedOut) return; } catch (e) { return; }   // called before the page finished starting
   if (cloudT && !now) return;
   clearTimeout(cloudT);
   cloudT = setTimeout(() => { cloudT = 0; const data = saveBlob(), js = JSON.stringify(data); if (js === cloudLast) return; cloudLast = js;
-    acctCall('/acct/save', { data }, 'PUT').then((r) => { if (r.error === 'signin') { wallet.acct = null; saveWallet(); } }).catch(() => { cloudLast = ''; }); }, now ? 300 : 8000);
+    acctCall('/acct/save', { data }, 'PUT').then((r) => { if (r.error === 'signin') { wallet.acct = null; saveWallet(); } }).catch(() => { cloudLast = ''; }); }, now ? 300 : 90000);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudPush(true); });
 const hsShare = () => wallet.settings?.share !== false;            // Settings → "help improve the app" (on by default, parents can turn it off)
@@ -8070,7 +8089,7 @@ function hsFlush() {
   hsCounts = {};
   try { fetch(HS_API + '/e', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch (e) {}
 }
-setInterval(hsFlush, 60000);
+setInterval(hsFlush, 300000);   // every 5 min (2026-12-31: was 1 min; the free server has a daily limit)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hsFlush(); });
 // bug reports: 25 coins, 1 a day. The server checks the rules (daily / weekly after a not-real report / off after 3 not-real);
 // the phone keeps a copy of the status to show it, and its own daily rule while there's no server yet.
@@ -8491,7 +8510,7 @@ function render(dir) {
   }
   if (id === 'closet') {
     Object.entries(OUTFITS.cards).forEach(([name, [x, y, w, h]]) => {
-      const el = tapEl([x, y, w, h, null], img, imgH);
+      const el = tapEl([x, y, w, h, null], img, imgH); el.setAttribute('role', 'button'); el.setAttribute('aria-label', `${name} outfit`);
       const owned = hasOutfit(name), proLock = !owned && isPro(name);
       const ready = !owned && !proLock && statValue(OUTFIT_GOALS[name][0]) >= OUTFIT_GOALS[name][1];
       const offSeason = !owned && !proLock && !inSeason(name);
@@ -8742,8 +8761,8 @@ function syncEdges() {
 }
 document.addEventListener('scroll', syncEdges, { capture: true, passive: true });
 addEventListener('load', syncEdges);
-// preload every screen so taps feel instant
-[...new Set(Object.keys(S).filter((id) => !S[id].ui).map((id) => S[id].img || id)), 'tabbar', 'hometab'].forEach((n) => { new Image().src = `img/${n}.jpg`; });   // built screens (ui) have no picture
+// preload every screen so taps feel instant (2026-12-31: starts after the first screen is up, so it doesn't slow the opening). built screens (ui) have no picture
+addEventListener('load', () => setTimeout(() => { [...new Set(Object.keys(S).filter((id) => !S[id].ui).map((id) => S[id].img || id)), 'tabbar', 'hometab'].forEach((n) => { new Image().src = `img/${n}.jpg`; }); }, 800));
 // 2026-12-28 (user: "make it so I can't add coins with the admin panel"): inside the iPhone/iPad app there is NO admin panel
 // at all: no free time, no unlock everything, no restart, no removing the settings code. (The web preview keeps it for testing.)
 const IN_APP = !!(window.ReactNativeWebView || window.__safeInsets);
@@ -8771,7 +8790,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231175518';
+window.BUILD = '20261231190436';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
