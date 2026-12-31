@@ -294,6 +294,17 @@
   .stuff-it em img { width: calc(14px * var(--k)); }
   .stuff-empty { display: grid; justify-items: center; gap: calc(6px * var(--k)); text-align: center; padding: calc(18px * var(--k)); } .stuff-empty img { width: calc(120px * var(--k)); }
   .stuff-empty b { font: 600 calc(22px * var(--k)) Fredoka, sans-serif; } .stuff-empty span { font: 500 calc(14px * var(--k))/1.35 Fredoka, sans-serif; color: #4b5446; }
+  /* 2026-12-31 my stuff: delete photos (one, or pick many) + friend faces */
+  .stuff-tools { display: flex; gap: calc(8px * var(--k)); justify-content: center; flex-wrap: wrap; }
+  .stuff-tools button { font: 700 calc(13px * var(--k)) Fredoka, sans-serif; padding: calc(7px * var(--k)) calc(12px * var(--k)); border-radius: 999px; border: 1.5px solid #1C2024; background: #FDF2DE; color: #1C2024; box-shadow: 0 calc(2px * var(--k)) 0 #1C2024; cursor: pointer; }
+  .stuff-tools button.del { background: #FF6B6B; color: #fff; } .stuff-tools button[disabled] { opacity: .5; }
+  .stuff-it .sel { position: absolute; top: calc(12px * var(--k)); left: calc(12px * var(--k)); width: calc(26px * var(--k)); height: calc(26px * var(--k)); border-radius: 50%; border: 2px solid #1C2024; background: #fff; display: grid; place-items: center; font: 800 calc(15px * var(--k)) Inter, sans-serif; }
+  .stuff-it.picked { outline: calc(3px * var(--k)) solid #FF6B6B; } .stuff-it.picked .sel { background: #FF6B6B; color: #fff; }
+  .mbtn.danger { background: #FF6B6B; color: #fff; }
+  .face-pick { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; } .face-pick button { border: 3px solid #1C2024; border-radius: 50%; padding: 0; overflow: hidden; width: 86px; height: 86px; background: #eee; cursor: pointer; } .face-pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .face-one { width: 110px; height: 110px; border-radius: 50%; border: 3px solid #1C2024; object-fit: cover; display: block; margin: 6px auto; }
+  .ff-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #0002; text-align: left; } .ff-row img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #1C2024; object-fit: cover; } .ff-row div { flex: 1; } .ff-row small { display: block; color: #5B6355; }
+  .ff-row button { border: 1.5px solid #1C2024; background: #FF6B6B; color: #fff; border-radius: 999px; padding: 4px 10px; font: 700 13px Fredoka, sans-serif; cursor: pointer; }
   .stuff-big img { width: 100%; border-radius: calc(12px * var(--k)); border: 1.5px solid #1C2024; display: block; }
   /* 2026-12-26 achievements: big medals filling their cards, 3 a row */
   .set.achv { gap: calc(12px * var(--k)); }
@@ -4252,7 +4263,7 @@ function buildProgress(screen) {
   wrap.querySelectorAll('[data-to]').forEach((b) => b.onclick = () => setTimeout(() => go(b.dataset.to), 90));
   screen.appendChild(wrap);
 }
-let stuffCat = 'all';
+let stuffCat = 'all', stuffSel = null;   // stuffSel: a Set of picked photos while choosing which to delete
 const STUFF_CATS = [['all', 'all'], ['art', '🎨 art'], ['meals', '🍽️ meals'], ['builds', '🧱 builds'], ['books', '📚 books'], ['friends', '👯 friends'], ['outside', '🌱 outside'], ['plants', '🪴 plants'], ['chores', '🧹 chores'], ['homework', '📝 homework']];
 function buildMyStuff(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set stuff'; wrap.style.setProperty('--k', k);
@@ -4263,13 +4274,22 @@ function buildMyStuff(screen) {
   wrap.innerHTML = `<button class="set-back" type="button" aria-label="back">${BACK_SVG}</button><h1>my stuff</h1>
     ${gallery.length ? `<div class="stuff-tabs">${cats.map(([c, n]) => `<button type="button" class="chip${c === stuffCat ? ' on' : ''}" data-c="${c}">${n}</button>`).join('')}</div>
     <p class="stuff-sum">${list.length} photo${list.length === 1 ? '' : 's'} · ${list.reduce((a, g) => a + (g.coins || 0), 0)} coins earned</p>
-    <div class="stuff-grid">${list.map((g, i) => `<button type="button" class="set-card stuff-it" data-i="${i}"><img src="${g.pic}" alt=""><b>${esc(g.title)}</b><small>${when(g.t)}</small><em>+${g.coins || 0} <img src="img/coin.webp" alt="coins"></em></button>`).join('')}</div>`
-      : `<div class="set-card stuff-empty"><img src="img/capi/stuff-album.webp" alt=""><b>nothing here yet</b><span>do a side quest with a photo (art, a meal, a build, a book…) and it lands here with the date and the coins you got</span></div>`}`;
-  wrap.querySelector('.set-back').onclick = back;
+    <div class="stuff-tools">${stuffSel ? `<button type="button" class="st-all">${stuffSel.size === list.length ? 'pick none' : 'pick all'}</button><button type="button" class="del st-del"${stuffSel.size ? '' : ' disabled'}>🗑 delete ${stuffSel.size || ''}</button><button type="button" class="st-done">done</button>`
+      : `<button type="button" class="st-pick">🗑 delete photos</button>${(wallet.faceFriends || []).length || wallet.me ? '<button type="button" class="st-faces">👯 friend faces</button>' : ''}`}</div>
+    <div class="stuff-grid">${list.map((g, i) => `<button type="button" class="set-card stuff-it${stuffSel?.has(g) ? ' picked' : ''}" data-i="${i}">${stuffSel ? `<span class="sel">${stuffSel.has(g) ? '✓' : ''}</span>` : ''}<img src="${g.pic}" alt=""><b>${esc(g.title)}</b><small>${when(g.t)}</small><em>+${g.coins || 0} <img src="img/coin.webp" alt="coins"></em></button>`).join('')}</div>`
+      : `${(wallet.faceFriends || []).length || wallet.me ? '<div class="stuff-tools"><button type="button" class="st-faces">👯 friend faces</button></div>' : ''}<div class="set-card stuff-empty"><img src="img/capi/stuff-album.webp" alt=""><b>nothing here yet</b><span>do a side quest with a photo (art, a meal, a build, a book…) and it lands here with the date and the coins you got</span></div>`}`;
+  wrap.querySelector('.set-back').onclick = () => { stuffSel = null; back(); };
   wrap.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { stuffCat = b.dataset.c; render(0); });
+  wrap.querySelector('.st-pick')?.addEventListener('click', () => { stuffSel = new Set(); render(0); });
+  wrap.querySelector('.st-done')?.addEventListener('click', () => { stuffSel = null; render(0); });
+  wrap.querySelector('.st-all')?.addEventListener('click', () => { stuffSel = stuffSel.size === list.length ? new Set() : new Set(list); render(0); });
+  wrap.querySelector('.st-del')?.addEventListener('click', () => { const n = stuffSel.size; confirmSheet(`delete ${n} photo${n === 1 ? '' : 's'}?`, "they'll be gone from my stuff for good. the coins you got stay yours.", `delete ${n}`, () => { galDelete([...stuffSel]); stuffSel = null; render(0); toast(`deleted ${n} photo${n === 1 ? '' : 's'} 🗑`); }); });
+  wrap.querySelectorAll('.st-faces').forEach((b) => b.onclick = facesSheet);
   wrap.querySelectorAll('.stuff-it').forEach((b) => b.onclick = () => { const g = list[+b.dataset.i];
+    if (stuffSel) { stuffSel.has(g) ? stuffSel.delete(g) : stuffSel.add(g); render(0); return; }
     const bg = document.createElement('div'); bg.className = 'modal-bg';
-    bg.innerHTML = `<div class="modal buyq stuff-big" role="dialog" aria-label="photo"><img src="${g.pic}" alt=""><h2>${esc(g.title)}</h2><p class="left">${when(g.t)} · +${g.coins || 0} coins</p><button class="mbtn go" type="button">close</button></div>`;
+    bg.innerHTML = `<div class="modal buyq stuff-big" role="dialog" aria-label="photo"><img src="${g.pic}" alt=""><h2>${esc(g.title)}</h2><p class="left">${when(g.t)} · +${g.coins || 0} coins</p><div class="mrow"><button class="mbtn danger" type="button">🗑 delete</button><button class="mbtn go" type="button">close</button></div></div>`;
+    bg.querySelector('.danger').onclick = () => { bg.remove(); confirmSheet('delete this photo?', "it'll be gone from my stuff for good. the coins you got stay yours.", 'delete', () => { galDelete([g]); render(0); toast('photo deleted 🗑'); }); };
     bg.onclick = (e) => { if (e.target === bg || e.target.classList.contains('go')) bg.remove(); }; phone.appendChild(bg); });
   screen.appendChild(wrap);
 }
@@ -5373,7 +5393,7 @@ function buildDownDone(screen) {
 // key: limits + "my stuff" · cat: the "my stuff" section · coins: what a photo quest pays · every: hours between · perDay: times a day
 const QUESTS = [
   { t: 'Touch Grass', key: 'grass', cat: 'outside', pic: 'capi/rw-p45', go: 'p46', pay: '10 coins · every 12 hrs', every: 12 },
-  { t: 'Meet a Friend', key: 'friend', cat: 'friends', pic: 'capi/friends', go: 'p48', pay: '10 coins · each friend once a day' },
+  { t: 'Meet a Friend', key: 'friend', cat: 'friends', pic: 'capi/friends', go: 'p48', pay: '10 coins · capi knows faces: each friend once a day, 3 a week' },
   { t: 'Art', key: 'art', cat: 'art', pic: 'capi/art', go: 'artset', pay: '1 coin a min' },
   { t: 'Homework', key: 'homework', cat: 'homework', pic: 'capi/homework', go: 'hwset', pay: '1 coin a min' },
   { t: 'Tidy Your Room', key: 'tidy', cat: 'chores', pic: 'capi/q-tidy', kind: 'beforeafter', coins: 10, perDay: 1, pro: 1, pay: '10 coins · once a day', how: 'photo your messy room, tidy it, photo it again', what: 'your room' },
@@ -5406,19 +5426,25 @@ function questPaid(key) { if (!key) return; (wallet.qlog[key] ||= []).push(Date.
 // on this phone only (not in the online backup). A photo that looks just like one already in that section is turned down.
 const GAL_KEY = 'hs-gallery';
 let gallery = []; try { gallery = JSON.parse(localStorage.getItem(GAL_KEY) || '[]'); } catch (e) {}
+let galGone = []; try { galGone = JSON.parse(localStorage.getItem('hs-gallery-gone') || '[]'); } catch (e) {}
 const galSave = () => { for (let keep = 300; keep >= 40; keep = Math.floor(keep / 2)) { try { gallery = gallery.slice(-keep); localStorage.setItem(GAL_KEY, JSON.stringify(gallery)); return; } catch (e) {} } };
 function galThumb(c) { const w = 220, h = Math.round(w * c.height / c.width), t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(c, 0, 0, w, h); return t.toDataURL('image/jpeg', .6); }
 function galHash(c) { const a = tiny(c); let m = 0; a.forEach((x) => m += x); m /= a.length; let h = ''; for (let i = 0; i < a.length; i += 4) h += ((a[i] > m) | (a[i + 1] > m) << 1 | (a[i + 2] > m) << 2 | (a[i + 3] > m) << 3).toString(16); return h; }
 function galSame(cat, c) {   // the same picture again? (bits that differ, of 768)
   const h = galHash(c), bits = (x) => { let n = 0; while (x) { n += x & 1; x >>= 1; } return n; };
-  return gallery.some((g) => g.cat === cat && g.h && g.h.length === h.length && [...h].reduce((a, ch, i) => a + bits(parseInt(ch, 16) ^ parseInt(g.h[i], 16)), 0) < 60);
+  return [...gallery, ...galGone].some((g) => g.cat === cat && g.h && g.h.length === h.length && [...h].reduce((a, ch, i) => a + bits(parseInt(ch, 16) ^ parseInt(g.h[i], 16)), 0) < 60);
 }
 // a photo that passed: waits here until its coins are paid (earn), then goes into my stuff with the coins it got
+function galDelete(items) {   // remove photos from my stuff (coins you got stay). Their fingerprint is kept so the same photo can't earn again.
+  const set = new Set(items); galGone.push(...items.filter((g) => g.h).map((g) => ({ cat: g.cat, h: g.h }))); galGone = galGone.slice(-400);
+  try { localStorage.setItem('hs-gallery-gone', JSON.stringify(galGone)); } catch (e) {}
+  gallery = gallery.filter((g) => !set.has(g)); galSave(); }
 function galKeep(cat, title, c, key) { window.galPending = { cat, title, pic: galThumb(c), h: galHash(c), key }; }
 function galPaid(coins, id) {
   const g = window.galPending; if (!g) return;
   const want = { art: 'p43', homework: 'p29', friends: 'p47' }[g.cat] || (g.title.startsWith('touched grass') ? 'p45' : 'pqdone');
   if (id !== want) return; window.galPending = null;   // only the activity that took the photo files it
+  if (g.cat === 'friends' && window.friendMet) { const now = Date.now(); window.friendMet.forEach((id) => (wallet.faceFriends.find((f) => f.id === id)?.log || []).push(now)); window.friendMet = null; saveWallet(); }
   questPaid(g.key); if (g.name) (wallet.qnames[g.cat] ||= []).push(g.name.toLowerCase());
   gallery.push({ cat: g.cat, title: g.title, pic: g.pic, h: g.h, t: Date.now(), coins }); galSave();
 }
@@ -5435,12 +5461,16 @@ function askName(title, ph, used, done) {
 }
 // meet a friend: their name (each friend once a day) + capi's random challenge for the photo
 const FRIEND_DO = ['wave 👋', 'do a peace sign ✌️', 'give a thumbs up 👍', 'make a silly face 😜', 'do bunny ears 🐰', 'put your hands on your head 🙆', 'do a big smile 😁', 'point at the camera 👉'];
-function meetFriend() {
+function meetFriend() {   // 2026-12-31: capi now RECOGNISES faces, so no name typing first (you name a new friend once, after the photo)
   if (wallet.qfriends.day !== today()) wallet.qfriends = { day: today(), names: [] };
-  askName('who are you meeting?', "your friend's first name", (v) => wallet.qfriends.names.includes(v), (name) => {
-    window.friendNow = name; window.friendChal = FRIEND_DO[Math.floor(Math.random() * FRIEND_DO.length)];
-    go('p48'); });
+  window.friendNow = null; window.friendChal = FRIEND_DO[Math.floor(Math.random() * FRIEND_DO.length)];
+  if (!wallet.faceOk) { const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="face check"><h2>capi remembers faces 👯</h2><p class="how">take a photo with your friend. capi learns each face so he knows who you met. the same friend counts once a day, and up to ${FRIEND_WEEK} times a week, so go meet lots of people!</p>
+      <p class="left">ask your friend if it's ok first. faces are saved only on this phone as numbers, never as pictures, and you can delete them any time in my stuff › friend faces.</p><div class="mrow"><button class="mbtn ghost" type="button">not now</button><button class="mbtn go" type="button">got it!</button></div></div>`;
+    bg.querySelector('.ghost').onclick = () => bg.remove(); bg.querySelector('.go').onclick = () => { bg.remove(); wallet.faceOk = true; saveWallet(); go('p48'); }; phone.appendChild(bg); return; }
+  go('p48');
 }
+const FRIEND_WEEK = 3;   // the same friend pays at most once a day and this many times in 7 days
 const PQ_MINS = [10, 15, 20, 30];
 let pq = { i: 4, mins: 15, end: 0, hiddenAt: 0, done: 0, phase: '', before: null, heard: 0 };
 const pqQ = () => QUESTS[pq.i];
@@ -5831,11 +5861,97 @@ async function countFaces(canvas) {
   }
   return found.length;
 }
+// ---- face recognition (2026-12-31): MediaPipe's face landmarker finds 478 3D points on each face. Distances between the
+// points that don't move when you smile or talk (eyes, nose, brows, face edges), divided by the eye distance, make a "face print"
+// that stays the same when the head turns or is further away. Prints are kept only on this phone (numbers, no pictures).
+let faceLm = null, faceLmLoading = null;
+function loadLandmarker() {
+  if (faceLm) return Promise.resolve(faceLm); if (faceLmLoading) return faceLmLoading;
+  const local = new URL('vendor/mediapipe/', location.href).href, CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/',
+    MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  faceLmLoading = (async () => {
+    const ok = (u) => fetch(u, { method: 'HEAD' }).then((r) => r.ok && !(r.headers.get('content-type') || '').includes('text/html')).catch(() => false);
+    const base = await ok(local + 'vision_bundle.mjs') ? local : CDN, model = await ok(local + 'face_landmarker.task') ? local + 'face_landmarker.task' : MODEL;
+    const { FilesetResolver, FaceLandmarker } = await import(base + 'vision_bundle.mjs');
+    const files = await FilesetResolver.forVisionTasks(base + 'wasm');
+    const opt = (delegate) => ({ baseOptions: { modelAssetPath: model, delegate }, runningMode: 'IMAGE', numFaces: 6, minFaceDetectionConfidence: .5 });
+    try { faceLm = await FaceLandmarker.createFromOptions(files, opt('GPU')); } catch (e) { faceLm = await FaceLandmarker.createFromOptions(files, opt('CPU')); }
+    return faceLm;
+  })();
+  faceLmLoading.catch(() => { faceLmLoading = null; });
+  return faceLmLoading;
+}
+const FP_PTS = [33, 133, 362, 263, 70, 105, 300, 334, 168, 6, 1, 98, 327, 10, 234, 454, 127, 356, 50, 280, 4, 195];   // rigid points only
+async function faceSigs(canvas) {   // → [{ sig, box: [x, y, w, h], crop }]
+  const lm = await loadLandmarker(), W = canvas.width, H = canvas.height, res = lm.detect(canvas), out = [];
+  for (const pts of res.faceLandmarks || []) {
+    const P = FP_PTS.map((i) => [pts[i].x * W, pts[i].y * H, pts[i].z * W]), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const eye = d(P[0], P[3]) || 1, sig = [];
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) sig.push(Math.round(d(P[i], P[j]) / eye * 1000) / 1000);
+    let x0 = 1, y0 = 1, x1 = 0, y1 = 0; for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    const bw = (x1 - x0) * W, bh = (y1 - y0) * H, pad = .25, bx = Math.max(0, x0 * W - bw * pad), by = Math.max(0, y0 * H - bh * pad), cw = Math.min(W - bx, bw * (1 + 2 * pad)), ch = Math.min(H - by, bh * (1 + 2 * pad));
+    const c = document.createElement('canvas'); c.width = c.height = 120; const s = Math.max(cw, ch); c.getContext('2d').drawImage(canvas, bx + cw / 2 - s / 2, by + ch / 2 - s / 2, s, s, 0, 0, 120, 120);
+    out.push({ sig, box: [bx, by, cw, ch], crop: c.toDataURL('image/jpeg', .7), w: bw });
+  }
+  return out.filter((f) => f.w > Math.min(W, H) * .06);   // tiny faces far away don't count
+}
+const sigDist = (a, b) => { if (!a || !b || a.length !== b.length) return 9; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]) / Math.max(.2, b[i]); return s / a.length; };
+const FACE_SAME = .055;   // average difference below this = the same person
+const personDist = (p, sig) => Math.min(...(p?.sigs || []).map((s) => sigDist(sig, s)), 9);
+function addSample(p, sig) { (p.sigs ||= []).push(sig); if (p.sigs.length > 6) p.sigs.splice(1, 1); }   // keep the first print + the 5 newest
+function bestFriend(sig, except) { let best = null, bd = FACE_SAME; for (const f of wallet.faceFriends || []) { if (except?.has(f)) continue; const d = personDist(f, sig); if (d < bd) { bd = d; best = f; } } return best; }
+const metLog = (f, ms) => (f.log || []).filter((t) => Date.now() - t < ms).length;
+function friendBlock(f) { if ((f.log || []).some((t) => new Date(t).toLocaleDateString('en-CA') === today())) return `you already met ${f.name} today. capi pays once a day for each friend 🙂`;
+  if (metLog(f, 7 * 864e5) >= FRIEND_WEEK) return `you met ${f.name} ${FRIEND_WEEK} times this week! go meet someone new 👯`; return ''; }
+function veilShow(on) { const v = phone.querySelector('.check-veil'); if (v) v.style.display = on ? '' : 'none'; }
+function pickFace(faces, title, sub) { return new Promise((res) => { veilShow(false); const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="${title}"><h2>${title}</h2><p class="how">${sub}</p><div class="face-pick">${faces.map((f, i) => `<button type="button" data-i="${i}" aria-label="face ${i + 1}"><img src="${f.crop}" alt=""></button>`).join('')}</div><button class="mbtn ghost" type="button">cancel</button></div>`;
+  bg.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => { bg.remove(); veilShow(true); res(+b.dataset.i); }); bg.querySelector('.ghost').onclick = () => { bg.remove(); veilShow(true); res(-1); }; phone.appendChild(bg); }); }
+function nameFace(face) { return new Promise((res) => { veilShow(false); const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq qname" role="dialog" aria-label="new friend"><h2>new friend! who is this?</h2><img class="face-one" src="${face.crop}" alt=""><input class="set-card qn-in" type="text" maxlength="30" placeholder="their first name" enterkeyhint="done" autocomplete="off"><p class="left qn-msg"></p><div class="mrow"><button class="mbtn ghost" type="button">skip</button><button class="mbtn go" type="button">save</button></div></div>`;
+  const inp = bg.querySelector('input'), ok = () => { const v = inp.value.trim(); if (v.length < 2) { bg.querySelector('.qn-msg').textContent = 'type their name first'; return; } bg.remove(); veilShow(true); res(v); };
+  bg.querySelector('.ghost').onclick = () => { bg.remove(); veilShow(true); res(null); }; bg.querySelector('.go').onclick = ok; inp.onkeydown = (e) => { if (e.key === 'Enter') ok(); }; phone.appendChild(bg); setTimeout(() => inp.focus(), 60); }); }
+async function friendCheck(c) {
+  let faces; try { faces = await faceSigs(c); } catch (e) { window.photoNo = "capi couldn't check the photo (no internet?). try again"; return false; }
+  window.photoDbg = `${faces.length} face${faces.length === 1 ? '' : 's'} (needs 2)`;
+  if (faces.length < 2) { window.photoNo = faces.length === 1 ? "capi only sees 1 person. get your friend in the photo too! 👯" : "capi can't see any faces. get you and your friend in the picture, faces showing"; return false; }
+  if (galSame('friends', c)) { window.photoNo = "capi has seen that photo before! take a new one together"; return false; }
+  wallet.faceFriends ||= [];
+  // 1. which face is YOU? (asked once, then capi knows)
+  let me = -1; if (wallet.me) { let bd = FACE_SAME * 1.2; faces.forEach((f, i) => { const d = personDist(wallet.me, f.sig); if (d < bd) { bd = d; me = i; } }); }
+  if (me < 0) me = await pickFace(faces, wallet.me ? 'which one is you?' : 'first time! tap YOUR face', wallet.me ? "capi wasn't sure. tap your own face" : 'so capi knows who is you and who is your friend');
+  if (me < 0) { window.photoNo = 'tap your own face so capi knows who is who'; return false; }
+  wallet.me ||= { sigs: [], crop: faces[me].crop }; addSample(wallet.me, faces[me].sig);
+  // 2. the others: friends capi knows, or new ones you name once
+  const met = [], used = new Set();
+  for (const [i, f] of faces.entries()) { if (i === me) continue; let fr = bestFriend(f.sig, used);
+    if (!fr) { if (personDist(wallet.me, f.sig) < FACE_SAME * .8) continue; const name = await nameFace(f); if (!name) continue;
+      const twin = wallet.faceFriends.find((x) => x.name.toLowerCase() === name.toLowerCase()); fr = twin || { id: Date.now() + i, name, crop: f.crop, sigs: [], log: [] }; if (!twin) wallet.faceFriends.push(fr); }
+    addSample(fr, f.sig); used.add(fr); met.push(fr); }
+  saveWallet(); window.photoDbg = `faces ${faces.length} · me ${personDist(wallet.me, faces[me].sig).toFixed(3)} · friends ${met.map((f) => f.name + ' ' + Math.min(...faces.map((x) => personDist(f, x.sig))).toFixed(3)).join(', ')} (same < ${FACE_SAME})`;
+  if (!met.length) { window.photoNo = 'capi needs to know who your friend is. take the photo again and type their name'; return false; }
+  const ok = met.filter((f) => !friendBlock(f));
+  if (!ok.length) { window.photoNo = friendBlock(met[0]); return false; }
+  window.friendMet = ok.map((f) => f.id); window.friendNow = ok.map((f) => f.name).join(' + ');
+  galKeep('friends', `with ${window.friendNow}${window.friendChal ? ' · ' + window.friendChal : ''}`, c, 'friend');
+  if (ok.length < met.length) setTimeout(() => toast(friendBlock(met.find((f) => friendBlock(f)))), 1500);
+  return true;
+}
+function facesSheet() {   // see and delete the faces capi remembers
+  const fr = wallet.faceFriends || [], bg = document.createElement('div'); bg.className = 'modal-bg';
+  const row = (f, me) => `<div class="ff-row"><img src="${f.crop}" alt=""><div><b>${me ? 'you' : esc(f.name)}</b><small>${me ? "capi knows it's you" : `met ${metLog(f, 7 * 864e5)}/${FRIEND_WEEK} this week · ${(f.log || []).length} times in all`}</small></div><button type="button" data-d="${me ? 'me' : f.id}">delete</button></div>`;
+  bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="friend faces"><h2>👯 friend faces</h2><p class="left">saved only on this phone, as numbers. delete one and capi forgets that face.</p>${wallet.me ? row(wallet.me, true) : ''}${fr.map((f) => row(f)).join('') || '<p class="how">no friends yet!</p>'}<button class="mbtn go" type="button">close</button></div>`;
+  bg.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { const d = b.dataset.d; if (d === 'me') wallet.me = null; else wallet.faceFriends = fr.filter((f) => String(f.id) !== d); saveWallet(); bg.remove(); facesSheet(); toast('capi forgot that face'); });
+  bg.querySelector('.go').onclick = () => { bg.remove(); render(0); }; phone.appendChild(bg); }
+function confirmSheet(title, text, yes, onYes) { const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="${title}"><h2>${title}</h2><p class="how">${text}</p><div class="mrow"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn danger" type="button">${yes}</button></div></div>`;
+  bg.querySelector('.ghost').onclick = () => bg.remove(); bg.querySelector('.danger').onclick = () => { bg.remove(); onYes(); }; phone.appendChild(bg); }
 window.lastPhoto = null;   // the photo you took (shown on the homework "checked" screen)
 Object.assign(ACTIONS, {
   shootGrass: () => { const sc = grassLive?.v.videoWidth ? grassScore(grassLive.v) : null; { const c = snap(480); if (c && sc && isGrass(sc)) galKeep('outside', 'touched grass 🌱', c, null); } if (sc) { window.lastGrass = sc; window.photoDbg = `green ${Math.round(sc.green * 100)}% (needs 20), texture ${sc.tex.toFixed(1)} (needs 5)`; } return shoot('p45', 'grass', sc ? isGrass(sc) : false); },
   shootFriend: () => {
     const c = snap(640); if (!c) return null;
+    return shoot('p47', 'friend', friendCheck(c));
     return shoot('p47', 'friend', countFaces(c).then((n) => { window.photoDbg = `${n} face${n === 1 ? '' : 's'} (needs 2)`;
       if (n < 2) window.photoNo = n === 1 ? "capi only sees 1 person. get your friend in the photo too! 👯" : "capi can't see any faces. get you and your friend in the picture, faces showing";
       if (n >= 2 && galSame('friends', c)) { window.photoNo = "capi has seen that photo before! take a new one together"; return false; }
@@ -8421,7 +8537,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231133757';
+window.BUILD = '20261231134501';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.

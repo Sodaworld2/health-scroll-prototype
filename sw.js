@@ -6,7 +6,7 @@
 // Installing a build only downloads the small core (the page + its scripts) plus what changed; files that didn't change
 // are copied from the old copy. Everything else downloads in the background whenever the app is open ("warm"), and
 // carries on where it stopped next time (iOS pauses it when the phone sleeps).
-const BUILD = '20261231133757';
+const BUILD = '20261231134501';
 const CACHE = 'hs-' + BUILD, FONTS = 'hs-fonts';
 const BASE = new URL('./', self.location).href;                 // …/health-scroll-prototype/
 const META = BASE + '__files.json';                               // the list this copy was made from
