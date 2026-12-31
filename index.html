@@ -1953,7 +1953,7 @@
   <div id="help">
     <b>Health Scroll · admin</b>
     Tap the buttons like the real app. Swipe right (or press ←) to go back.
-    <br><button id="back">← Back</button> <button class="cheat" id="restart">Restart</button> <button id="t-out">Test: time's up</button> <button id="t-scroll">Test: scrolling</button> <button class="cheat" id="t-skip">Skip to home</button> <button id="t-tut">Tutorial</button> <button id="t-hp">Test: hearts 0</button> <button class="cheat" id="t-hpmax">Max hearts</button> <button id="t-coin0">Test: 0 coins</button> <button class="cheat" id="t-all">Unlock everything</button> <button id="t-note">Test: notification</button> <button id="t-launch">Test: launch screen</button> <button id="t-photo">Test: photo rejected</button> <button id="t-stsync">Sync with Apple now</button> <button class="cheat" id="t-pinreset">Reset settings code</button>
+    <br><button id="back">← Back</button> <button class="cheat" id="restart">Restart</button> <button id="t-out">Test: time's up</button> <button id="t-scroll">Test: scrolling</button> <button class="cheat" id="t-skip">Skip to home</button> <button id="t-tut">Tutorial</button> <button id="t-redoob">Redo onboarding</button> <button id="t-hp">Test: hearts 0</button> <button class="cheat" id="t-hpmax">Max hearts</button> <button id="t-coin0">Test: 0 coins</button> <button class="cheat" id="t-all">Unlock everything</button> <button id="t-note">Test: notification</button> <button id="t-launch">Test: launch screen</button> <button id="t-photo">Test: photo rejected</button> <button id="t-stsync">Sync with Apple now</button> <button class="cheat" id="t-pinreset">Reset settings code</button>
     <div id="st-status" style="margin-top:12px;font-weight:700"></div>
     <div id="adm-nums" style="margin-top:6px;font-weight:600"></div>
   </div>
@@ -3968,6 +3968,8 @@ function buildOnboard(screen, id) {
     if (id === 'ob-camera') return sysAlert('“Health Scroll” Would Like to Access the Camera', 'Capi uses the camera to count your reps and check your side quest photos.', 'Allow', next);
     if (id === 'ob-notify') return sysAlert('“Health Scroll” Would Like to Send You Notifications', 'Notifications may include alerts, sounds, and icon badges.', 'Allow', next);
     if (id === 'ob-gift') {   // sign-up done: remember the account so logging in again says welcome back
+      // (2026-12-31) "Redo onboarding" from the admin panel: same account, same coins/time/gems/hearts as before it started, no gift
+      if (window.redoOb) { Object.assign(wallet, window.redoOb); window.redoOb = null; wallet.onboarded = true; saveWallet(); cloudPush?.(true); stack = [HOME]; render(1); toast('onboarding done, your coins are all here'); return; }
       const pd = wallet.pending || {}, who = vals.via || vals.email.trim().toLowerCase() || pd.who;
       if (who) { (wallet.accounts ||= {})[who] = (vals.via || pd.via) ? true : (vals.password || pd.pw); wallet.user = who; wallet.owner = who;
         if (!(vals.via || pd.via) && who.includes('@')) cloudSignup(who, vals.password || pd.pw); }
@@ -8647,6 +8649,9 @@ phone.addEventListener('touchend', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'Escape') back(); });
 document.getElementById('back').onclick = back;
 document.getElementById('t-tut').onclick = () => startTutorial();
+// (2026-12-31) go through the onboarding again on the SAME account: coins, time, gems and hearts are put back exactly at the end
+document.getElementById('t-redoob').onclick = () => { window.redoOb = { coins: wallet.coins, mins: wallet.mins, gems: wallet.gems || 0, hp: wallet.hp };   // kept in memory only, so it can never hand back old coins later
+  stack = ['p07']; render(1); };
 document.getElementById('t-hp').onclick = () => { wallet.hp = wallet.hp > 0 ? 0 : 4; saveWallet(); render(0); toast(wallet.hp ? 'hearts back to 4' : 'hearts at 0 (tap again to refill)'); };
 document.getElementById('t-hpmax').onclick = () => { wallet.hp = 4; saveWallet(); render(0); toast('capi has all 4 hearts'); };
 // (Max coins button removed from the admin panel, doc 2026-12-26)
@@ -8770,7 +8775,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231171927';
+window.BUILD = '20261231173025';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
