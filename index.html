@@ -2671,13 +2671,22 @@ const stNudge = () => {
   stTimer = setTimeout(() => ST.on ? stSync() : stCall('status').then((r) => { if (r.ok && r.authorized && r.apps > 0) { ST.on = true; stSync(); } }), 300);
 };
 // set it up: Apple's Screen Time prompt, then Apple's app picker. Resolves true when apps are locked by the bar.
+// (2026-12-31) a whole group ticked (like Social) locks EVERY app in it, even ones unticked inside it (the user: "WhatsApp still locks")
+function groupWarn(r) {
+  if (!(r && r.categories > 0)) return;
+  setTimeout(() => {
+    sysAlert(`${r.categories} whole group${r.categories === 1 ? ' is' : 's are'} ticked`, 'Every app in a ticked group gets locked, like WhatsApp in Social. To keep an app open, untick the whole group, then tick just the apps you want locked.', 'Pick again',
+      async () => { const r2 = await stCall('pick'); if (r2.ok) { await stSync(); toast(r2.apps ? `capi locks ${r2.apps} app${r2.apps === 1 ? '' : 's'} 🔒` : 'no apps locked'); groupWarn(r2); } render(0); }, () => {});
+    const no = phone.querySelector('.modal-bg.sys .sysbtns button:not(.ok)'); if (no) no.textContent = 'Keep it';
+  }, 2200);
+}
 async function stSetup() {
   if (!stHas()) return false;
   let r = await stCall('auth');
   if (!r.ok || !r.authorized) { toast(r.error === 'unavailable' ? 'screen time needs the newest app' : "screen time wasn't allowed. you can turn it on in settings"); return false; }
   r = await stCall('pick');
   if (!r.ok || !r.apps) { toast('no apps picked. pick them any time in settings'); return false; }
-  await stSync();
+  await stSync(); groupWarn(r);
   toast(`capi now locks ${r.apps} app${r.apps === 1 ? '' : 's'} when your time runs out 🔒`);
   return true;
 }
@@ -3417,7 +3426,7 @@ function buildSettings(screen) {
     if (b.dataset.replay === 'app') { wallet.tutPaid = true; startTutorial(); return; }
     wallet.pgTutDone = false; wallet.pgTutPaid = true; pgT = null; saveWallet(); stack = [HOME, 'playground']; render(1); });
   wrap.querySelector('.st-pick')?.addEventListener('click', async () => {   // real Screen Time: allow + Apple's picker
-    if (ST.on) { withPin(async () => { const r = await stCall('pick'); if (r.ok) { await stSync(); toast(r.apps ? `capi locks ${r.apps} app${r.apps === 1 ? '' : 's'} 🔒` : 'no apps locked'); } render(0); }); return; }
+    if (ST.on) { withPin(async () => { const r = await stCall('pick'); if (r.ok) { await stSync(); toast(r.apps ? `capi locks ${r.apps} app${r.apps === 1 ? '' : 's'} 🔒` : 'no apps locked'); groupWarn(r); } render(0); }); return; }
     const on = await stSetup();
     render(0);
     if (on && !wallet.settings.pin) setTimeout(() => pinCreate(), 900);   // just turned on locking: make the code now
@@ -8790,7 +8799,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231190436';
+window.BUILD = '20261231192326';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
