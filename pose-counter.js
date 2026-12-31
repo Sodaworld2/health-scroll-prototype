@@ -64,9 +64,9 @@ const STRICTNESS = {
   strict: { depthDelta: -12, bodyLineDelta: 15, footLift: 0.07 },
 };
 // Jumping jacks: thresholds defining "open" vs "closed", measured against shoulder width.
-const LEGS_WIDE_FACTOR = 1.4; // ankles wider than shoulders * this → legs out
-const FEET_TOGETHER_FACTOR = 1.1; // ankles narrower than shoulders * this → feet together
-const ARMS_UP_MARGIN = 0.3; // wrists above shoulders by shoulderWidth * this → arms up
+const LEGS_WIDE_FACTOR = 1.25;   // 2026-12-31: was 1.4 (missed jumps in the user video) // ankles wider than shoulders * this → legs out
+const FEET_TOGETHER_FACTOR = 1.2; // ankles narrower than shoulders * this → feet together
+const ARMS_UP_MARGIN = 0.15; // wrists above shoulders by shoulderWidth * this → arms up
 
 function visible(kp, ...idxs) {
   return idxs.every((i) => kp[i] && kp[i].score >= MIN_SCORE);
@@ -157,8 +157,8 @@ const RECIPES = {
     // knee angle (hip–knee–ankle): both knees bend ~90° at the bottom of a lunge
     joints: [KP.leftHip, KP.leftKnee, KP.leftAnkle],
     jointsR: [KP.rightHip, KP.rightKnee, KP.rightAnkle],
-    downAngle: 110,
-    upAngle: 148,   // 2026-12-24: side-on, legs going straight into the next lunge never quite passed 160 (1 of 10 counted)
+    downAngle: 118,   // 2026-12-31: was 110, 'drop into a deeper lunge' kept showing
+    upAngle: 145,   // 2026-12-24: side-on, legs going straight into the next lunge never quite passed 160 (1 of 10 counted)
     shallowTip: 'pose.tip.lunges.shallow',
     requireUpright: true, // must be standing/upright through the lunge
     positionTip: 'pose.tip.stand',
@@ -177,7 +177,7 @@ const RECIPES = {
     // straight body line: shoulder–hip–ankle should be near 180°
     joints: [KP.leftShoulder, KP.leftHip, KP.leftAnkle],
     jointsR: [KP.rightShoulder, KP.rightHip, KP.rightAnkle],
-    straightMin: 150, // below this the hips are sagging or piking (was 160: too strict on real phones, 2026-12-15)
+    straightMin: 138, // (2026-12-31: 150 was still too strict in the user's video) below this the hips are sagging or piking (was 160: too strict on real phones, 2026-12-15)
     sagTip: 'pose.tip.plank.sag',
     requireHorizontal: true, // a straight body is only a plank when it's horizontal, not standing
     positionTip: 'pose.tip.plank.position',
@@ -227,8 +227,8 @@ const RECIPES = {
     // because the shoulders must go back down to the floor before the next rep can start.
     angleFn: situpBackAngle,
     deepCheck: situpTopOK,
-    downAngle: 105, // sat up: back at least ~75° up off the floor (the paper uses 90°; a little kinder to real people)
-    upAngle: 160, // lay back down: shoulders (nearly) on the floor, in line with hips and feet
+    downAngle: 122, // (2026-12-31: was 105, sit ups never counted in the user's video) sat up: back at least ~75° up off the floor (the paper uses 90°; a little kinder to real people)
+    upAngle: 145, // (2026-12-31: was 160, 'LIE BACK' showed while lying back) lay back down: shoulders (nearly) on the floor, in line with hips and feet
     shallowTip: 'pose.tip.situps.shallow',
     requireLow: true, // hips must stay down by the feet: bending over while standing isn't a sit up
     positionTip: 'pose.tip.situps.position',
@@ -510,12 +510,12 @@ function plankHeldUp(kp) {
   const an = sidePoint(kp, KP.leftAnkle, KP.rightAnkle);
   if (!sh || !el || !an) return null;
   const L = segLen(sh, an);
-  if (el.y - sh.y < L * 0.1) return 'pose.tip.plank.lift';  // shoulders down at elbow height = lying on the floor
+  if (el.y - sh.y < L * 0.04) return 'pose.tip.plank.lift';   // 2026-12-31: was 0.1, a low forearm plank failed it  // shoulders down at elbow height = lying on the floor
   // knees: only judged on a leg the tracker is SURE of (feet cut off by the picture edge get guessed badly)
-  const sure = (h, k, a2) => [h, k, a2].every((i) => kp[i] && kp[i].score >= 0.6 && kp[i].x > 0.01 && kp[i].x < 0.99)
+  const sure = (h, k, a2) => [h, k, a2].every((i) => kp[i] && kp[i].score >= 0.75 && kp[i].x > 0.01 && kp[i].x < 0.99)
     ? tripleAngle(kp, [h, k, a2]) : null;
   const knee = combineLR(sure(KP.leftHip, KP.leftKnee, KP.leftAnkle), sure(KP.rightHip, KP.rightKnee, KP.rightAnkle));
-  if (knee != null && knee < 145) return 'pose.tip.plank.knees';
+  if (knee != null && knee < 120) return 'pose.tip.plank.knees';   // 2026-12-31: was 145, slightly bent legs were called 'knees down'
   return null;
 }
 
@@ -539,10 +539,10 @@ function situpTopOK(kp) {
   if (!sh || !hip || !knee) return false;
   // a knee and a hip the tracker is SURE of, inside the picture: with the legs cut off (phone too close) the
   // tracker guesses them, and arms behind the head get mistaken for shoulders → crunches looked like sit ups
-  const sure = (i) => kp[i] && kp[i].score >= 0.6 && kp[i].x > 0.01 && kp[i].x < 0.99 && kp[i].y < 0.99;
+  const sure = (i) => kp[i] && kp[i].score >= 0.45 && kp[i].x > 0.01 && kp[i].x < 0.99 && kp[i].y < 0.99;
   if (!((sure(KP.leftKnee) && sure(KP.leftHip)) || (sure(KP.rightKnee) && sure(KP.rightHip)))) return false;
   const torso = Math.hypot(sh.x - hip.x, sh.y - hip.y);
-  return angleDeg(sh, hip, knee) <= 80 && hip.y - sh.y >= torso * 0.5;
+  return angleDeg(sh, hip, knee) <= 95 && hip.y - sh.y >= torso * 0.35;   // 2026-12-31: was 80° and 0.5 (too strict)
 }
 
 // Angle at a joint triple [a,b,c], or null if any of the three isn't visible.
@@ -766,6 +766,7 @@ function makePoseTracker(exercise, options = {}) {
     return { count, goodForm, message, visible: true, done, level: ang };
   }
 
+  let badMs = 0;
   function holdUpdate(kp, dtMs) {
     const ang = smooth(avgAngle(kp, recipe), dtMs);
     if (ang == null) {
@@ -775,7 +776,10 @@ function makePoseTracker(exercise, options = {}) {
     // AND the body line is straight (no sagging).
     const tip = positionTip(kp) || (recipe.holdCheck && recipe.holdCheck(kp)) || null;
     const straight = ang >= recipe.straightMin;
-    const holding = !tip && straight;
+    const ok = !tip && straight;
+    // 2026-12-31: a wobble or one bad frame (under 1.2 s) doesn't stop the clock or show a warning
+    if (ok) badMs = 0; else badMs += dtMs;
+    const holding = ok || (heldMs > 0 && badMs < 1200);
     if (holding) {
       heldMs += Math.min(dtMs, 250);   // one late frame (the app was in the background) never adds the whole gap (2026-12-24)
     }
@@ -785,7 +789,8 @@ function makePoseTracker(exercise, options = {}) {
 
     let message;
     let messageVars;
-    if (tip) message = tip;
+    if (holding) { message = 'pose.holding'; messageVars = { n: count }; }
+    else if (tip) message = tip;
     else if (!straight) message = recipe.sagTip;
     else { message = 'pose.holding'; messageVars = { n: count }; }
 
@@ -935,7 +940,7 @@ function makePoseTracker(exercise, options = {}) {
     const ankleSpread = Math.abs(kp[KP.leftAnkle].x - kp[KP.rightAnkle].x);
 
     const armsUp = wristY < shoulderY - shoulderSpread * ARMS_UP_MARGIN; // wrists clearly above shoulders
-    const armsDown = wristY > shoulderY;
+    const armsDown = wristY > shoulderY - shoulderSpread * 0.1;
     const legsWide = ankleSpread > shoulderSpread * LEGS_WIDE_FACTOR;
     const feetTogether = ankleSpread < shoulderSpread * FEET_TOGETHER_FACTOR;
     const open = armsUp && legsWide;
@@ -1118,7 +1123,7 @@ function makePoseTracker(exercise, options = {}) {
       phase = recipe.type === 'jacks' ? 'closed' : 'up';
       bottomedOut = false;
       dipped = false;
-      heldMs = 0;
+      heldMs = 0; badMs = 0;
       done = false;
       smoothAng = null;
       framesSinceRep = MIN_REP_GAP_FRAMES;
