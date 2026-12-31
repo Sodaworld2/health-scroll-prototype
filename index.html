@@ -3965,6 +3965,9 @@ function buildOnboard(screen, id) {
     saveWallet();
     if (id === 'ob-screentime' && stHas()) { stSetup().then(next); return; }
     if (id === 'ob-screentime') return sysAlert('“Health Scroll” Would Like to Access Screen Time', 'Providing “Health Scroll” access to Screen Time may allow it to see your activity data, restrict content, and limit the usage of apps and websites.', 'Continue', next);
+    // (2026-12-31) in the iPhone app: the REAL iOS pop-ups (camera; notifications + Motion & Fitness), not drawn ones
+    if (id === 'ob-camera' && stHas()) { stCall('perm', { kind: 'camera' }).then(next); return; }
+    if (id === 'ob-notify' && stHas()) { stCall('perm', { kind: 'notify' }).then(() => stCall('perm', { kind: 'motion' })).then(next); return; }
     if (id === 'ob-camera') return sysAlert('“Health Scroll” Would Like to Access the Camera', 'Capi uses the camera to count your reps and check your side quest photos.', 'Allow', next);
     if (id === 'ob-notify') return sysAlert('“Health Scroll” Would Like to Send You Notifications', 'Notifications may include alerts, sounds, and icon badges.', 'Allow', next);
     if (id === 'ob-gift') {   // sign-up done: remember the account so logging in again says welcome back
@@ -8775,7 +8778,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231173025';
+window.BUILD = '20261231173955';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
