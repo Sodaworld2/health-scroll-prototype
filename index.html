@@ -1248,6 +1248,14 @@
   @keyframes boxWiggle { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -12deg; } 82% { rotate: 10deg; } 88% { rotate: -6deg; } 94% { rotate: 4deg; } }
   .top-pills .box-pill { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: #FFF6D8; color: #1C2024; opacity: 1; border: 1.5px solid #1C2024; border-radius: 999px; font: 800 calc(12px * var(--k, 1)) Inter, sans-serif; white-space: nowrap; animation: boxWiggle 1.6s ease-in-out infinite; }
   .top-pills .box-pill svg { width: 1.5em; height: auto; }
+  /* 2026-12-31 daily challenge: one bigger challenge a day, badge on home + card on side quests */
+  .top-pills .ch-pill { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: #FFE9A8; color: #1C2024; border: 1.5px solid #1C2024; border-radius: 999px; font: 800 calc(12px * var(--k, 1)) Inter, sans-serif; white-space: nowrap; }
+  .top-pills .ch-pill.done { background: #CFF5C0; } .top-pills .ch-pill.ready { animation: boxWiggle 1.6s ease-in-out infinite; }
+  .dch { position: relative; display: block; width: 100%; text-align: left; background: linear-gradient(135deg, #FFE9A8, #FFD36B); border: 2px solid #1C2024; border-radius: 18px; box-shadow: 0 4px 0 #2E6B2F; padding: 12px 14px; margin: 0 0 14px; font: inherit; color: #1C2024; cursor: pointer; }
+  .dch .dch-tag { font: 900 11px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; opacity: .75; } .dch b { display: block; font: 800 18px Inter, sans-serif; margin: 2px 0 6px; }
+  .dch .dch-bar { height: 10px; border-radius: 99px; background: rgba(28,32,36,.15); overflow: hidden; } .dch .dch-bar i { display: block; height: 100%; background: #2E6B2F; border-radius: 99px; }
+  .dch .dch-row { display: flex; justify-content: space-between; font: 700 13px Inter, sans-serif; margin-top: 6px; } .dch.done { background: linear-gradient(135deg, #DDF7D0, #A8E890); }
+  .dch .dch-ic { position: absolute; right: 12px; top: 8px; font-size: 30px; }
   .box-modal { position: relative; overflow: visible; }
   .box-stage { position: relative; display: grid; place-items: center; min-height: calc(150px * var(--k, 1)); }
   .box-gift svg { width: calc(120px * var(--k, 1)); height: auto; display: block; }
@@ -3157,6 +3165,7 @@ function tapEl(t, img, imgH) {
   const el = document.createElement('div');
   const bare = to === 'scrollDown' || stack[stack.length - 1] === HOME;   // Home has layers (Capi, hearts): never paint a background slice over them
   el.className = bare ? 'tap' : 'tap press';
+  if (to) { el.id = 'tap-' + String(to).replace(/[^\w-]/g, '_'); el.setAttribute('role', 'button'); }   // a name for UI tests (Maestro) + screen readers
   Object.assign(el.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px', height: h * k + 'px',
     backgroundImage: bare ? 'none' : `url(img/${img}.jpg)`, backgroundSize: `${W * k}px ${imgH * k}px`,
     backgroundPosition: `${-x * k}px ${-y * k}px` });
@@ -5441,10 +5450,10 @@ function buildQuests(screen) {
   pq.end = 0;
   const free = planOf() === 'free';
   const wrap = document.createElement('div'); wrap.className = 'set qlist';
-  wrap.innerHTML = `<h1>side quests</h1>
+  dchCheck(); wrap.innerHTML = `<h1>side quests</h1>${dchCardHTML()}
     <button type="button" class="set-card q-stuff"><span class="q-txt"><b>my stuff</b><small>${gallery.length ? `${gallery.length} photo${gallery.length === 1 ? '' : 's'}: art, meals, builds, books…` : 'every quest photo you take lands here'}</small></span><span class="q-stuff-pics">${gallery.slice(-3).reverse().map((g) => `<img src="${g.pic}" alt="">`).join('') || '📸'}</span></button>
     ${QUESTS.map((q, i) => { const wait = questWait(q); return `<button type="button" class="q-card${wait ? ' q-wait' : ''}" data-i="${i}"><span class="q-txt"><b>${q.t}</b><small>${wait ? '⏳ ' + wait.replace(/^you can .* again /, 'again ').replace(/^you already did .*/, 'done today ✓').replace(/^that's .*/, 'done for today ✓') : q.pay}${q.pro && free && !wait ? ' · 👑 pro' : ''}</small></span><img src="${qPic(q)}" alt="" loading="lazy"></button>`; }).join('')}`;
-  wrap.querySelector('.q-stuff').onclick = () => go('mystuff');
+  wrap.querySelector('.q-stuff').onclick = () => go('mystuff'); wrap.querySelector('.dch').onclick = dchOpen;
   wrap.querySelectorAll('.q-card').forEach((b) => b.onclick = () => {
     const q = QUESTS[+b.dataset.i]; sfx('tab');
     const wait = questWait(q); if (wait) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); toast(wait); return; }
@@ -7099,6 +7108,46 @@ function openBox() {
   bg.addEventListener('click', (e) => { if (e.target === bg) { bg.remove(); render(0); } });
   phone.appendChild(bg);
 }
+// ---- daily challenge (2026-12-31): ONE bigger real-life challenge a day, the same for the whole day. Progress comes from today's
+// activity log, so it counts whatever you already did. Doing it days in a row builds a challenge streak with extra rewards.
+const DCH = [
+  { id: 'push', t: 'do 15 push ups', ic: '💪', k: 'reps', x: 'push ups', of: 15, go: () => { window.exercise = 'push ups'; return 'p26'; } },
+  { id: 'squat', t: 'do 25 squats', ic: '🦵', k: 'reps', x: 'squats', of: 25, go: () => { window.exercise = 'squats'; return 'p26'; } },
+  { id: 'sit', t: 'do 20 sit ups', ic: '🔥', k: 'reps', x: 'sit ups', of: 20, go: () => { window.exercise = 'sit ups'; return 'p26'; } },
+  { id: 'jump', t: 'do 15 jump squats', ic: '⚡', k: 'reps', x: 'jump squats', of: 15, go: () => { window.exercise = 'jump squats'; return 'p26'; } },
+  { id: 'burpee', t: 'do 10 burpees', ic: '🏋️', k: 'reps', x: 'burpees', of: 10, go: () => { window.exercise = 'burpees'; return 'p26'; } },
+  { id: 'plank', t: 'plank for 60 seconds in total', ic: '🧱', k: 'plankSecs', of: 60, unit: 's', go: () => { window.exercise = 'plank'; return 'p26'; } },
+  { id: 'steps', t: 'walk 2,000 steps', ic: '👟', k: 'steps', of: 2000, go: () => 'walk' },
+  { id: 'read', t: 'read for 20 minutes', ic: '📚', k: 'readMins', of: 20, unit: ' min', go: () => 'readset' },
+];
+const DCH_COINS = 50, DCH_GEMS = 2;
+function dch() {
+  const d = (wallet.dch ||= { streak: 0, last: '' });
+  if (d.day !== today()) { let h = nameSeed('dch' + today()); const pool = DCH.filter((c) => c.id !== d.id); h = (h * 1103515245 + 12345) >>> 0; d.id = pool[(h >>> 8) % pool.length].id; d.day = today(); d.done = false; saveWallet(); }
+  const c = DCH.find((x) => x.id === d.id) || DCH[0];
+  const n = (wallet.stats.log || []).filter((e) => e.d === today() && e.k === c.k && (!c.x || e.x === c.x)).reduce((a, e) => a + (+e.n || 0), 0);
+  return { ...c, n: Math.min(n, c.of), done: d.done, streak: d.streak };
+}
+function dchCheck() {   // pays once when today's challenge is reached
+  const c = dch(), d = wallet.dch; if (d.done || c.n < c.of) return false;
+  const yday = new Date(Date.now() - 864e5).toLocaleDateString('en-CA');
+  d.streak = d.last === yday ? (d.streak || 0) + 1 : 1; d.last = today(); d.done = true;
+  const extraGem = d.streak % 3 === 0 ? 1 : 0, extraCoins = d.streak % 7 === 0 ? 100 : 0;
+  wallet.coins += DCH_COINS + extraCoins; wallet.gems = (wallet.gems || 0) + DCH_GEMS + extraGem; saveWallet();
+  setTimeout(() => { sfx("buy"); toast(`⭐ daily challenge done! +${DCH_COINS + extraCoins} coins +${DCH_GEMS + extraGem} gems · 🔥 ${d.streak} day${d.streak === 1 ? '' : 's'} in a row`); }, 700);
+  return true;
+}
+const dchLabel = (c) => c.unit ? `${c.n}${c.unit} / ${c.of}${c.unit}` : `${c.n.toLocaleString('en-US')} / ${c.of.toLocaleString('en-US')}`;
+function dchCardHTML() { const c = dch(); return `<button type="button" class="dch${c.done ? ' done' : ''}"><span class="dch-ic">${c.done ? '✅' : c.ic}</span><span class="dch-tag">⭐ today's challenge${c.streak ? ` · 🔥 ${c.streak}` : ''}</span><b>${c.t}</b>
+  <div class="dch-bar"><i style="width:${Math.round(c.n / c.of * 100)}%"></i></div><div class="dch-row"><span>${c.done ? 'done! new one tomorrow' : dchLabel(c)}</span><span>+${DCH_COINS} 🪙 +${DCH_GEMS} 💎</span></div></button>`; }
+function dchOpen() { const c = dch(); const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="today's challenge"><h2>${c.ic} today's challenge</h2><p class="how"><b>${c.t}</b><br>${c.done ? 'you did it! come back tomorrow for a new one.' : `so far: ${dchLabel(c)}. it counts everything you do today.`}</p>
+    <p class="how">reward: +${DCH_COINS} coins +${DCH_GEMS} gems. every 3 days in a row: +1 extra gem. 7 in a row: +100 coins!${c.streak ? `<br>🔥 challenge streak: ${c.streak}` : ''}</p>
+    ${c.done ? '' : '<button class="mbtn go" type="button">let\'s go!</button>'}<button class="mbtn later" type="button" style="background:none;border:0;box-shadow:none">close</button></div>`;
+  bg.querySelector('.go')?.addEventListener('click', () => { bg.remove(); go(c.go()); }); bg.querySelector('.later').onclick = () => bg.remove(); bg.onclick = (e) => { if (e.target === bg) bg.remove(); }; phone.appendChild(bg); }
+function dchPill(content, k) { const c = dch(), el = document.createElement('div'); el.className = 'top-pills'; el.innerHTML = `<span class="ch-pill${c.done ? ' done' : c.n >= c.of ? ' ready' : ''}" role="button" tabindex="0" aria-label="today's challenge: ${c.t}">${c.done ? '✅' : '⭐ ' + c.ic} ${c.done ? 'challenge done' : dchLabel(c)}</span>`;
+  Object.assign(el.style, { top: 72 * k + 'px' }); el.querySelector('span').style.padding = `${3 * k}px ${8 * k}px`; el.querySelector('span').onclick = dchOpen; content.appendChild(el); }
+
 // ---- 2. capi daily quests: your capis ask you to do real things ----
 const QUEST_POOL = [['workouts', 1, 'do 1 workout', 'wants to race. do 1 workout'], ['workouts', 2, 'do 2 workouts', 'needs a gym buddy. do 2 workouts'],
   ['readMins', 10, 'read for 10 mins', 'wants a story. read for 10 mins'], ['grass', 1, 'go outside', 'wants to see the sky. go outside'],
@@ -7964,6 +8013,7 @@ function render(dir) {
     const b0 = wallet.boosts?.[0], coinTxt = wallet.coins >= 10000 ? (Math.floor(wallet.coins / 100) / 10) + 'k' : wallet.coins.toLocaleString('en-US');
     pills.innerHTML = `<span class="boost-pill coin-pill" role="button" tabindex="0" aria-label="${wallet.coins} coins${b0 ? `, ${b0.mult}x coins for ${b0.left} more ${b0.left === 1 ? 'activity' : 'activities'}` : ''}. open the market"><img src="img/coin.webp" alt="" style="width:${15 * k}px">${coinTxt}${b0 ? `<em class="cp-boost">${b0.mult}×</em>` : ''}</span>`;
     if (pills.innerHTML) { Object.assign(pills.style, { top: 38 * k + 'px', gap: 5 * k + 'px' }); pills.querySelectorAll('span').forEach((x) => x.style.padding = `${3 * k}px ${8 * k}px`); pills.querySelector('.box-pill')?.addEventListener('click', openBox); pills.querySelector('.coin-pill')?.addEventListener('click', () => go('shop')); content.appendChild(pills); }
+    if (dchCheck()) setTimeout(() => stack.at(-1) === HOME && render(0), 900); dchPill(content, k);
     homeHello(content, OUTFITS.place[equipped][1]);
     // tap Capi: he bounces
     const cb = document.createElement('button');
@@ -8371,7 +8421,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261228171119';
+window.BUILD = '20261231133757';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
