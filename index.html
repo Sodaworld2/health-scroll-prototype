@@ -503,7 +503,7 @@
     box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); padding: calc(10px * var(--k)) calc(14px * var(--k)); font: 700 calc(17px * var(--k))/1.25 Inter, -apple-system, sans-serif; color: #1C2024; }
   .ob-row img { width: calc(64px * var(--k)) !important; height: calc(64px * var(--k)); object-fit: contain; flex: none; border-radius: 22%; }
   .ob-row img.coin { width: calc(44px * var(--k)) !important; height: calc(44px * var(--k)); margin-inline: calc(10px * var(--k)); }
-  .ob-foot { display: grid; gap: calc(4px * var(--k)); }
+  .ob-foot { display: grid; gap: calc(4px * var(--k)); padding-bottom: calc(18px * var(--k)); }   /* 2026-12-31: buttons a bit higher off the phone's edge, everywhere */
   /* ---- onboarding 2026-12-23: capi asks in a chat bubble and answers back; tick cards; chat, "sounds like you?", quiet times, plan loader.
      Ideas from BitePal, Unrot and Duolingo (the user's videos), drawn in Health Scroll's own colours. ---- */
   .ob.chat .ob-mid { justify-content: flex-start; align-items: stretch; gap: calc(8px * var(--k)); }
@@ -557,7 +557,7 @@
   .cb.dots i:nth-child(2) { animation-delay: .15s; } .cb.dots i:nth-child(3) { animation-delay: .3s; }
   @keyframes dotJump { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(calc(-4px * var(--k))); } }
   @keyframes cbIn { from { transform: scale(.5); opacity: 0; } }
-  .chat-chips { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: calc(8px * var(--k)); min-height: calc(98px * var(--k)); }
+  .chat-chips { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: calc(8px * var(--k)); min-height: calc(98px * var(--k)); padding-bottom: calc(14px * var(--k)); }
   .chip-r { background: #fff; color: #236225; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: 999px; padding: calc(9px * var(--k)) calc(20px * var(--k));
     font: 600 calc(17px * var(--k)) Fredoka, sans-serif; box-shadow: 0 calc(3px * var(--k)) 0 #236225; cursor: pointer; animation: cbIn .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
   .chip-r:nth-child(2) { animation-delay: .08s; }
@@ -627,9 +627,9 @@
   .cb-t { margin-left: auto; font-size: calc(11px * var(--k)); color: #7a8580; line-height: 1; padding-top: calc(4px * var(--k)); white-space: nowrap; }
   .cb-t .tick { font-style: normal; color: #30A46C; letter-spacing: -.25em; margin-left: calc(2px * var(--k)); }
   [data-id="ob-hi"] .cb.dots { padding-block: calc(11px * var(--k)); }
-  [data-id="ob-hi"] .chat-chips { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; min-height: calc(50px * var(--k)); padding: calc(6px * var(--k)) calc(12px * var(--k)); }
+  [data-id="ob-hi"] .chat-chips { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; min-height: calc(50px * var(--k)); padding: calc(10px * var(--k)) calc(14px * var(--k)) calc(26px * var(--k)); }   /* 2026-12-31: more room under the replies, like WhatsApp */
   [data-id="ob-hi"] .chip-r { box-shadow: 0 calc(3px * var(--k)) 0 #236225; border-color: #30A46C; }
-  .wa-bar { display: flex; align-items: center; gap: calc(8px * var(--k)); padding: calc(6px * var(--k)) calc(8px * var(--k)) calc(14px * var(--k)); flex: none; }
+  .wa-bar { display: flex; align-items: center; gap: calc(8px * var(--k)); padding: calc(8px * var(--k)) calc(10px * var(--k)) calc(26px * var(--k)); flex: none; }
   .wa-in { flex: 1; display: flex; align-items: center; gap: calc(8px * var(--k)); background: #fff; border-radius: 999px; padding: calc(9px * var(--k)) calc(12px * var(--k)); box-shadow: 0 1px 1px rgba(0,0,0,.12); }
   .wa-in em { flex: 1; font-style: normal; font-size: calc(15px * var(--k)); color: #8C958A; }
   .wa-in svg { width: calc(22px * var(--k)); height: calc(22px * var(--k)); flex: none; }
@@ -1040,9 +1040,9 @@
   .live-tabs.pill .lt-pill { pointer-events: auto; display: flex; gap: calc(2px * var(--k)); padding: calc(5px * var(--k)); background: rgba(253, 242, 222, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(28, 32, 36, .14); border-radius: 999px; box-shadow: 0 calc(6px * var(--k)) calc(20px * var(--k)) rgba(20, 40, 20, .18); }
   .live-tabs.pill .tb { width: auto; }
   .live-tabs.pill .tb-ic { width: calc(58px * var(--k)); height: calc(58px * var(--k)); border-radius: 50%; border: 0; }
-  .live-tabs.pill .tb-ic svg { width: calc(28px * var(--k)); height: calc(28px * var(--k)); opacity: .5; transition: opacity .2s, transform .25s; }
+  .live-tabs.pill .tb-ic img { width: calc(34px * var(--k)); height: calc(30px * var(--k)); object-fit: contain; opacity: .5; transition: opacity .2s, transform .25s; }
   .live-tabs.pill .tb.on .tb-ic { background: #fff; border: 0; box-shadow: 0 calc(2px * var(--k)) calc(10px * var(--k)) rgba(20, 40, 20, .16); transform: none; }
-  .live-tabs.pill .tb.on .tb-ic svg { opacity: 1; transform: scale(1.06); }
+  .live-tabs.pill .tb.on .tb-ic img { opacity: 1; transform: scale(1.06); }
   .live-tabs.pill .tb-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .live-tabs.pill .lt-plus { all: unset; pointer-events: auto; cursor: pointer; display: grid; place-items: center; width: calc(64px * var(--k)); height: calc(64px * var(--k)); border-radius: 50%; background: #2E6B2F; box-shadow: 0 calc(6px * var(--k)) calc(18px * var(--k)) rgba(20, 60, 20, .35); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
   .live-tabs.pill .lt-plus:active { transform: scale(.93); } .live-tabs.pill .lt-plus svg { width: calc(26px * var(--k)); height: calc(26px * var(--k)); }
@@ -1066,6 +1066,39 @@
   .fd-earn { font: 600 calc(13px * var(--k)) Fredoka, sans-serif; color: #FDF2DE; text-align: center; margin: 2px 0 10px; }
   .fd-add .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 8px 0; } .fd-sug { max-height: 38vh; overflow-y: auto; text-align: left; margin: 6px 0; }
   .fd-sug button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 9px 4px; border-bottom: 1px solid #0001; font: 500 15px Fredoka, sans-serif; } .fd-sug button small { color: #8A8F86; white-space: nowrap; }
+  /* 2026-12-31 onboarding: from this to this */
+  .fit-ba { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: calc(4px * var(--k)); margin: calc(8px * var(--k)) 0; }
+  .fit-side { position: relative; display: grid; justify-items: center; gap: calc(4px * var(--k)); text-align: center; }
+  .fit-side img { width: 100%; max-height: calc(220px * var(--k)); object-fit: contain; }
+  .fit-side.before img { filter: saturate(.75) brightness(.95); transform: scaleX(1.08); animation: fitBefore 1.2s ease-out both; }
+  .fit-side.after img { animation: fitAfter .8s 1s cubic-bezier(.3, 1.7, .5, 1) both; }
+  .fit-side small { font: 600 calc(13px * var(--k)) Fredoka, sans-serif; color: #FDF2DE; }
+  .fit-tag { font: 700 calc(13px * var(--k)) Fredoka, sans-serif; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(3px * var(--k)) calc(10px * var(--k)); } .fit-tag.bad { background: #FFD6D6; } .fit-tag.good { background: #C8F2B4; }
+  .fit-arrow { align-self: center; width: calc(40px * var(--k)); animation: fitArrow 1s .6s ease-in-out infinite alternate both; } .fit-arrow svg { width: 100%; }
+  .fit-spark { position: absolute; inset: -6% -6% 20%; background: radial-gradient(circle, rgba(255,230,120,.55), transparent 60%); animation: fitSpark 1.4s 1.4s ease-in-out infinite alternate both; pointer-events: none; z-index: -1; }
+  .fit-facts { display: grid; gap: calc(8px * var(--k)); margin-top: calc(6px * var(--k)); } .fit-facts div { display: flex; align-items: center; gap: calc(10px * var(--k)); background: #fff; border: 1.5px solid #1C2024; border-radius: calc(16px * var(--k)); box-shadow: 0 calc(3px * var(--k)) 0 #236225; padding: calc(8px * var(--k)) calc(12px * var(--k)); text-align: left; animation: fitFact .5s both; }
+  .fit-facts div:nth-child(1) { animation-delay: 1.6s; } .fit-facts div:nth-child(2) { animation-delay: 1.8s; } .fit-facts div:nth-child(3) { animation-delay: 2s; }
+  .fit-facts b { font: 700 calc(18px * var(--k)) Fredoka, sans-serif; color: #2E6B2F; min-width: calc(70px * var(--k)); } .fit-facts span { font: 500 calc(13.5px * var(--k))/1.25 Fredoka, sans-serif; color: #1C2024; }
+  @keyframes fitBefore { from { transform: scaleX(1.08) translateY(14px); } } @keyframes fitAfter { from { transform: scale(.3) rotate(-6deg); } }
+  @keyframes fitArrow { to { transform: translateX(5px); } } @keyframes fitSpark { from { opacity: .3; } to { opacity: 1; } } @keyframes fitFact { from { opacity: 0; transform: translateY(10px); } }
+  .food .fd-card + .fd-card, .food .fd-duo, .food .fd-list { margin-top: calc(14px * var(--k)); }
+  .fd-main .fd-big { font-size: calc(56px * var(--k)); }
+  .fd-goal { all: unset; cursor: pointer; font: 600 calc(14px * var(--k)) Fredoka, sans-serif; color: #2E6B2F; margin-top: calc(4px * var(--k)); display: inline-block; }
+  .fd-mac small em { font-style: normal; color: #8A8F86; } .fd-mac span { font-size: calc(15px * var(--k)); color: #4b5446; } .fd-mac small { font-size: calc(14px * var(--k)); }
+  .fd-duo .fd-card { margin-top: 0 !important; }
+  .fd-duo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--k)); } .fd-mini { padding: calc(14px * var(--k)); display: grid; gap: calc(6px * var(--k)); align-content: start; }
+  .fd-mid { font: 700 calc(34px * var(--k))/1 Fredoka, sans-serif; } .fd-mid small { font-size: .5em; color: #8A8F86; }
+  .fd-mini .dots { display: flex; gap: calc(5px * var(--k)); } .fd-mini .dots i { width: calc(16px * var(--k)); height: calc(16px * var(--k)); border-radius: 50%; border: 1.5px solid #2E6B2F; } .fd-mini .dots i.on { background: #7BCB5A; }
+  .fd-mini .fd-wadd { justify-self: start; }
+  .food .fd-glasses { display: flex; justify-content: center; gap: calc(6px * var(--k)); margin-top: calc(12px * var(--k)); } .food .fd-glasses i { display: none; }
+  .gl { width: calc(34px * var(--k)); height: calc(44px * var(--k)); overflow: visible; } .gl.empty { opacity: .55; }
+  .gl-water { transform: translateY(2px); } .gl.fill .gl-water { animation: glFill 1.1s cubic-bezier(.3, .8, .4, 1) both; } .gl.fill { animation: glPop .5s 1s both; }
+  .gl-wave { animation: glWave 2.2s linear infinite; } .gl-b { animation: glBub 2.6s ease-in infinite; } .gl-b.b2 { animation-delay: 1.2s; }
+  @keyframes glFill { from { transform: translateY(40px); } } @keyframes glWave { to { transform: translateX(30px); } } @keyframes glBub { from { transform: translateY(0); opacity: .8; } to { transform: translateY(-22px); opacity: 0; } }
+  @keyframes glPop { 50% { transform: scale(1.15); } }
+  .fd-list { padding-top: calc(6px * var(--k)); } .fd-empty b { display: block; font: 700 calc(18px * var(--k)) Fredoka, sans-serif; color: #1C2024; } .fd-empty span { font-size: calc(15px * var(--k)); }
+  .fd-row { font-size: calc(15.5px * var(--k)); } .fd-meal h3 { font-size: calc(19px * var(--k)); }
+  .food .fd-earn { margin: calc(14px * var(--k)) 0 0; opacity: .85; }
   .fd-wadd { all: unset; cursor: pointer; font: 700 calc(14px * var(--k)) Fredoka, sans-serif; background: #7FD3F7; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(8px * var(--k)) calc(14px * var(--k)); box-shadow: 0 calc(2px * var(--k)) 0 #1C2024; }
   .fd-glasses { display: flex; gap: calc(6px * var(--k)); margin-top: calc(10px * var(--k)); } .fd-glasses i { flex: 1; height: calc(28px * var(--k)); border: 1.5px solid #1C2024; border-radius: 4px 4px calc(9px * var(--k)) calc(9px * var(--k)); background: #F1F5F7; } .fd-glasses i.on { background: linear-gradient(#BFEBFB, #7FD3F7); }
   .fd-tipline { margin: 8px 0 0; font: 500 calc(12.5px * var(--k)) Fredoka, sans-serif; color: #8A8F86; }
@@ -1971,7 +2004,7 @@ const S = {
     tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-foodgoal', 'ob-diet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-fit', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-foodgoal', 'ob-diet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset'], [16, 516, 290, 64, 'Report a bug', 'bugrep']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -3380,7 +3413,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-foodgoal', 'ob-diet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-fit', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-foodgoal', 'ob-diet', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -3734,10 +3767,15 @@ function buildOnboard(screen, id) {
         <div class="ob-card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"><span><b style="font-size:1.25em">${g(.5, 4)} g</b><br>carbs</span><span><b style="font-size:1.25em">${g(.3, 9)} g</b><br>fats</span><span><b style="font-size:1.25em">${g(.2, 4)} g</b><br>proteins</span></div>
         <div class="ob-card"><span>plus <b style="display:inline;font-size:1em">5 fruit + veg</b> and lots of water every day</span></div>
         <p class="ob-p" style="font-size:.8em;opacity:.8">from the energy formula the US + Canadian dietary guidelines use (National Academies, 2023), for ${forKid ? 'their' : 'your'} age, size and activity. it's a guide, not a diet: never skip meals. change it any time in the food tab.</p></div>`, 'sounds good']; })(),
+    'ob-fit': ['', forKid ? 'From this… to this!' : 'From this… to this!', '', `<div class="fit-ba"><div class="fit-side before"><img src="img/outfits/default.webp" alt="capi now"><span class="fit-tag bad">now</span><small>scrolling all day</small></div>
+        <div class="fit-arrow"><svg viewBox="0 0 40 24"><path d="M2 12 H32 M24 4 L34 12 L24 20" fill="none" stroke="#1C2024" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="fit-side after"><img src="img/outfits/bodybuilder.webp" alt="capi jacked"><span class="fit-tag good">with capi</span><small>strong + healthy</small><i class="fit-spark"></i></div></div>
+      <div class="fit-facts"><div><b>60 min</b><span>of moving a day is what doctors say ${forKid ? 'kids' : 'you'} need (WHO)</span></div><div><b>stronger</b><span>heart, muscles and bones</span></div><div><b>better</b><span>sleep, mood and focus at school</span></div></div>`, "let's get jacked"],
     'ob-foodgoal': ['', forKid ? 'What should your kid get better at with food?' : 'What do you want to get better at with food?', 'pick as many as you like. capi gives tips for these',
       `<div class="ob-list">${FOOD_GOALS.map(([t, v]) => opt((ob.fgoals || []).includes(v), `data-fg="${v}"`, t)).join('')}</div>`, 'continue', !(ob.fgoals || []).length],
     'ob-diet': ['', forKid ? 'Any foods your kid doesn\'t eat?' : 'Any foods you don\'t eat?', 'capi warns you if a food has them',
-      `<div class="ob-list">${DIETS.map(([t, v]) => opt((ob.diet || []).includes(v), `data-diet="${v}"`, t)).join('')}</div>`, 'continue', !(ob.diet || []).length],
+      `<div class="ob-list">${DIETS.map(([t, v]) => opt((ob.diet || []).includes(v), `data-diet="${v}"`, t)).join('')}${opt((ob.diet || []).includes('other'), 'data-diet="other"', 'something else (type it)')}
+        ${(ob.diet || []).includes('other') ? `<input class="ob-input ob-dinput" type="text" maxlength="60" placeholder="e.g. mushrooms, fish, eggs" aria-label="foods you don't eat" enterkeyhint="done" value="${(ob.dietOther || '').replace(/"/g, '&quot;')}">` : ''}</div>`, 'continue', !(ob.diet || []).length],
     'ob-plan': ['', 'Building your plan', '', '<div class="plan-host"></div>', 'continue', true],
     'ob-hours': [lotHTML('clock', 150), forKid ? 'How long is your kid on their phone each day?' : 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [lotHTML('apps', 150), forKid ? "Which apps eat your kid's time?" : 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
@@ -3908,7 +3946,8 @@ function buildOnboard(screen, id) {
     wrap._snap = () => { snapTo(V.indexOf(ob[W.key]), false); shade(); };
     requestAnimationFrame(wrap._snap);
   }
-  const inp = wrap.querySelector('.ob-input');
+  const dinp = wrap.querySelector('.ob-dinput'); if (dinp) { dinp.oninput = () => { ob.dietOther = dinp.value; }; dinp.onkeydown = (e) => { if (e.key === 'Enter') dinp.blur(); }; if (!ob.dietOther) setTimeout(() => dinp.focus(), 50); }
+  const inp = wrap.querySelector('.ob-input:not(.ob-dinput)');
   if (inp) { inp.oninput = () => { ob.other = inp.value; }; inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; if (!ob.other) setTimeout(() => inp.focus(), 50); }   // return closes the keyboard
   wrap.querySelector('.ob-skip')?.addEventListener('click', next);
   wrap.querySelector('.ob-go').onclick = () => {
@@ -3920,7 +3959,7 @@ function buildOnboard(screen, id) {
     if (id === 'ob-units' && (ob.height != null || ob.weight != null)) { ob.height = ob.weight = null; }   // re-picked units: the wheels start again in the new units
     if (id === 'ob-food') { wallet.settings.food = ob.food === 'yes'; if (ob.food !== 'yes') { saveWallet(); go('ob-plan'); return; } }
     if (id === 'ob-foodgoal') wallet.settings.fgoals = ob.fgoals || [];
-    if (id === 'ob-diet') wallet.settings.diet = (ob.diet || []).filter((x) => x !== 'all');
+    if (id === 'ob-diet') { wallet.settings.diet = (ob.diet || []).filter((x) => x !== 'all' && x !== 'other'); wallet.settings.dietOther = (ob.diet || []).includes('other') ? (ob.dietOther || '').split(/[,;]| and /).map((w) => w.trim().toLowerCase()).filter((w) => w.length > 1) : []; }
     if (id === 'ob-kcal') { wallet.settings.kcal = window.obKcal || 1800; wallet.settings.body = { sex: ob.sex, age: ob.age, height: ob.height, weight: ob.weight, units: isImpOb() ? 'imperial' : 'metric', act: ob.act }; }
     if (id === 'ob-limit') wallet.settings.coinLimit = ob.limit;
     saveWallet();
@@ -4372,7 +4411,8 @@ const DIET_WORDS = { veggie: ['chicken', 'beef', 'pork', 'ham', 'bacon', 'turkey
   nopork: ['pork', 'ham', 'bacon', 'pepperoni', 'salami', 'chorizo'], nuts: ['nut', 'peanut', 'almond', 'cashew', 'walnut', 'hazelnut', 'pistachio', 'pecan', 'nutella'],
   dairy: ['milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream', 'ice cream', 'latte'], gluten: ['bread', 'toast', 'pasta', 'wheat', 'flour', 'cake', 'cookie', 'biscuit', 'cereal', 'pizza', 'noodle', 'bagel', 'muffin', 'cracker', 'croissant', 'wrap', 'burger'] };
 const DIET_NAME = { veggie: 'vegetarian', vegan: 'vegan', nopork: 'no pork', nuts: 'nut allergy', dairy: 'no dairy', gluten: 'no gluten' };
-const dietClash = (name) => (wallet.settings.diet || []).filter((d) => (DIET_WORDS[d] || []).some((w) => name.toLowerCase().includes(w))).map((d) => DIET_NAME[d]);
+const dietClash = (name) => [...(wallet.settings.diet || []).filter((d) => (DIET_WORDS[d] || []).some((w) => name.toLowerCase().includes(w))).map((d) => DIET_NAME[d]),
+  ...(wallet.settings.dietOther || []).filter((w) => name.toLowerCase().includes(w.replace(/s$/, '')))];
 function foodTip(t) {   // one tip a day, picked from the goals you chose in onboarding and what you've eaten
   const g = wallet.settings.fgoals || [], tips = [];
   if (g.includes('fv') || !g.length) tips.push(t.fv >= 5 ? 'all 5 fruit + veg done today. legend!' : `${5 - Math.min(5, Math.floor(t.fv))} more fruit or veg to go. an apple or carrot sticks count!`);
@@ -4392,29 +4432,36 @@ function foodPay(n, why) {   // coins for food, inside the grown-up's daily coin
   const lim = wallet.settings.coinLimit || 0; if (wallet.earned?.d !== today()) wallet.earned = { d: today(), n: 0 };
   const got = lim ? Math.max(0, Math.min(n, lim - wallet.earned.n)) : n; wallet.earned.n += got; wallet.coins += got; saveWallet();
   if (got) setTimeout(() => { sfx('buy'); toast(`${why} +${got} coins`); }, 500); }
+const GLASS = (st) => `<svg viewBox="0 0 34 44" class="gl ${st}" aria-hidden="true"><defs><clipPath id="gc${st}${Math.random().toString(36).slice(2, 6)}"><path d="M5 4 H29 L26.5 38 Q26 41 23 41 H11 Q8 41 7.5 38Z"/></clipPath></defs>
+  ${st === 'empty' ? '' : `<g clip-path="url(#__ID__)"><g class="gl-water"><path class="gl-wave" d="M-30 12 Q-22.5 8 -15 12 T0 12 T15 12 T30 12 T45 12 T60 12 V46 H-30Z" fill="#7FD3F7"/><circle class="gl-b b1" cx="13" cy="34" r="1.6" fill="#fff" opacity=".8"/><circle class="gl-b b2" cx="21" cy="30" r="1.2" fill="#fff" opacity=".8"/></g></g>`}
+  <path d="M5 4 H29 L26.5 38 Q26 41 23 41 H11 Q8 41 7.5 38Z" fill="none" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 9 L10.6 33" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></svg>`;
+const glassSVG = (st) => { const g = GLASS(st), id = (g.match(/id="(gc[^"]+)"/) || [])[1]; return id ? g.replace('__ID__', id) : g; };
 function buildFood(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set food'; wrap.style.setProperty('--k', k);
-  const list = foodDay(), t = foodTotals(list), goal = kcalGoal(), pct = Math.min(1, t.kcal / goal), R0 = 42, C = 2 * Math.PI * R0;
-  const mac = (n, v, max, col) => `<div><span>${n}</span><i><u style="width:${Math.min(100, v / max * 100)}%;background:${col}"></u></i><small>${Math.round(v)} / ${max} g</small></div>`;
-  const paid = (wallet.foodPaid?.d === today() ? wallet.foodPaid.n : 0), fv = Math.min(5, Math.floor(t.fv));
-  wrap.innerHTML = `<h1>food</h1><p class="fd-earn">log a meal: +${FOOD_COINS} coins (${Math.max(0, FOOD_MEALS - paid)} left today) · eat 5 fruit + veg: +${FV_COINS}</p>
-    <div class="fd-card"><div class="fd-top"><div><div class="fd-lbl">calories eaten <button type="button" class="fd-goal">goal ${goal}</button></div><div class="fd-big">${t.kcal.toLocaleString('en-US')} <small>/ ${goal}</small></div></div>
+  const list = foodDay(), t = foodTotals(list), goal = kcalGoal(), pct = Math.min(1, t.kcal / goal), R0 = 42, C = 2 * Math.PI * R0, left = Math.max(0, goal - t.kcal);
+  const mac = (n, v, max, col) => `<div><span>${n}</span><i><u style="width:${Math.min(100, v / max * 100)}%;background:${col}"></u></i><small>${Math.round(v)}<em> / ${max} g</em></small></div>`;
+  const fv = Math.min(5, Math.floor(t.fv)), wn = waterDay(), wg = waterGoal(), fresh = window.waterJust; window.waterJust = null;
+  wrap.innerHTML = `<h1>food</h1>
+    <div class="fd-card fd-main"><div class="fd-top"><div><div class="fd-lbl">calories today</div><div class="fd-big">${t.kcal.toLocaleString('en-US')}</div>
+        <button type="button" class="fd-goal">${t.kcal > goal ? 'over your goal' : `${left.toLocaleString('en-US')} left`} · goal ${goal.toLocaleString('en-US')} ›</button></div>
       <div class="fd-ring" role="button" aria-label="log what you ate"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R0}" fill="none" stroke="#EEF0EA" stroke-width="9"/><circle cx="50" cy="50" r="${R0}" fill="none" stroke="${t.kcal > goal ? '#F5A04A' : '#7BCB5A'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg><b><svg viewBox="0 0 26 26"><path d="M13 4 V22 M4 13 H22" stroke="#1C2024" stroke-width="3.4" stroke-linecap="round"/></svg></b></div></div>
-      <div class="fd-mac">${mac('carbs', t.c, Math.round(goal * .5 / 4), '#F5C443')}${mac('fats', t.f, Math.round(goal * .3 / 9), '#FF9AB0')}${mac('proteins', t.p, Math.round(goal * .2 / 4), '#7FB7D6')}</div>
-      <div class="fd-fv">fruit + veg today<div class="dots">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < fv ? 'on' : ''}"></i>`).join('')}</div></div></div>
-    <div class="fd-card fd-water" style="margin-top:calc(14px * var(--k))"><div class="fd-top"><div><div class="fd-lbl">water</div><div class="fd-big" style="font-size:calc(30px * var(--k))">${waterDay()} <small>/ ${waterGoal()} glasses</small></div></div><button type="button" class="fd-wadd" aria-label="add a glass of water">+ glass</button></div>
-      <div class="fd-glasses">${Array.from({ length: waterGoal() }, (_, i) => `<i class="${i < waterDay() ? 'on' : ''}"></i>`).join('')}</div><p class="fd-tipline">+${WATER_COINS} coins when you hit your goal</p></div>
+      <div class="fd-mac">${mac('carbs', t.c, Math.round(goal * .5 / 4), '#F5C443')}${mac('fats', t.f, Math.round(goal * .3 / 9), '#FF9AB0')}${mac('protein', t.p, Math.round(goal * .2 / 4), '#7FB7D6')}</div></div>
+    <div class="fd-duo">
+      <div class="fd-card fd-mini"><div class="fd-lbl">fruit + veg</div><div class="fd-mid">${fv}<small> / 5</small></div><div class="dots">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < fv ? 'on' : ''}"></i>`).join('')}</div></div>
+      <div class="fd-card fd-mini fd-water"><div class="fd-lbl">water</div><div class="fd-mid">${wn}<small> / ${wg}</small></div><button type="button" class="fd-wadd" aria-label="add a glass of water">+ glass</button></div></div>
+    <div class="fd-glasses">${Array.from({ length: wg }, (_, i) => glassSVG(i < wn ? (fresh && i === wn - 1 ? 'fill' : 'full') : 'empty')).join('')}</div>
     ${foodTip(t) ? `<div class="fd-tip"><img src="img/ob/head-sm.webp" alt=""><span><b>capi's tip</b>${esc(foodTip(t))}</span></div>` : ''}
-    <div class="fd-card" style="margin-top:calc(14px * var(--k))">${list.length ? MEALS.filter((m) => list.some((x) => x.meal === m)).map((m) => { const ms = list.filter((x) => x.meal === m), kc = ms.reduce((a, x) => a + x.items.reduce((b, it) => b + (it.kcal || 0), 0), 0);
+    <div class="fd-card fd-list">${list.length ? MEALS.filter((m) => list.some((x) => x.meal === m)).map((m) => { const ms = list.filter((x) => x.meal === m), kc = ms.reduce((a2, x) => a2 + x.items.reduce((b2, it) => b2 + (it.kcal || 0), 0), 0);
         return `<div class="fd-meal"><h3>${m}<small>${kc} kcal</small></h3>${ms.flatMap((x) => x.items.map((it, j) => `<div class="fd-row"><span class="cat" style="background:${CAT_COL[it.cat] || '#E9B26E'}"></span><div><b>${esc(it.name)}</b><small>${esc(it.amount || '')}</small></div><em>${it.kcal}</em><button type="button" data-del="${list.indexOf(x)}:${j}" aria-label="remove ${esc(it.name)}">×</button></div>`)).join('')}</div>`; }).join('')
-      : `<div class="fd-empty"><img src="img/capi/cheer.webp" alt="">nothing logged today. tap + and tell capi what you ate!</div>`}</div>`;
+      : `<div class="fd-empty"><img src="img/capi/cheer.webp" alt=""><b>nothing logged yet</b><span>tap + and tell capi what you ate</span></div>`}</div>
+    <p class="fd-earn">earn: meal +${FOOD_COINS} (3 a day) · 5 fruit + veg +${FV_COINS} · water goal +${WATER_COINS}</p>`;
   wrap.querySelector('.fd-ring').onclick = foodAdd;
-  wrap.querySelector('.fd-wadd').onclick = () => { const n = waterDay() + 1; wallet.water = { d: today(), n }; logIt('water', 1); sfx('tap');
+  wrap.querySelector('.fd-wadd').onclick = () => { const n = waterDay() + 1; wallet.water = { d: today(), n }; logIt('water', 1); sfx('tap'); window.waterJust = true;
     if (n === waterGoal() && wallet.waterPaid !== today()) { wallet.waterPaid = today(); foodPay(WATER_COINS, 'water goal done!'); } saveWallet(); render(0); };
   wrap.querySelector('.fd-goal').onclick = () => { const bg = document.createElement('div'); bg.className = 'modal-bg';
-    bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="calorie goal"><h2>daily calorie goal</h2><p class="how">kids 7-12 need about 1,600-2,200. teens about 2,000-2,800.</p><div class="chips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[1400, 1600, 1800, 2000, 2200, 2500, 2800].map((v) => `<button type="button" class="chip${v === goal ? ' on' : ''}" data-v="${v}">${v}</button>`).join('')}</div><button class="mbtn go" type="button" style="margin-top:10px">done</button></div>`;
-    bg.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { wallet.settings.kcal = +b.dataset.v; saveWallet(); bg.remove(); render(0); }); bg.querySelector('.go').onclick = () => bg.remove(); phone.appendChild(bg); };
-  wrap.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { const [i, j] = b.dataset.del.split(':').map(Number); list[i].items.splice(j, 1); if (!list[i].items.length) list.splice(i, 1); saveWallet(); render(0); });
+    bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="calorie goal"><h2>daily calorie goal</h2><p class="how">kids 7-12 need about 1,600-2,200. teens about 2,000-2,800.</p><div class="chips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[1400, 1600, 1800, 2000, 2200, 2500, 2800, 3200].map((v) => `<button type="button" class="chip${v === goal ? ' on' : ''}" data-v="${v}">${v}</button>`).join('')}</div><button class="mbtn go" type="button" style="margin-top:10px">done</button></div>`;
+    bg.querySelectorAll('[data-v]').forEach((b2) => b2.onclick = () => { wallet.settings.kcal = +b2.dataset.v; saveWallet(); bg.remove(); render(0); }); bg.querySelector('.go').onclick = () => bg.remove(); phone.appendChild(bg); };
+  wrap.querySelectorAll('[data-del]').forEach((b2) => b2.onclick = () => { const [i, j] = b2.dataset.del.split(':').map(Number); list[i].items.splice(j, 1); if (!list[i].items.length) list.splice(i, 1); saveWallet(); render(0); });
   screen.appendChild(wrap);
 }
 function foodAdd() {
@@ -6205,7 +6252,7 @@ function liveTabbar(h) {
   const bar = document.createElement('nav'); bar.className = 'tabbar live-tabs pill'; bar.setAttribute('aria-label', 'tabs');
   bar.style.height = h * k + 'px'; bar.style.setProperty('--k', k);
   const cur = currentTab();
-  bar.innerHTML = '<div class="lt-pill">' + TAB_DEF.map(([to, icon, label]) => `<button type="button" class="tb${cur === to ? ' on' : ''}" data-to="${to}" aria-label="${label}" aria-current="${cur === to ? 'page' : 'false'}"><span class="tb-ic">${TAB_SVG[icon] ? `<svg viewBox="0 0 28 28" aria-hidden="true">${TAB_SVG[icon]}</svg>` : `<img src="${icon === 'play' ? TAB_PLAY : `img/tab_${icon}.webp`}" alt="">`}</span><span class="tb-l">${label}</span></button>`).join('')
+  bar.innerHTML = '<div class="lt-pill">' + TAB_DEF.map(([to, icon, label]) => `<button type="button" class="tb${cur === to ? ' on' : ''}" data-to="${to}" aria-label="${label}" aria-current="${cur === to ? 'page' : 'false'}"><span class="tb-ic"><img src="${icon === 'play' ? TAB_PLAY : `img/tab_${icon}.webp`}" alt=""></span><span class="tb-l">${label}</span></button>`).join('')
     + '</div>';
   bar.querySelectorAll('.tb').forEach((b) => b.onclick = () => { sfx('tab'); if (stack.at(-1) === b.dataset.to) return; window.navTab = true;
     if (b.dataset.to === HOME) { stack = [HOME]; render(-1); } else { stack = [HOME, b.dataset.to]; render(1); } });
@@ -8723,7 +8770,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231144740';
+window.BUILD = '20261231171927';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
