@@ -1036,7 +1036,7 @@
   /* ticked list */
   /* 2026-12-31 tab bar like BitePal's (user's screenshot), in health scroll colours: a soft floating pill of plain icons,
      the open tab in a white circle, and a round + (log food) beside it */
-  .live-tabs.pill { display: flex; align-items: center; justify-content: space-between; gap: calc(10px * var(--k)); background: none; border: 0; padding: 0 calc(16px * var(--k)) calc(12px * var(--k)); pointer-events: none; }
+  .live-tabs.pill { display: flex; align-items: center; justify-content: center; gap: calc(10px * var(--k)); background: none; border: 0; padding: 0 calc(16px * var(--k)) calc(12px * var(--k)); pointer-events: none; }
   .live-tabs.pill .lt-pill { pointer-events: auto; display: flex; gap: calc(2px * var(--k)); padding: calc(5px * var(--k)); background: rgba(253, 242, 222, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(28, 32, 36, .14); border-radius: 999px; box-shadow: 0 calc(6px * var(--k)) calc(20px * var(--k)) rgba(20, 40, 20, .18); }
   .live-tabs.pill .tb { width: auto; }
   .live-tabs.pill .tb-ic { width: calc(58px * var(--k)); height: calc(58px * var(--k)); border-radius: 50%; border: 0; }
@@ -1966,7 +1966,7 @@ const S = {
     tabbar: { img: 'hometab', h: 97 }, taps: [[10, 512, 290, 62, 'scrollDown'], [10, 378, 290, 44, 'streak']] },
   settings: { ui: 'settings', tabbar: true },
   // first-time setup after sign-up (Claude's draft, researched from Duolingo / Finch / BitePal / Opal)
-  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
+  ...Object.fromEntries(['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'].map((id) => [id, { ui: 'ob' }])),
   p23: { btns: [[16, 124, 290, 64, 'Side quests', 'p31'], [16, 202, 290, 66, 'Exercise', 'p19'], [16, 282, 290, 64, 'Read', 'readset'], [16, 360, 290, 64, 'Walk', 'walk'], [16, 438, 290, 64, 'Phone down', 'downset'], [16, 516, 290, 64, 'Report a bug', 'bugrep']], taps: [...TABS(604)] },   // drawn tab bar starts at 603: clip just above it (no cream line)
   // walking: allow Apple Fitness -> steps -> 10 coins
   p39: { taps: [[49, 425, 111, 58, 'allowFitness'], [160, 425, 116, 58, 'declineFitness']] },
@@ -3375,7 +3375,7 @@ function buildSettings(screen) {
   screen.appendChild(wrap);
 }
 // ---- onboarding: first-time setup after sign-up ----
-const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
+const OB = ['ob-who', 'ob-hi', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-reveal', 'ob-after', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active', 'ob-kcal', 'ob-plan', 'ob-how', 'ob-screentime', 'ob-camera', 'ob-notify', 'ob-commit', 'ob-gift'];
 // share of your waking day (16 waking hours) as a friendly fraction: the NEAREST one, said honestly ("almost" / "over")
 function yearShare(h) {
   const r = h / 16, F = [[10, 'tenth'], [8, 'eighth'], [6, 'sixth'], [5, 'fifth'], [4, 'quarter'], [3, 'third'], [2, 'half']];
@@ -3385,12 +3385,36 @@ function yearShare(h) {
 const HOURS = [['under 2 hours', 1.5], ['2 to 4 hours', 3], ['4 to 6 hours', 5], ['6+ hours', 7]];
 const WHEEL = Array.from({ length: 24 }, (_, i) => (i + 1) * 15);          // 15 mins ... 6 hrs, every 15 mins
 const fmtMins = (m) => { const h = Math.floor(m / 60), r = m % 60, mm = (n) => `${n} min${n === 1 ? '' : 's'}`; return h ? `${h} hr${h > 1 ? 's' : ''}${r ? ` ${mm(r)}` : ''}` : mm(m); };
+// ---- food in onboarding (2026-12-31): daily calories from the Estimated Energy Requirement equations (National Academies
+// 2023, the ones the US + Canadian dietary guidelines use), with growth energy for kids. Same maths as Plate Pug.
+const EER = { boy: [[-447.51, 3.68, 13.01, 13.15], [19.12, 3.68, 8.62, 20.28], [-388.19, 3.68, 12.66, 20.46], [-671.75, 3.68, 15.38, 23.25]],
+  girl: [[55.59, -22.25, 8.43, 17.07], [-297.54, -22.25, 12.77, 14.73], [-189.55, -22.25, 11.74, 18.34], [-709.59, -22.25, 18.22, 14.25]],
+  man: [[753.07, -10.83, 6.50, 14.10], [581.47, -10.83, 8.30, 14.94], [1004.82, -10.83, 6.52, 15.91], [-517.88, -10.83, 15.61, 19.11]],
+  woman: [[584.90, -7.01, 5.72, 11.71], [575.77, -7.01, 6.60, 12.14], [710.25, -7.01, 6.54, 12.34], [511.83, -7.01, 9.07, 12.56]] };
+const GROW = (male, age) => age >= 19 ? 0 : age < 9 ? 15 : age < 14 ? (male ? 25 : 30) : 20;
+const TYPICAL = { male: { 6: [116, 21], 7: [122, 23], 8: [128, 25.6], 9: [133, 28.6], 10: [138, 32], 11: [143, 35.6], 12: [149, 40], 13: [156, 45], 14: [164, 50.8], 15: [170, 56], 16: [173, 60.8], 17: [175, 64.6], 18: [176, 67], 19: [176, 72] },
+  female: { 6: [115, 20.5], 7: [121, 22.5], 8: [127, 25.6], 9: [133, 28.5], 10: [138, 32.5], 11: [144, 37], 12: [151, 41.5], 13: [157, 45.8], 14: [160, 49.4], 15: [162, 52], 16: [162, 53.5], 17: [163, 54.4], 18: [163, 56], 19: [162, 62] } };
+const ACTIVE = [['mostly sitting', 'school or desk, not much sport', 0], ['a bit active', 'walking or playing 30-60 min a day', 1], ['active', '1-2 hours of sport or play a day', 2], ['very active', 'hard training most days', 3]];
+const typical = (sex, age) => { const a = Math.min(19, Math.max(6, age || 13)), m = TYPICAL.male[a], f = TYPICAL.female[a]; return sex === 'boy' ? m : sex === 'girl' ? f : [(m[0] + f[0]) / 2, (m[1] + f[1]) / 2]; };
+function kcalFor(sex, age, cm, kg, act) {
+  const one = (male) => { const grp = age < 19 ? (male ? 'boy' : 'girl') : male ? 'man' : 'woman', [c, a, h, w] = EER[grp][act ?? 1]; return c + a * age + h * cm + w * kg + GROW(male, age); };
+  const v = sex === 'boy' ? one(true) : sex === 'girl' ? one(false) : (one(true) + one(false)) / 2;
+  return Math.round(Math.min(4000, Math.max(1200, v)) / 50) * 50;
+}
+const isImpOb = () => (ob.units || wallet.settings?.units) === 'imperial';
+const ftIn = (inch) => `${Math.floor(inch / 12)} ft ${inch % 12} in`;
 const AGES = Array.from({ length: 75 }, (_, i) => i + 6);                    // 6 ... 80
 const WHEELS = {
   'ob-goal': { values: () => WHEEL.filter((m) => m < (ob.hours ?? 7) * 60), key: 'daily', def: 60, fmt: fmtMins, label: 'daily scroll time',
     note: (v) => `<span><b>${fmtMins(v)}</b> a day</span><span class="tag ${vibe(v)}">${vibe(v)}</span>` },
   'ob-limit': { values: [...Array.from({ length: 20 }, (_, i) => (i + 1) * 50), 0], key: 'limit', def: 0, fmt: (v) => v ? `${v} coins` : 'no limit', label: 'daily coin limit',
     note: (v) => v ? `<span><b>${v} coins</b> a day</span><span class="tag chill">≈ ${fmtMins(Math.max(1, Math.round(v / 5)))}</span>` : '<span><b>no limit</b> on coins</span>' },
+  'ob-height': { values: () => isImpOb() ? Array.from({ length: 46 }, (_, i) => i + 38) : Array.from({ length: 111 }, (_, i) => i + 100), key: 'height',
+    get def() { const cm = Math.round(typical(ob.sex, ob.age)[0]); return isImpOb() ? Math.round(cm / 2.54) : cm; }, fmt: (v) => isImpOb() ? ftIn(v) : `${v} cm`, label: 'your height',
+    note: () => '<span>not sure? the one we picked is typical for your age</span>' },
+  'ob-weight': { values: () => isImpOb() ? Array.from({ length: 131 }, (_, i) => 40 + i * 2) : Array.from({ length: 131 }, (_, i) => i + 20), key: 'weight',
+    get def() { const kg = Math.round(typical(ob.sex, ob.age)[1]); return isImpOb() ? Math.round(kg * 2.2046 / 2) * 2 : kg; }, fmt: (v) => isImpOb() ? `${v} lb` : `${v} kg`, label: 'your weight',
+    note: () => '<span>only used for your calories. it stays on your phone</span>' },
   'ob-age': { values: AGES, key: 'age', def: 13, fmt: (v) => `${v}`, label: 'your age', note: (v) => `<span><b>${v}</b> years old</span>` },
 };
 const wheelVals = (w) => typeof w.values === 'function' ? w.values() : w.values;
@@ -3667,7 +3691,7 @@ function buildOnboard(screen, id) {
     appsTxt = (ob.apps.length ? ob.apps : ['tiktok', 'instagram']).slice(0, 2).map((a) => a === 'other' ? ob.other.trim().toLowerCase().replace(/</g, '&lt;') || 'your other app' : a).join(' and ');
   const forKid = ob.who === 'parent';
   const opt = (on, data, html) => `<button type="button" class="ob-btn${on ? ' on' : ''}" ${data}><span>${html}</span><i class="ob-tick"></i></button>`;
-  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-quiet', 'ob-units'];   // capi asks in a chat bubble (BitePal / Duolingo style)
+  const CHAT = ['ob-who', 'ob-hours', 'ob-apps', 'ob-feel', 'ob-age', 'ob-goal', 'ob-train', 'ob-quiet', 'ob-units', 'ob-food', 'ob-sex', 'ob-height', 'ob-weight', 'ob-active'];   // capi asks in a chat bubble (BitePal / Duolingo style)
   const REACT = {   // capi answers what you picked
     'ob-who': { kid: 'yay, a new friend! 🎉', adult: "nice! let's win back your time", parent: 'aww, a helper! your kid is lucky', kidwith: 'teamwork! 🤝' }[ob.who],
     'ob-hours': { 1.5: 'not bad at all! 👍', 3: "that's pretty normal. let's still win some back", 5: "oof, that's a lot 😬 we've got this", 7: "woah! okay, let's fix that together" }[ob.hours],
@@ -3689,6 +3713,20 @@ function buildOnboard(screen, id) {
     'ob-quiet': ['', 'When should Capi stay quiet?', forKid ? 'no reminders at school or while your kid sleeps' : 'no reminders at school or while you sleep', '<div class="qt-host"></div>', 'continue'],
     // 2026-12-26 doc: units are picked in onboarding too (still changeable in settings)
     'ob-units': ['', 'Miles or kilometres?', 'for your walks and steps. you can change it later in settings', `<div class="ob-list">${[['metric · km, kg', 'metric'], ['imperial · miles, lb', 'imperial']].map(([t, u]) => opt((ob.units || 'metric') === u, `data-unit="${u}"`, t)).join('')}</div>`, 'continue'],
+    'ob-food': ['', forKid ? 'Should Capi help your kid eat healthy too?' : 'Want Capi to help you eat healthy too?', 'log meals in the food tab and earn coins for fruit, veg and real meals',
+      `<div class="ob-list">${[['yes please', 'yes'], ['not now', 'no']].map(([t, v]) => opt(ob.food === v, `data-food="${v}"`, t)).join('')}</div>`, 'continue', !ob.food],
+    'ob-sex': ['', forKid ? 'Is your kid a boy or a girl?' : 'Are you a boy or a girl?', 'bodies grow differently, so it changes how much food you need',
+      `<div class="ob-list">${[['boy', 'boy'], ['girl', 'girl'], ['rather not say', 'any']].map(([t, v]) => opt(ob.sex === v, `data-sex="${v}"`, t)).join('')}</div>`, 'continue', !ob.sex],
+    'ob-height': ['', forKid ? 'How tall is your kid?' : 'How tall are you?', 'drag the wheel', wheelHTML('ob-height'), 'continue'],
+    'ob-weight': ['', forKid ? 'How much does your kid weigh?' : 'How much do you weigh?', 'drag the wheel', wheelHTML('ob-weight'), 'continue'],
+    'ob-active': ['', forKid ? 'How active is your kid?' : 'How active are you?', 'on a normal day, not counting health scroll',
+      `<div class="ob-list">${ACTIVE.map(([t, d, v]) => opt(ob.act === v, `data-act="${v}"`, `<b>${t}</b><small style="display:block;opacity:.7;font-weight:500">${d}</small>`)).join('')}</div>`, 'continue', ob.act == null],
+    'ob-kcal': (() => { const cm = isImpOb() ? (ob.height || 60) * 2.54 : ob.height || 150, kg = isImpOb() ? (ob.weight || 90) / 2.2046 : ob.weight || 40, kc = kcalFor(ob.sex, ob.age ?? 13, cm, kg, ob.act ?? 1);
+      window.obKcal = kc; const g = (pct, per) => Math.round(kc * pct / per);
+      return [lotHTML('goal', 130), forKid ? "Your kid's daily food" : 'Your daily food', '', `<div class="ob-list"><div class="ob-card"><span>about</span><b>${kc.toLocaleString('en-US')} calories</b><span>a day, to grow strong and have energy</span></div>
+        <div class="ob-card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"><span><b style="font-size:1.25em">${g(.5, 4)} g</b><br>carbs</span><span><b style="font-size:1.25em">${g(.3, 9)} g</b><br>fats</span><span><b style="font-size:1.25em">${g(.2, 4)} g</b><br>proteins</span></div>
+        <div class="ob-card"><span>plus <b style="display:inline;font-size:1em">5 fruit + veg</b> and lots of water every day</span></div>
+        <p class="ob-p" style="font-size:.8em;opacity:.8">from the energy formula the US + Canadian dietary guidelines use (National Academies, 2023), for ${forKid ? 'their' : 'your'} age, size and activity. it's a guide, not a diet: never skip meals. change it any time in the food tab.</p></div>`, 'sounds good']; })(),
     'ob-plan': ['', 'Building your plan', '', '<div class="plan-host"></div>', 'continue', true],
     'ob-hours': [lotHTML('clock', 150), forKid ? 'How long is your kid on their phone each day?' : 'How long are you on your phone each day?', '', `<div class="ob-list">${HOURS.map(([t, h]) => opt(ob.hours === h, `data-h="${h}"`, t)).join('')}</div>`, 'continue', ob.hours == null],
     'ob-apps': [lotHTML('apps', 150), forKid ? "Which apps eat your kid's time?" : 'Which apps eat your time?', 'capi locks these when your time runs out', `<div class="ob-grid">${APPS.map((a) => opt(ob.apps.includes(a), `data-app="${a}"`, a)).join('')}${opt(ob.apps.includes('other'), 'data-app="other"', 'other')}
@@ -3697,7 +3735,7 @@ function buildOnboard(screen, id) {
     'ob-reveal': [lotHTML('hourglass', 190), "Here's the truth", '', `<div class="ob-list">
         <div class="ob-card"><span>${forKid ? 'your kid spends' : 'you spend'}</span><b>${yearHrs} hours</b><span>every year on ${forKid ? 'their' : 'your'} phone</span></div>
         <div class="ob-card"><span>${forKid ? 'if this keeps up' : 'if you keep this up'}, that's about</span><b>${lifeTxt}</b><span>of ${forKid ? 'their' : 'your'} life on ${forKid ? 'their' : 'your'} phone. ${share.almost ? 'almost ' : share.over ? 'over ' : ''}${share.frac === '1/2' ? 'half' : 'a ' + share.word} of ${forKid ? 'their' : 'your'} time awake!</span></div></div>`, "let's fix it"],
-    'ob-how': ['', 'How it works', 'do a workout, read or a side quest to earn coins. spend them on scroll time in the market.', lotHTML('how', 350), 'got it'],
+    'ob-how': ['', 'How it works', 'do a workout, read, eat healthy or do a side quest to earn coins. spend them on scroll time in the market.', lotHTML('how', 350), 'got it'],
     'ob-after': ['', 'With Health Scroll', forKid ? 'their phone time each day' : 'your phone time each day', `<div class="ob-list"><div class="ob-card ob-cmp">
         <div class="cmp-row"><span>now</span><div class="cmp-bar"><i class="bad" style="--w:100%"></i></div><b>${hrs >= 7 ? '7+' : hrs} hrs</b></div>
         <div class="cmp-row"><span>with capi</span><div class="cmp-bar"><i class="good" style="--w:${barPct}%"></i></div><b>${fmtMins(ob.daily ?? 60)}</b></div></div>
@@ -3789,7 +3827,7 @@ function buildOnboard(screen, id) {
       wrap.querySelector('.ob-title').textContent = 'Your plan is ready!'; window.obPlanDone = true;
       const qt = [q.school && `school ${quietTxt(q, 'school')}`, q.night && `night ${quietTxt(q, 'night')}`].filter(Boolean).join(' · ') || 'none';
       const ex = trainEx(ob.train).slice(0, 3);
-      host.innerHTML = `<div class="plan-ready">${[...(ex.length ? [['ic/ic-dumbbell', 'your workouts', ex.join(' · ')]] : []), ['ic/ic-hourglass', 'scroll time a day', fmtMins(ob.daily ?? 60)], ['ic/ic-phone', 'capi locks', appsTxt], ['ic/ic-clock', 'quiet times', qt], ['ic/ic-flame', 'first goal', 'start a 1 day streak']]
+      host.innerHTML = `<div class="plan-ready">${[...(ex.length ? [['ic/ic-dumbbell', 'your workouts', ex.join(' · ')]] : []), ['ic/ic-hourglass', 'scroll time a day', fmtMins(ob.daily ?? 60)], ...(ob.food === 'yes' && window.obKcal ? [['ic/ic-jar', 'food a day', `${window.obKcal.toLocaleString('en-US')} calories · 5 fruit + veg`]] : []), ['ic/ic-phone', 'capi locks', appsTxt], ['ic/ic-clock', 'quiet times', qt], ['ic/ic-flame', 'first goal', 'start a 1 day streak']]
         .map(([ic, a, b], j) => `<div class="plan-item" style="--d:${j * .12}s"><img src="img/${ic}.webp" alt=""><span><small>${a}</small><b>${b}</b></span></div>`).join('')}</div>`;
       goBtn.disabled = false; };
     if (window.obPlanDone) showPlan();
@@ -3823,6 +3861,9 @@ function buildOnboard(screen, id) {
   wrap.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { ob.hours = +b.dataset.h; render(0); });
   wrap.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { ob.who = b.dataset.who; render(0); });
   wrap.querySelectorAll('[data-unit]').forEach((b) => b.onclick = () => { ob.units = b.dataset.unit; render(0); });
+  wrap.querySelectorAll('[data-food]').forEach((b) => b.onclick = () => { ob.food = b.dataset.food; render(0); });
+  wrap.querySelectorAll('[data-sex]').forEach((b) => b.onclick = () => { ob.sex = b.dataset.sex; ob.height = ob.weight = null; render(0); });
+  wrap.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => { ob.act = +b.dataset.act; render(0); });
   wrap.querySelectorAll('[data-tr]').forEach((b) => b.onclick = () => { const g = b.dataset.tr; ob.train = ob.train.includes(g) ? ob.train.filter((x) => x !== g) : [...ob.train, g]; render(0); });
   wrap.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => { const a = b.dataset.app; ob.apps = ob.apps.includes(a) ? ob.apps.filter((x) => x !== a) : [...ob.apps, a]; render(0); });
   const wh = wrap.querySelector('.ob-wheel:not(.mw)');
@@ -3863,6 +3904,9 @@ function buildOnboard(screen, id) {
     if (id === 'ob-goal') wallet.settings.daily = ob.daily;
     if (id === 'ob-units') wallet.settings.units = ob.units || 'metric';
     if (id === 'ob-train') wallet.settings.train = ob.train;
+    if (id === 'ob-units' && (ob.height != null || ob.weight != null)) { ob.height = ob.weight = null; }   // re-picked units: the wheels start again in the new units
+    if (id === 'ob-food') { wallet.settings.food = ob.food === 'yes'; if (ob.food !== 'yes') { saveWallet(); go('ob-plan'); return; } }
+    if (id === 'ob-kcal') { wallet.settings.kcal = window.obKcal || 1800; wallet.settings.body = { sex: ob.sex, age: ob.age, height: ob.height, weight: ob.weight, units: isImpOb() ? 'imperial' : 'metric', act: ob.act }; }
     if (id === 'ob-limit') wallet.settings.coinLimit = ob.limit;
     saveWallet();
     if (id === 'ob-screentime' && stHas()) { stSetup().then(next); return; }
@@ -6124,8 +6168,7 @@ function liveTabbar(h) {
   bar.style.height = h * k + 'px'; bar.style.setProperty('--k', k);
   const cur = currentTab();
   bar.innerHTML = '<div class="lt-pill">' + TAB_DEF.map(([to, icon, label]) => `<button type="button" class="tb${cur === to ? ' on' : ''}" data-to="${to}" aria-label="${label}" aria-current="${cur === to ? 'page' : 'false'}"><span class="tb-ic">${TAB_SVG[icon] ? `<svg viewBox="0 0 28 28" aria-hidden="true">${TAB_SVG[icon]}</svg>` : `<img src="${icon === 'play' ? TAB_PLAY : `img/tab_${icon}.webp`}" alt="">`}</span><span class="tb-l">${label}</span></button>`).join('')
-    + '</div><button type="button" class="lt-plus" aria-label="log what you ate"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4 V22 M4 13 H22" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>';
-  bar.querySelector('.lt-plus').onclick = () => { sfx('tab'); if (stack.at(-1) !== 'food') { window.navTab = true; stack = [HOME, 'food']; render(1); } setTimeout(foodAdd, 120); };
+    + '</div>';
   bar.querySelectorAll('.tb').forEach((b) => b.onclick = () => { sfx('tab'); if (stack.at(-1) === b.dataset.to) return; window.navTab = true;
     if (b.dataset.to === HOME) { stack = [HOME]; render(-1); } else { stack = [HOME, b.dataset.to]; render(1); } });
   return bar;
@@ -8640,7 +8683,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231143242';
+window.BUILD = '20261231144352';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
