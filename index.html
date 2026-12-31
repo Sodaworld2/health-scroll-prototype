@@ -23,6 +23,9 @@
   .screen { position: absolute; inset: 0; }
   .screen img { display: block; width: 100%; pointer-events: none; -webkit-user-drag: none; }
   .scroll:focus { outline: none; }
+  /* 2026-12-31 (visual test): small buttons get a bigger invisible tap area, same look */
+  .nudge, .sk-go, .fd-goal { position: relative; }
+  .nudge::after, .sk-go::after, .fd-goal::after { content: ''; position: absolute; inset: calc(-10px * var(--k)) calc(-6px * var(--k)); }
   .scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .scroll::-webkit-scrollbar { display: none; }
   .content { position: relative; }
@@ -8799,7 +8802,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231192326';
+window.BUILD = '20261231231232';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
