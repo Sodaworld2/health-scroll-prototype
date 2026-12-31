@@ -1034,6 +1034,39 @@
   .tut-prize img { width: calc(30px * var(--k)); }
   .tut-end .mbtn { width: 100%; }
   /* ticked list */
+  /* 2026-12-31 tab bar like BitePal's (user's screenshot), in health scroll colours: a soft floating pill of plain icons,
+     the open tab in a white circle, and a round + (log food) beside it */
+  .live-tabs.pill { display: flex; align-items: center; justify-content: space-between; gap: calc(10px * var(--k)); background: none; border: 0; padding: 0 calc(16px * var(--k)) calc(12px * var(--k)); pointer-events: none; }
+  .live-tabs.pill .lt-pill { pointer-events: auto; display: flex; gap: calc(2px * var(--k)); padding: calc(5px * var(--k)); background: rgba(253, 242, 222, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(28, 32, 36, .14); border-radius: 999px; box-shadow: 0 calc(6px * var(--k)) calc(20px * var(--k)) rgba(20, 40, 20, .18); }
+  .live-tabs.pill .tb { width: auto; }
+  .live-tabs.pill .tb-ic { width: calc(58px * var(--k)); height: calc(58px * var(--k)); border-radius: 50%; border: 0; }
+  .live-tabs.pill .tb-ic svg { width: calc(28px * var(--k)); height: calc(28px * var(--k)); opacity: .5; transition: opacity .2s, transform .25s; }
+  .live-tabs.pill .tb.on .tb-ic { background: #fff; border: 0; box-shadow: 0 calc(2px * var(--k)) calc(10px * var(--k)) rgba(20, 40, 20, .16); transform: none; }
+  .live-tabs.pill .tb.on .tb-ic svg { opacity: 1; transform: scale(1.06); }
+  .live-tabs.pill .tb-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .live-tabs.pill .lt-plus { all: unset; pointer-events: auto; cursor: pointer; display: grid; place-items: center; width: calc(64px * var(--k)); height: calc(64px * var(--k)); border-radius: 50%; background: #2E6B2F; box-shadow: 0 calc(6px * var(--k)) calc(18px * var(--k)) rgba(20, 60, 20, .35); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+  .live-tabs.pill .lt-plus:active { transform: scale(.93); } .live-tabs.pill .lt-plus svg { width: calc(26px * var(--k)); height: calc(26px * var(--k)); }
+  .food { --g: #2E6B2F; } .food h1 { margin-bottom: calc(4px * var(--k)); }
+  .fd-card { background: #fff; border: 1.5px solid #1C2024; border-radius: calc(26px * var(--k)); box-shadow: 0 calc(4px * var(--k)) 0 #236225; padding: calc(16px * var(--k)) calc(18px * var(--k)); color: #1C2024; }
+  .fd-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .fd-lbl { font: 600 calc(15px * var(--k)) Fredoka, sans-serif; color: #8A8F86; display: flex; align-items: center; gap: 6px; } .fd-lbl button { all: unset; cursor: pointer; font-size: .85em; color: #2E6B2F; text-decoration: underline; }
+  .fd-big { font: 700 calc(52px * var(--k))/1 Fredoka, sans-serif; margin-top: calc(4px * var(--k)); } .fd-big small { font: 600 calc(15px * var(--k)) Fredoka, sans-serif; color: #8A8F86; }
+  .fd-ring { position: relative; width: calc(96px * var(--k)); height: calc(96px * var(--k)); flex: none; cursor: pointer; } .fd-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .fd-ring b { position: absolute; inset: 0; display: grid; place-items: center; } .fd-ring b svg { width: 38%; height: 38%; transform: none; }
+  .fd-mac { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(14px * var(--k)); margin-top: calc(16px * var(--k)); }
+  .fd-mac span { font: 600 calc(14px * var(--k)) Fredoka, sans-serif; color: #8A8F86; } .fd-mac i { display: block; height: calc(8px * var(--k)); border-radius: 99px; background: #EEF0EA; overflow: hidden; margin: 6px 0 4px; } .fd-mac i u { display: block; height: 100%; border-radius: 99px; }
+  .fd-mac small { font: 600 calc(12.5px * var(--k)) Fredoka, sans-serif; color: #1C2024; }
+  .fd-fv { display: flex; align-items: center; gap: 10px; margin-top: calc(14px * var(--k)); padding-top: calc(12px * var(--k)); border-top: 1px solid #EEF0EA; font: 600 calc(14px * var(--k)) Fredoka, sans-serif; }
+  .fd-fv .dots { display: flex; gap: 5px; margin-left: auto; } .fd-fv .dots i { width: calc(14px * var(--k)); height: calc(14px * var(--k)); border-radius: 50%; border: 1.5px solid #2E6B2F; } .fd-fv .dots i.on { background: #7BCB5A; }
+  .fd-meal { margin-top: calc(12px * var(--k)); } .fd-meal h3 { margin: 0 0 6px; font: 600 calc(17px * var(--k)) Fredoka, sans-serif; display: flex; justify-content: space-between; } .fd-meal h3 small { color: #8A8F86; font-size: .8em; }
+  .fd-row { display: flex; align-items: center; gap: 10px; padding: calc(8px * var(--k)) 0; border-top: 1px solid #EEF0EA; font: 500 calc(14px * var(--k)) Fredoka, sans-serif; } .fd-row .cat { width: calc(10px * var(--k)); height: calc(10px * var(--k)); border-radius: 50%; flex: none; border: 1.2px solid #1C2024; }
+  .fd-row div { flex: 1; min-width: 0; } .fd-row div b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fd-row div small { color: #8A8F86; } .fd-row em { font-style: normal; font-weight: 600; }
+  .fd-row button { all: unset; cursor: pointer; color: #B0B5AC; font: 700 18px Inter, sans-serif; padding: 0 4px; }
+  .fd-empty { text-align: center; padding: calc(14px * var(--k)); font: 500 calc(14px * var(--k)) Fredoka, sans-serif; color: #6C7D5B; } .fd-empty img { width: calc(110px * var(--k)); display: block; margin: 0 auto 6px; }
+  .fd-earn { font: 600 calc(13px * var(--k)) Fredoka, sans-serif; color: #FDF2DE; text-align: center; margin: 2px 0 10px; }
+  .fd-add .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 8px 0; } .fd-sug { max-height: 38vh; overflow-y: auto; text-align: left; margin: 6px 0; }
+  .fd-sug button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 9px 4px; border-bottom: 1px solid #0001; font: 500 15px Fredoka, sans-serif; } .fd-sug button small { color: #8A8F86; white-space: nowrap; }
+  .fd-picked { text-align: left; font: 500 14px Fredoka, sans-serif; } .fd-picked div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; } .fd-picked button { all: unset; cursor: pointer; color: #E5484D; font-weight: 700; padding: 0 4px; }
   .live-tabs { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-items: center; background: #FDF2DE; border-top: calc(1.5px * var(--k)) solid #6C7D5B; padding: 0 calc(10px * var(--k)) calc(6px * var(--k)); }
   .live-tabs .tb { all: unset; cursor: pointer; display: grid; justify-items: center; gap: calc(2px * var(--k)); width: calc(80px * var(--k)); -webkit-tap-highlight-color: transparent; }
   .live-tabs .tb-ic { display: grid; place-items: center; width: calc(64px * var(--k)); height: calc(54px * var(--k)); border-radius: calc(16px * var(--k)); border: calc(1.5px * var(--k)) solid transparent; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
@@ -1981,6 +2014,7 @@ const S = {
   quiz: { ui: 'quiz' },
   pro: { ui: 'pro' },
   friends: { ui: 'friends', tabbar: true },
+  food: { ui: 'food', tabbar: true },   // 2026-12-31: food tracker from Plate Pug, in health scroll colours
   notify: { ui: 'notify' },
   quiet: { ui: 'quiet' },
   train: { ui: 'train' },
@@ -4267,6 +4301,65 @@ function buildProgress(screen) {
 }
 let stuffCat = 'all', stuffSel = null;   // stuffSel: a Set of picked photos while choosing which to delete
 const STUFF_CATS = [['all', 'all'], ['art', '🎨 art'], ['meals', '🍽️ meals'], ['builds', '🧱 builds'], ['books', '📚 books'], ['friends', '👯 friends'], ['outside', '🌱 outside'], ['plants', '🪴 plants'], ['chores', '🧹 chores'], ['homework', '📝 homework']];
+// ---- food (2026-12-31): the Plate Pug food tracker inside health scroll. Type what you ate ("2 eggs and toast"), the food brain
+// (USDA list, works offline) finds the calories + macros. Logging a meal earns coins (3 meals a day) and fruit + veg fill your 5 a day.
+const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
+const FOOD_COINS = 5, FOOD_MEALS = 3, FV_COINS = 10;
+const CAT_COL = { fruit: '#FF8A8A', veg: '#7BCB5A', drink: '#7FD3F7', snack: '#F5C443', meal: '#E9B26E', dairy: '#FFFFFF', protein: '#D9965B', grain: '#F4E2C6' };
+const foodDay = (d = today()) => { const f = (wallet.food ||= {}); return (f[d] ||= []); };
+const kcalGoal = () => wallet.settings.kcal || 1800;
+function foodTotals(list = foodDay()) { const t = { kcal: 0, p: 0, c: 0, f: 0, fv: 0 }; list.forEach((m) => m.items.forEach((it) => { t.kcal += it.kcal || 0; t.p += it.p || 0; t.c += it.c || 0; t.f += it.f || 0; t.fv += it.fv || 0; })); return t; }
+function loadFoodBrain() { if (window.FoodBrain) return window.FoodBrain.load(); return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'food-brain.js?v=' + BUILD; sc.onload = () => window.FoodBrain.load().then(res, rej); sc.onerror = rej; document.head.appendChild(sc); }); }
+const mealNow = () => { const h = now().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 17 ? 'snack' : h < 21 ? 'dinner' : 'snack'; };
+function foodPay(n, why) {   // coins for food, inside the grown-up's daily coin limit like every activity
+  const lim = wallet.settings.coinLimit || 0; if (wallet.earned?.d !== today()) wallet.earned = { d: today(), n: 0 };
+  const got = lim ? Math.max(0, Math.min(n, lim - wallet.earned.n)) : n; wallet.earned.n += got; wallet.coins += got; saveWallet();
+  if (got) setTimeout(() => { sfx('buy'); toast(`${why} +${got} coins`); }, 500); }
+function buildFood(screen) {
+  const wrap = document.createElement('div'); wrap.className = 'set food'; wrap.style.setProperty('--k', k);
+  const list = foodDay(), t = foodTotals(list), goal = kcalGoal(), pct = Math.min(1, t.kcal / goal), R0 = 42, C = 2 * Math.PI * R0;
+  const mac = (n, v, max, col) => `<div><span>${n}</span><i><u style="width:${Math.min(100, v / max * 100)}%;background:${col}"></u></i><small>${Math.round(v)} / ${max} g</small></div>`;
+  const paid = (wallet.foodPaid?.d === today() ? wallet.foodPaid.n : 0), fv = Math.min(5, Math.floor(t.fv));
+  wrap.innerHTML = `<h1>food</h1><p class="fd-earn">log a meal: +${FOOD_COINS} coins (${Math.max(0, FOOD_MEALS - paid)} left today) · eat 5 fruit + veg: +${FV_COINS}</p>
+    <div class="fd-card"><div class="fd-top"><div><div class="fd-lbl">calories eaten <button type="button" class="fd-goal">goal ${goal}</button></div><div class="fd-big">${t.kcal.toLocaleString('en-US')} <small>/ ${goal}</small></div></div>
+      <div class="fd-ring" role="button" aria-label="log what you ate"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R0}" fill="none" stroke="#EEF0EA" stroke-width="9"/><circle cx="50" cy="50" r="${R0}" fill="none" stroke="${t.kcal > goal ? '#F5A04A' : '#7BCB5A'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg><b><svg viewBox="0 0 26 26"><path d="M13 4 V22 M4 13 H22" stroke="#1C2024" stroke-width="3.4" stroke-linecap="round"/></svg></b></div></div>
+      <div class="fd-mac">${mac('carbs', t.c, Math.round(goal * .5 / 4), '#F5C443')}${mac('fats', t.f, Math.round(goal * .3 / 9), '#FF9AB0')}${mac('proteins', t.p, Math.round(goal * .2 / 4), '#7FB7D6')}</div>
+      <div class="fd-fv">fruit + veg today<div class="dots">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < fv ? 'on' : ''}"></i>`).join('')}</div></div></div>
+    <div class="fd-card" style="margin-top:calc(14px * var(--k))">${list.length ? MEALS.filter((m) => list.some((x) => x.meal === m)).map((m) => { const ms = list.filter((x) => x.meal === m), kc = ms.reduce((a, x) => a + x.items.reduce((b, it) => b + (it.kcal || 0), 0), 0);
+        return `<div class="fd-meal"><h3>${m}<small>${kc} kcal</small></h3>${ms.flatMap((x) => x.items.map((it, j) => `<div class="fd-row"><span class="cat" style="background:${CAT_COL[it.cat] || '#E9B26E'}"></span><div><b>${esc(it.name)}</b><small>${esc(it.amount || '')}</small></div><em>${it.kcal}</em><button type="button" data-del="${list.indexOf(x)}:${j}" aria-label="remove ${esc(it.name)}">×</button></div>`)).join('')}</div>`; }).join('')
+      : `<div class="fd-empty"><img src="img/capi/cheer.webp" alt="">nothing logged today. tap + and tell capi what you ate!</div>`}</div>`;
+  wrap.querySelector('.fd-ring').onclick = foodAdd;
+  wrap.querySelector('.fd-goal').onclick = () => { const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal buyq" role="dialog" aria-label="calorie goal"><h2>daily calorie goal</h2><p class="how">kids 7-12 need about 1,600-2,200. teens about 2,000-2,800.</p><div class="chips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[1400, 1600, 1800, 2000, 2200, 2500, 2800].map((v) => `<button type="button" class="chip${v === goal ? ' on' : ''}" data-v="${v}">${v}</button>`).join('')}</div><button class="mbtn go" type="button" style="margin-top:10px">done</button></div>`;
+    bg.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { wallet.settings.kcal = +b.dataset.v; saveWallet(); bg.remove(); render(0); }); bg.querySelector('.go').onclick = () => bg.remove(); phone.appendChild(bg); };
+  wrap.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { const [i, j] = b.dataset.del.split(':').map(Number); list[i].items.splice(j, 1); if (!list[i].items.length) list.splice(i, 1); saveWallet(); render(0); });
+  screen.appendChild(wrap);
+}
+function foodAdd() {
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; let picked = [], meal = mealNow();
+  bg.innerHTML = `<div class="modal buyq fd-add" role="dialog" aria-label="log food"><h2>what did you eat?</h2><input class="set-card qn-in" type="text" maxlength="120" placeholder="e.g. 2 eggs, toast and an apple" enterkeyhint="search" autocomplete="off">
+    <div class="fd-sug"><p class="left">loading the food list…</p></div><div class="fd-picked"></div><div class="chips">${MEALS.map((m) => `<button type="button" class="chip${m === meal ? ' on' : ''}" data-m="${m}">${m}</button>`).join('')}</div>
+    <div class="mrow"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn go" type="button" disabled>log it</button></div></div>`;
+  const inp = bg.querySelector('input'), sug = bg.querySelector('.fd-sug'), pk = bg.querySelector('.fd-picked'), go = bg.querySelector('.go');
+  const drawPicked = () => { pk.innerHTML = picked.map((it, i) => `<div><span>${esc(it.name)} <small style="color:#8A8F86">${esc(it.amount || '')}</small></span><span>${it.kcal} kcal <button type="button" data-x="${i}" aria-label="remove">×</button></span></div>`).join('');
+    pk.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { picked.splice(+b.dataset.x, 1); drawPicked(); }); go.disabled = !picked.length; go.textContent = picked.length ? `log it · ${picked.reduce((a, x) => a + x.kcal, 0)} kcal` : 'log it'; };
+  const add = (item) => { picked.push({ name: item.name, cat: item.cat, kcal: item.kcal, p: item.p, c: item.c, f: item.f, fv: item.fv || 0, amount: item.serving || item.amount }); drawPicked(); inp.value = ''; sug.innerHTML = ''; inp.focus(); };
+  const show = () => { const q = inp.value.trim(); if (!window.FoodBrain?.ready) return; if (q.length < 2) { sug.innerHTML = '<p class="left">type a food, or a whole meal and press enter</p>'; return; }
+    const r = window.FoodBrain.search(q, 8); sug.innerHTML = r.length ? r.map((o, i) => `<button type="button" data-i="${i}"><span>${esc(o.item.name)}</span><small>${esc(o.amount)} · ${o.item.kcal} kcal</small></button>`).join('') : '<p class="left">capi doesn\'t know that one. try another word</p>';
+    sug.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => add(r[+b.dataset.i].item)); };
+  inp.oninput = show;
+  inp.onkeydown = (e) => { if (e.key !== 'Enter' || !window.FoodBrain?.ready) return; const parts = window.FoodBrain.parse(inp.value); const known = parts.filter((x) => x.item); known.forEach((x) => add(x.item));
+    const unk = parts.filter((x) => x.unknown).map((x) => x.text); if (unk.length) toast(`capi didn't know: ${unk.join(', ')}`); };
+  bg.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { meal = b.dataset.m; bg.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b)); });
+  bg.querySelector('.ghost').onclick = () => bg.remove();
+  go.onclick = () => { if (!picked.length) return; const day = foodDay(), before = foodTotals(day).fv; day.push({ meal, items: picked, t: Date.now() }); logIt('meals', 1);
+    if (wallet.foodPaid?.d !== today()) wallet.foodPaid = { d: today(), n: 0 };
+    if (wallet.foodPaid.n < FOOD_MEALS) { wallet.foodPaid.n++; foodPay(FOOD_COINS, `${meal} logged!`); }
+    const after = foodTotals(day).fv; if (before < 5 && after >= 5 && wallet.fvPaid !== today()) { wallet.fvPaid = today(); foodPay(FV_COINS, '5 fruit + veg today!'); }
+    saveWallet(); bg.remove(); render(0); };
+  phone.appendChild(bg); setTimeout(() => inp.focus(), 60);
+  loadFoodBrain().then(show).catch(() => { sug.innerHTML = '<p class="left">capi couldn\'t load the food list (no internet?). try again soon</p>'; });
+}
 function buildMyStuff(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set stuff'; wrap.style.setProperty('--k', k);
   const has = (c) => c === 'all' || gallery.some((g) => g.cat === c), cats = STUFF_CATS.filter(([c]) => has(c));
@@ -6011,21 +6104,28 @@ function buildForgot(screen) {
 // The playground game is HIDDEN (user, 2026-12-05: "it's the opposite of everything, remove it"). Nothing is deleted:
 // flip SHOW_PG to true to bring back the tab, friends' "visit", the tutorial replay and the level-up pop-ups.
 const SHOW_PG = false;
-const TAB_DEF = [['p08', 'home', 'home'], ['shop', 'cart', 'market'], ['playground', 'play', 'playground'], ['stats', 'chart', 'progress']].filter((t) => SHOW_PG || t[0] !== 'playground');
+const TAB_DEF = [['p08', 'home', 'home'], ['shop', 'cart', 'market'], ['food', 'food', 'food'], ['playground', 'play', 'playground'], ['stats', 'chart', 'progress']].filter((t) => SHOW_PG || t[0] !== 'playground');
+// plain drawn tab icons (2026-12-31): one dark line style, a soft green fill
+const TAB_SVG = { home: '<path d="M4 11.5 L14 3.5 L24 11.5 V23.5 Q24 24.5 23 24.5 H17.5 V17 H10.5 V24.5 H5 Q4 24.5 4 23.5Z" fill="#7BCB5A" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round"/>',
+  cart: '<path d="M2.5 4 H6 L8.6 17.5 H21.5 L24 8 H7" fill="none" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M7.2 8 H24 L21.6 17.4 H9Z" fill="#7BCB5A"/><circle cx="10.5" cy="22.5" r="2" fill="#1C2024"/><circle cx="19.5" cy="22.5" r="2" fill="#1C2024"/>',
+  food: '<path d="M3.5 13.5 H24.5 Q24 22.5 14 22.5 Q4 22.5 3.5 13.5Z" fill="#7BCB5A" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 13.5 Q8 9 11.5 8 Q12.5 4.8 16 5.8 Q19.5 5.4 19.5 9 Q21.5 10.5 20 13.5" fill="#FDF2DE" stroke="#1C2024" stroke-width="2" stroke-linejoin="round"/><path d="M10 25 H18" stroke="#1C2024" stroke-width="2.2" stroke-linecap="round"/>',
+  chart: '<rect x="4" y="14" width="5" height="10" rx="1.5" fill="#7BCB5A" stroke="#1C2024" stroke-width="2"/><rect x="11.5" y="8" width="5" height="16" rx="1.5" fill="#7BCB5A" stroke="#1C2024" stroke-width="2"/><rect x="19" y="4" width="5" height="20" rx="1.5" fill="#7BCB5A" stroke="#1C2024" stroke-width="2"/>' };
 const TAB_PLAY = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2050%22%3E%3Cg%20stroke%3D%22%232F6B45%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%2047%20L12%2012%20M20%2047%20L20%2012%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M12%2022%20H20%20M11%2031%20H20%20M10%2040%20H20%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M6%2010%20L16%202%20L26%2010Z%22%20fill%3D%22%2351966C%22/%3E%3Cpath%20d%3D%22M20%2013%20Q34%2014%2040%2032%20Q44%2044%2056%2044%20V48%20Q40%2048%2036%2036%20Q30%2020%2020%2020Z%22%20fill%3D%22%2351966C%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2214%22%20r%3D%226%22%20fill%3D%22%2351966C%22/%3E%3C/g%3E%3C/svg%3E';
 // the lit tab is the tab page you came from (the nearest one under you in the stack).
 // the earn hub (p23) is home's own earn list, so it always lights home, even when the market sent you there.
 function currentTab() {
   for (let i = stack.length - 1; i >= 0; i--) { const id = stack[i];
-    if (id === 'shop' || id === 'playground' || id === 'stats') return id;
+    if (id === 'shop' || id === 'playground' || id === 'stats' || id === 'food') return id;
     if (id === HOME || id === 'p23') return 'p08'; }
   return 'p08';
 }
 function liveTabbar(h) {
-  const bar = document.createElement('nav'); bar.className = 'tabbar live-tabs'; bar.setAttribute('aria-label', 'tabs');
+  const bar = document.createElement('nav'); bar.className = 'tabbar live-tabs pill'; bar.setAttribute('aria-label', 'tabs');
   bar.style.height = h * k + 'px'; bar.style.setProperty('--k', k);
   const cur = currentTab();
-  bar.innerHTML = TAB_DEF.map(([to, icon, label]) => `<button type="button" class="tb${cur === to ? ' on' : ''}" data-to="${to}" aria-current="${cur === to ? 'page' : 'false'}"><span class="tb-ic"><img src="${icon === 'play' ? TAB_PLAY : `img/tab_${icon}.webp`}" alt=""></span><span class="tb-l">${label}</span></button>`).join('');
+  bar.innerHTML = '<div class="lt-pill">' + TAB_DEF.map(([to, icon, label]) => `<button type="button" class="tb${cur === to ? ' on' : ''}" data-to="${to}" aria-label="${label}" aria-current="${cur === to ? 'page' : 'false'}"><span class="tb-ic">${TAB_SVG[icon] ? `<svg viewBox="0 0 28 28" aria-hidden="true">${TAB_SVG[icon]}</svg>` : `<img src="${icon === 'play' ? TAB_PLAY : `img/tab_${icon}.webp`}" alt="">`}</span><span class="tb-l">${label}</span></button>`).join('')
+    + '</div><button type="button" class="lt-plus" aria-label="log what you ate"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4 V22 M4 13 H22" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>';
+  bar.querySelector('.lt-plus').onclick = () => { sfx('tab'); if (stack.at(-1) !== 'food') { window.navTab = true; stack = [HOME, 'food']; render(1); } setTimeout(foodAdd, 120); };
   bar.querySelectorAll('.tb').forEach((b) => b.onclick = () => { sfx('tab'); if (stack.at(-1) === b.dataset.to) return; window.navTab = true;
     if (b.dataset.to === HOME) { stack = [HOME]; render(-1); } else { stack = [HOME, b.dataset.to]; render(1); } });
   return bar;
@@ -7920,6 +8020,7 @@ function render(dir) {
   if (s.ui === 'progress') buildProgress(screen);
   if (s.ui === 'achv') buildAchv(screen);
   if (s.ui === 'mystuff') buildMyStuff(screen);
+  if (s.ui === 'food') buildFood(screen);
   if (s.ui === 'streak') buildStreak(screen);
   if (s.ui === 'share') buildShare(screen);
   if (s.ui === 'forgot') buildForgot(screen);
@@ -8539,7 +8640,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231141500';
+window.BUILD = '20261231143242';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
