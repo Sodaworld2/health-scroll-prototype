@@ -4852,7 +4852,6 @@ const EX_POSE = (() => {
     lunges: { poses: [stand, lunge, stand], dur: 2.2 },
     'high knees': { poses: [kneeL, kneeR, kneeL], dur: .8 },
     'star jumps': { poses: [jackIn, squat.map(([x, y], i) => [x, y + 0]), jackOut.map(([x, y]) => [x, y - 10]), jackIn], dur: 1.4 },
-    'sumo squats': { poses: [stand.map(([x, y], i) => [i >= 3 && i <= 6 ? 50 + (x - 50) * 2.2 : x, y]), sumoDn, stand.map(([x, y], i) => [i >= 3 && i <= 6 ? 50 + (x - 50) * 2.2 : x, y])], dur: 2 },
     'reverse lunges': { poses: [stand, lunge.map(([x, y]) => [100 - x, y]), stand], dur: 2.2 },
     uppercuts: { poses: [guard, upR, guard, upL, guard], dur: 1.3 },
     'knee push ups': { poses: [pushUp, pushDn, pushUp].map((P) => P.map(([x, y], i) => i === 4 || i === 6 ? [70, 86] : [x, y])), dur: 1.6, floor: true },
@@ -4880,7 +4879,6 @@ const EX_INFO = {   // [emoji, difficulty 1–3, how to set up the phone, the mo
   lunges: ['🏃', 2, 'lean the phone up about 2 m away so it sees head to feet', 'big step forward, back knee down, stand back up'],
   'high knees': ['⚡', 2, 'lean the phone up about 2 m away so it sees head to feet', 'run on the spot, knees up to your hips'],
   'star jumps': ['🌟', 2, 'lean the phone up about 2 m away so it sees head to feet', 'crouch a little, then jump into a big star: arms up, legs wide'],
-  'sumo squats': ['🦵', 2, 'lean the phone up about 2 m away so it sees head to feet', 'feet extra wide, toes out, hips down low, stand up tall'],
   'reverse lunges': ['🏃', 2, 'lean the phone up about 2 m away so it sees head to feet', 'step one foot BACK, back knee down, step up again'],
   uppercuts: ['🥊', 2, 'lean the phone up about 2 m away so it sees your arms', 'fists up, then punch upward like hitting under a chin'],
   'knee push ups': ['💪', 1, 'phone on the floor, about 1.5 m away, side-on to you', 'knees on the floor, chest down, push back up'],
@@ -5004,7 +5002,7 @@ function bigPop(content, n) {
   const b = document.createElement('div'); b.className = 'rep-pop'; b.textContent = n;
   content.appendChild(b); setTimeout(() => b.remove(), 800);
 }
-const CAM_EX = { 'push ups': 'pushups', plank: 'plank', squats: 'squats', 'sit ups': 'situps', 'jump squats': 'jumpsquats', burpees: 'burpees', 'shadow boxing': 'boxing', 'jumping jacks': 'jumpingjacks', lunges: 'lunges', 'high knees': 'highknees', 'star jumps': 'jumpingjacks', 'sumo squats': 'squats', 'reverse lunges': 'lunges', uppercuts: 'boxing',
+const CAM_EX = { 'push ups': 'pushups', plank: 'plank', squats: 'squats', 'sit ups': 'situps', 'jump squats': 'jumpsquats', burpees: 'burpees', 'shadow boxing': 'boxing', 'jumping jacks': 'jumpingjacks', lunges: 'lunges', 'high knees': 'highknees', 'star jumps': 'jumpingjacks', 'reverse lunges': 'lunges', uppercuts: 'boxing',
   'knee push ups': 'pushups', 'wide push ups': 'pushups', 'side plank': 'plank', crunches: 'situps', 'pulse squats': 'squats', hooks: 'boxing',
   'sumo squats': 'squats', 'diamond push ups': 'pushups', 'jab cross': 'boxing', 'split squats': 'lunges', 'bicycle crunches': 'situps' };   // every exercise is coached by the camera
 function camReps(content, bump, fallback, id, sec) {
@@ -6182,11 +6180,6 @@ Object.assign(ACTIONS, {
   shootFriend: () => {
     const c = snap(640); if (!c) return null;
     return shoot('p47', 'friend', friendCheck(c));
-    return shoot('p47', 'friend', countFaces(c).then((n) => { window.photoDbg = `${n} face${n === 1 ? '' : 's'} (needs 2)`;
-      if (n < 2) window.photoNo = n === 1 ? "capi only sees 1 person. get your friend in the photo too! 👯" : "capi can't see any faces. get you and your friend in the picture, faces showing";
-      if (n >= 2 && galSame('friends', c)) { window.photoNo = "capi has seen that photo before! take a new one together"; return false; }
-      if (n >= 2) galKeep('friends', window.friendNow ? `with ${window.friendNow}${window.friendChal ? ' · ' + window.friendChal : ''}` : 'met a friend', c, 'friend');
-      return n >= 2; }).catch(() => { window.photoNo = "capi couldn't check the photo (no internet?). try again"; return false; }));
   },
   shootArt: () => {
     const c = snap(640); if (!c) return null; const p = pageScore(c);
@@ -6196,7 +6189,7 @@ Object.assign(ACTIONS, {
       art.before = p.ink; sfx('check'); toast('got it! now draw ✏️'); go('arttime'); buyPop('blank page ✓', 'img:art'); return null;
     }
     window.photoDbg = `paper ${Math.round(p.paper * 100)}% (needs 50), lines ${Math.round((art.before || 0) * 100)}% → ${Math.round(p.ink * 100)}% (needs +4)`;
-    const ok = p.paper >= .5 && p.ink - (art.before ?? 0) >= .04;
+    let ok = p.paper >= .5 && p.ink - (art.before ?? 0) >= .04;
     if (!ok) window.photoNo = p.paper < .5 ? "capi can't see your page. photo the drawing on your paper" : "capi can't see enough new drawing yet. keep going, then take the photo again!";
     window.artMinsDone = art.mins;
     if (ok && galSame('art', c)) { ok = false; window.photoNo = "capi has seen that drawing before! make a new one 🎨"; }
@@ -7155,7 +7148,7 @@ function pgPlayOld(key, cap, img, world) {
     cap.classList.remove('playing'); pgBusy = false;
     const played = (wallet.pgPlayed ||= {}), d = today(), heal = !pgVisit && played[key] !== d && (wallet.hp ?? 4) < 4;
     played[key] = d; if (heal) wallet.hp = Math.min(4, (wallet.hp ?? 4) + 1); saveWallet();
-    toast(heal ? `${PG_SAY[key]}${/[!.💪]$/.test(PG_SAY[key]) ? '' : '!'} +1 heart ❤` : PG_SAY[key]);
+    toast(heal ? `${PG_SAY[key]}${/[!.💪]$/u.test(PG_SAY[key]) ? '' : '!'} +1 heart ❤` : PG_SAY[key]);
   }, T);
 }
 
@@ -8778,7 +8771,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20261231173955';
+window.BUILD = '20261231175518';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
