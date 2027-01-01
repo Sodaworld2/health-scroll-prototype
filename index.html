@@ -959,7 +959,7 @@
   .rep-count.full span { color: #fff; }
   .rep-count.pop { animation: reppop .25s ease; }
   /* exercise picker + how-to (2026-12-15) */
-  .expick .ex-sub { margin: calc(-8px * var(--k)) 0 0; text-align: center; font-weight: 600; color: #4b5446; font-size: calc(14px * var(--k)); }
+  .expick .ex-sub { margin: calc(-8px * var(--k)) 0 0; text-align: center; font-weight: 600; color: #FDF2DE; font-size: calc(14px * var(--k)); }
   .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--k)); }
   .ex-card { display: flex; flex-direction: column; align-items: center; gap: calc(3px * var(--k)); background: #fff; border: 1.5px solid #1C2024; border-radius: calc(16px * var(--k));
     box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); padding: calc(8px * var(--k)) calc(6px * var(--k)) calc(10px * var(--k)); font: inherit; color: #1C2024; cursor: pointer; text-align: center; }
@@ -978,8 +978,8 @@
   @keyframes sheetUp { from { transform: translateY(100%); } }
   .ex-sheet h2 { margin: 0; text-align: center; font: 600 calc(30px * var(--k)) Fredoka, Inter, sans-serif; text-transform: capitalize; }
   .ex-sheet .exf.big { width: 100%; height: auto; background: #fff; border: 1.5px solid #1C2024; border-radius: calc(16px * var(--k)); }
-  .ex-step { margin: 0; font-weight: 600; font-size: calc(15px * var(--k)); line-height: 1.35; } .ex-step b { display: block; font-size: calc(13px * var(--k)); color: #30A46C; text-transform: uppercase; letter-spacing: .04em; }
-  .ex-sheet .ex-go { text-transform: capitalize; } .ex-x { background: none; border: 0; font: 700 calc(15px * var(--k)) Inter, sans-serif; color: #4b5446; cursor: pointer; }
+  .ex-step { margin: 0; font-weight: 600; font-size: calc(15px * var(--k)); line-height: 1.35; } .ex-step b { display: block; font-size: calc(13px * var(--k)); color: #2E6B2F; text-transform: uppercase; letter-spacing: .04em; }
+  .ex-sheet .ex-go { text-transform: capitalize; } .ex-x { background: none; border: 0; font: 700 calc(15px * var(--k)) Inter, sans-serif; color: #4b5446; cursor: pointer; padding: calc(10px * var(--k)) calc(20px * var(--k)); }
   .rep-count { box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); white-space: nowrap; }
   .rep-count span { font-size: .5em; }
   .rep-count i { position: absolute; left: 50%; top: 100%; transform: translate(-50%, calc(8px * var(--k))); font: 700 calc(15px * var(--k)) Inter, sans-serif; font-style: normal; white-space: nowrap;
@@ -1137,7 +1137,7 @@
   @keyframes fitArrow { to { transform: translateX(5px); } } @keyframes fitSpark { from { opacity: .3; } to { opacity: 1; } } @keyframes fitFact { from { opacity: 0; transform: translateY(10px); } }
   .food .fd-card + .fd-card, .food .fd-duo, .food .fd-list { margin-top: calc(14px * var(--k)); }
   .fd-main .fd-big { font-size: calc(56px * var(--k)); }
-  .fd-goal { all: unset; cursor: pointer; font: 600 calc(14px * var(--k)) Fredoka, sans-serif; color: #2E6B2F; margin-top: calc(4px * var(--k)); display: inline-block; }
+  .fd-goal { all: unset; cursor: pointer; font: 600 calc(14px * var(--k)) Fredoka, sans-serif; color: #2E6B2F; margin-top: calc(4px * var(--k)); display: inline-block; position: relative; }   /* after all:unset, or its bigger tap area (::after) covered the whole page and ate the "+ glass" taps */
   .fd-mac small em { font-style: normal; color: #8A8F86; } .fd-mac span { font-size: calc(15px * var(--k)); color: #4b5446; } .fd-mac small { font-size: calc(14px * var(--k)); }
   .fd-duo .fd-card { margin-top: 0 !important; }
   .fd-duo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--k)); } .fd-mini { padding: calc(14px * var(--k)); display: grid; gap: calc(6px * var(--k)); align-content: start; }
@@ -1496,7 +1496,7 @@
   .ty-rbr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
   .ty-rbr-i { display: grid; justify-items: center; text-align: center; gap: 1px; padding: 5px 2px; border: 1.5px dashed #9AA593; border-radius: 10px; background: #F4F5F1; }
   .ty-rbr-i.got { border: 1.5px solid #1C2024; background: linear-gradient(180deg, #FFF0B8, #fff); }
-  .ty-rbr-i i { font-style: normal; font-size: calc(18px * var(--k)); } .ty-rbr-i b { font-size: calc(10.5px * var(--k)); line-height: 1.1; } .ty-rbr-i small { font-size: calc(9px * var(--k)); color: #4b5446; font-weight: 700; }
+  .ty-rbr-i i { font-style: normal; font-size: calc(18px * var(--k)); } .ty-rbr-i b { font-size: calc(11.5px * var(--k)); line-height: 1.1; } .ty-rbr-i small { font-size: calc(10.5px * var(--k)); color: #4b5446; font-weight: 700; }
   .ty-prizes { margin: 0; font-weight: 800; font-size: calc(13px * var(--k)); } .ty-prizes small { display: block; font-weight: 600; color: #4b5446; font-size: calc(11px * var(--k)); }
   .ty-lb-row.first { background: linear-gradient(90deg, #FFF0B8, transparent); } .ty-lb-row.me.first { background: linear-gradient(90deg, #FFF0B8, #E7F7EC); }
   .ty-legend { font-style: normal; font-size: calc(10px * var(--k)); background: #1C2024; color: #F5C443; border-radius: 99px; padding: 0 6px; vertical-align: 2px; }
@@ -1775,7 +1775,7 @@
   .frow { display: grid; grid-template-columns: calc(26px * var(--k)) calc(34px * var(--k)) 1fr auto auto auto; align-items: center; gap: calc(6px * var(--k)); padding: calc(6px * var(--k)) 0; border-top: 1px solid #E6EAE0; font-size: calc(15px * var(--k)); }
   .frow:first-of-type { border-top: 0; } .frow.me { background: #F0F7EA; border-radius: calc(10px * var(--k)); }
   .frow .rk { text-align: center; font-weight: 800; } .frow img { width: 100%; height: calc(40px * var(--k)); object-fit: contain; object-position: top; }
-  .frow .fs { display: flex; align-items: center; gap: 2px; font-weight: 800; } .frow .fm { font-weight: 800; color: #30A46C; min-width: calc(30px * var(--k)); text-align: right; }
+  .frow .fs { display: flex; align-items: center; gap: 2px; font-weight: 800; } .frow .fm { font-weight: 800; color: #24804F; min-width: calc(30px * var(--k)); text-align: right; }
   .nudge { font: 700 calc(11.5px * var(--k)) Inter, sans-serif; background: #fff; border: 1.5px solid #1C2024; border-radius: 999px; padding: calc(3px * var(--k)) calc(8px * var(--k)); cursor: pointer; color: #1C2024; }
   .home-btn2 { position: absolute; z-index: 2; display: grid; place-items: center; background: #fff; border: 1.5px solid #1C2024; border-radius: 50%; cursor: pointer; padding: 0; }
   .home-btn2 svg { width: 72%; }
@@ -2202,7 +2202,7 @@ const pine = (x, base, h, c, snow) => { const w = h * .62;
       return `<path d="M${x} ${top} L${x + bw / 2} ${bot} L${x - bw / 2} ${bot}Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>` +
         (snow ? `<path d="M${x} ${top} L${x + bw * .18} ${top + h * .12} L${x - bw * .18} ${top + h * .12}Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>` : ''); }).join('') + '</g>'; };
 const LANDS = {
-  meadow: { name: 'meadow', price: 0, ground: '#6D7E5C', art: '<g class="sway" style="transform-origin:60px 330px"><image href="img/land_meadow_tree.webp" x="0" y="0" width="320" height="450"/></g><image href="img/land_meadow_base.webp" x="0" y="0" width="320" height="450"/>' },
+  meadow: { name: 'meadow', price: 0, ground: '#6D7E5C', art: '<g class="sway" style="transform-origin:60px 330px"><image href="img/land_meadow_tree.webp" x="0" y="0" width="320" height="450"/></g><image href="img/land_meadow_base.webp?v=2" x="0" y="0" width="320" height="450"/>' },
   forest: { name: 'forest', price: 150, ground: '#6D7E5C',
     art: pine(255, 300, 150, '#8A9B78') + pine(205, 330, 110, '#8A9B78') + pine(55, 352, 220, '#6D7E5C') + pine(290, 360, 120, '#6D7E5C') + HILL('#6D7E5C') },
   mountains: { name: 'mountains', price: 200, ground: '#6D7E5C',
@@ -2989,7 +2989,7 @@ const OUTFIT_GOALS = { wizard: ['readMins', 60], pirate: ['boughtMins', 120], ga
   frog: ['grass', 20], ghost: ['friends', 10], santa: ['friends', 15], professor: ['readMins', 180], detective: ['readMins', 90], pilot: ['streak', 14],
   // 2026-12-24: 23 new Gemini outfits
   firefighter: ['workouts', 70], soccer: ['workouts', 20], knight: ['streak', 21], cowboy: ['grass', 12], doctor: ['readMins', 150], viking: ['workouts', 80], shark: ['sideQuests', 10], dj: ['friends', 3], king: ['streak', 50], tennis: ['workouts', 35], unicorn: ['art', 8], farmer: ['grass', 25], explorer: ['sideQuests', 25], hockey: ['workouts', 45], elf: ['friends', 8], panda: ['streak', 5], mermaid: ['sideQuests', 30], rockstar: ['boughtMins', 150], skater: ['steps', 3000], baseball: ['workouts', 55], fairy: ['readMins', 240], dragon: ['streak', 60], lifeguard: ['grass', 30], police: ['streak', 40] };
-wallet.unlocked = wallet.unlocked || ['chef', 'astronaut', 'beekeeper', 'samurai'];
+wallet.unlocked = [...new Set(['chef', 'astronaut', 'beekeeper', 'samurai', ...(wallet.unlocked || []).filter((n) => typeof n === 'string')])];   // the 4 starter outfits are always yours (a damaged save with an empty list crashed the closet)
 // pro outfits: come with health scroll pro, locked without it
 // 3 tiers (the user's pick): free ones are earned in the app, pro ones come with pro, premium ones with premium (premium has pro too)
 const FREE_OUTFITS = ['default', 'chef', 'astronaut', 'beekeeper', 'samurai', 'wizard',
@@ -3148,6 +3148,7 @@ const LOCK_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 30V21
   <rect x="12" y="28" width="40" height="30" rx="7" style="fill:var(--glow, #236225)"/><rect x="12" y="25" width="40" height="30" rx="7" fill="#fff" stroke="#1C2024" stroke-width="3"/>
   <circle cx="32" cy="37" r="4.5" fill="#1C2024"/><rect x="30" y="38" width="4" height="9" rx="2" fill="#1C2024"/></svg>`;
 function tapOutfit(name) {
+  if (!OUTFIT_GOALS[name]) return equip(name);
   const [stat, goal] = OUTFIT_GOALS[name], v = Math.min(statValue(stat), goal), ready = v >= goal;
   phone.querySelector('.modal-bg')?.remove();
   const bg = document.createElement('div'); bg.className = 'modal-bg';
@@ -4940,6 +4941,21 @@ function hpYayCheck(el) {
     setTimeout(() => { b.remove(); el.classList.remove('yay'); }, 2400);
   }, 600);
 }
+// 2027-01-01 (look tests): on short phones (iPhone SE) the bottom menu covered "20:00 remaining" and the time bar.
+// Move everything from Capi's name down up, and make Capi a bit smaller, so the bar always shows above the menu.
+function homeSqueeze(content) {
+  const tb = phone.querySelector('.screen:not(.ghost) .tabbar'); if (!tb) return;
+  const c0 = content.getBoundingClientRect().top, tbTop = (tb.getBoundingClientRect().top - c0) / k;
+  const d = Math.min(110, 566 - tbTop); if (d <= 2) return;
+  const pic = content.querySelector(':scope > img:not(.layer)'); if (pic) pic.style.translate = `0 ${-d * k}px`;   // (not margin: it collapsed into the page and moved everything)
+  for (const el of content.children) {
+    if (el === pic || el.classList.contains('scene')) continue;
+    if (el.classList.contains('rig')) { const top = parseFloat(el.style.top) / k, bot = (el.getBoundingClientRect().bottom - c0) / k;
+      if (bot - top > d + 40) { el.style.transformOrigin = '50% 0'; el.style.scale = (bot - top - d) / (bot - top); } continue; }
+    if (el.classList.contains('capi-btn')) { el.style.height = Math.max(40, parseFloat(el.style.height) / k - d) * k + 'px'; continue; }
+    const t = parseFloat(el.style.top); if (Number.isFinite(t) && (t / k >= 355 || el.classList.contains('closet-btn'))) el.style.top = (t / k - d) * k + 'px';
+  }
+}
 function capiRig(content, outfit, place) {
   const [x, y, w] = place, u = w * k / 100;
   const rig = document.createElement('div');
@@ -5740,7 +5756,7 @@ function buildDownSet(screen) {
   screen.appendChild(wrap);
 }
 function buildDownTime(screen) {
-  if (!down.leftMs) { stack = [HOME, 'p23', 'downset']; render(0); return; }
+  if (!down.leftMs) { queueMicrotask(() => { stack = [HOME, 'p23', 'downset']; render(0); }); return; }   // after this render ends (inside it, the empty screen replaced the real one)
   const wrap = document.createElement('div'); wrap.className = 'set quiz';
   wrap.innerHTML = `<h1>phone down 📵</h1>
     <div class="set-card qdone"><img src="img/capi/phonedown.webp" alt=""><b class="down-clock" style="font-size:calc(54px * var(--k));font-variant-numeric:tabular-nums;cursor:pointer"></b><span class="down-state" style="color:#1C2024"></span><span class="ob-lot dt-glass" data-lot="hourglass"></span></div>
@@ -8664,7 +8680,7 @@ function render(dir) {
     Object.entries(OUTFITS.cards).forEach(([name, [x, y, w, h]]) => {
       const el = tapEl([x, y, w, h, null], img, imgH); el.setAttribute('role', 'button'); el.setAttribute('aria-label', `${name} outfit`);
       const owned = hasOutfit(name), proLock = !owned && isPro(name);
-      const ready = !owned && !proLock && statValue(OUTFIT_GOALS[name][0]) >= OUTFIT_GOALS[name][1];
+      const goal = OUTFIT_GOALS[name], ready = !owned && !proLock && !!goal && statValue(goal[0]) >= goal[1];
       const offSeason = !owned && !proLock && !inSeason(name);
       el.addEventListener('click', () => setTimeout(() => (owned ? equip(name) : proLock ? (proTier = tierOf(name), toast(tierOf(name) === 'premium' ? `the ${name} outfit comes with premium 💎` : `the ${name} outfit comes with pro 👑`), setTimeout(() => go('pro'), 600))
         : offSeason ? toast(`the ${name} outfit only comes out in ${SEASON[name][1]}`) : tapOutfit(name)), 90));
@@ -8783,6 +8799,7 @@ function render(dir) {
       else { fitShrinkId = id; render(0); return; }
     }
   }
+  if (id === HOME) homeSqueeze(content);
   if (keepScroll) { const sc = phone.querySelector('.scroll'); sc.scrollTop = keepScroll; sc.dispatchEvent(new Event('scroll')); }
   phone.querySelectorAll(':scope > .toast').forEach(placeToast);   // a toast that stayed up: move it to its spot on this screen
   syncEdges(); setTimeout(syncEdges, 350); setTimeout(syncEdges, 800);   // and again once the glide has finished / pictures have loaded
@@ -8944,7 +8961,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101120937';
+window.BUILD = '20270101140618';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
