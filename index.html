@@ -7632,7 +7632,7 @@ const DCH = [
   { id: 'sit', t: 'do 20 sit ups', ic: '🔥', k: 'reps', x: 'sit ups', of: 20, go: () => { window.exercise = 'sit ups'; return 'p26'; } },
   { id: 'jump', t: 'do 15 jump squats', ic: '⚡', k: 'reps', x: 'jump squats', of: 15, go: () => { window.exercise = 'jump squats'; return 'p26'; } },
   { id: 'plank', t: 'plank for 60 seconds in total', ic: '🧱', k: 'plankSecs', of: 60, unit: 's', go: () => { window.exercise = 'plank'; return 'p26'; } },
-  { id: 'steps', t: 'walk 2,000 steps', ic: '👟', k: 'steps', of: 2000, go: () => 'walk' },
+  { id: 'steps', t: 'walk 2,000 steps', ic: '👟', k: 'steps', of: 2000, go: () => ACTIONS.walk() },   // (2027-01-01) was 'walk': not a screen, the app crashed
   { id: 'fv3', t: 'eat 3 fruit or veg', ic: '🌱', k: 'fv', of: 3, food: true, go: () => 'food' },
   { id: 'water6', t: 'drink 6 glasses of water', ic: '💧', k: 'water', of: 6, food: true, go: () => 'food' },
   { id: 'read', t: 'read for 20 minutes', ic: '📚', k: 'readMins', of: 20, unit: ' min', go: () => 'readset' },
@@ -8791,6 +8791,8 @@ function render(dir) {
 function go(to) {
   if (!to) return;
   if (to === 'home') to = HOME;
+  // (2027-01-01, run-through bot) an action name (like 'walk') runs its action; an unknown screen is ignored instead of crashing the app
+  if (!(to in S)) { if (ACTIONS[to]) return go(ACTIONS[to]()); console.warn('no screen called', to); return; }
   if (to === stack[stack.length - 1]) { render(0); return; }
   if (to === 'p46') { const w = questWait(questByKey('grass')); if (w) { toast(w); return; } }   // touch grass: every 12 hrs, from anywhere
   if (to === HOME) stack = [HOME];
@@ -8942,7 +8944,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101112454';
+window.BUILD = '20270101120937';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
