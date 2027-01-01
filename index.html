@@ -4571,7 +4571,7 @@ function foodAdd() {
     </div>
     <div class="mrow fda-foot"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn go" type="button" disabled>log it</button></div></div>`;
   const inp = bg.querySelector('input'), sug = bg.querySelector('.fd-sug'), pk = bg.querySelector('.fd-picked'), go = bg.querySelector('.go');
-  const drawPicked = () => { pk.innerHTML = picked.map((it, i) => `<div class="fda-item" style="--c:${CAT_COL[it.cat] || '#E9B26E'}"><i></i><span><b>${esc(it.name.split(',')[0])}</b><small>${esc(it.amount || '')}</small></span><em>${it.kcal}<small> kcal</small></em><button type="button" data-x="${i}" aria-label="remove ${esc(it.name)}">×</button></div>`).join('');
+  const drawPicked = () => { pk.innerHTML = picked.map((it, i) => `<div class="fda-item" style="--c:${CAT_COL[it.cat] || '#E9B26E'}"><i></i><span><b>${esc(it.name.split(',').slice(0, 2).join(','))}</b><small>${esc(it.amount || '')}</small></span><em>${it.kcal}<small> kcal</small></em><button type="button" data-x="${i}" aria-label="remove ${esc(it.name)}">×</button></div>`).join('');
     pk.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { picked.splice(+b.dataset.x, 1); drawPicked(); }); go.disabled = !picked.length; go.textContent = picked.length ? `log ${picked.reduce((a, x) => a + x.kcal, 0)} kcal` : 'log it'; };
   const add = (item) => { const cl = dietClash(item.name); if (cl.length) toast(`heads up: ${item.name} might not be ok for ${cl.join(', ')}`); picked.push({ name: item.name, cat: item.cat, kcal: item.kcal, p: item.p, c: item.c, f: item.f, fv: item.fv || 0, amount: item.serving || item.amount }); drawPicked(); inp.value = ''; sug.innerHTML = ''; inp.focus(); };
   const show = () => { const q = inp.value.trim(); if (!window.FoodBrain?.ready) return; if (q.length < 2) { sug.innerHTML = ''; return; }
@@ -4615,11 +4615,11 @@ function foodCam(onFood) {
     try {
       await Promise.all([loadFoodAI(), loadFoodBrain()]);
       const seen = await window.FoodAI.read(canvas), top = seen.filter((x, i) => i === 0 || x.sure > .15).slice(0, 3);
-      const hits = top.map((x) => window.FoodBrain.search(x.name, 1)[0]).filter(Boolean);
+      const hits = top.map((x) => window.FoodBrain.search(window.FoodAI.query(x.name), 1)[0]).filter((h, i, a) => h && a.findIndex((y) => y && y.item.name === h.item.name) === i);   // no doubles
       if (done) return; close();
       if (!hits.length) { sfx('no'); toast("capi can't spot any food. try closer in good light, or type it"); return; }
       hits.forEach((h) => onFood(h.item, h.amount)); sfx('check');
-      toast(`capi thinks: ${hits.map((h) => h.item.name.split(',')[0].toLowerCase()).join(', ')}. fix it with × if it's wrong`);
+      toast(`capi thinks: ${hits.map((h) => h.item.name.split(',').slice(0, 2).join(',').toLowerCase()).join(' + ')}. fix it with × if it's wrong`);
     } catch (e) { busy.remove(); toast('capi needs internet the first time to learn foods. try typing it'); }
   };
   f.querySelector('input').onchange = (e) => { const file = e.target.files[0]; if (!file) return; const img = new Image(); img.onload = () => read(shrink(img, img.width, img.height)); img.src = URL.createObjectURL(file); };
@@ -8927,7 +8927,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101100411';
+window.BUILD = '20270101105408';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.

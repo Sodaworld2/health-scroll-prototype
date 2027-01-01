@@ -11,7 +11,7 @@
       const [proc, model, words] = await Promise.all([
         T.AutoProcessor.from_pretrained('Xenova/mobileclip_s0'),
         T.CLIPVisionModelWithProjection.from_pretrained('Xenova/mobileclip_s0', { dtype: window.__aiDtype || 'fp16' }),
-        fetch('food-words.json?v=ai2').then((r) => r.json()),
+        fetch('food-words.json?v=ai4').then((r) => r.json()),
       ]);
       return { T, proc, model, words };
     })();
@@ -65,5 +65,20 @@
       return proc.post_process_generation(tok.batch_decode(ids, { skip_special_tokens: false })[0], task, img.size)[task].trim();
     },
   };
-  window.FoodAI = { load, read, smart };
+  // (2027-01-01) what to look up in the food list for each photo word: searching some words as-is found the wrong food
+  // (chips / fries → fried rice, cake → pancake, tea → steak, water → watermelon…)
+  const QUERY = {
+    "chips / fries": "french fries", "stir fry": "chow mein", biscuits: "biscuit", nuts: "mixed nuts", cake: "chocolate cake",
+    "diet fizzy drink": "diet coke", melon: "cantaloupe", "yoghurt pot": "yogurt", water: "bottled water", tea: "tea, brewed",
+    paella: "spanish rice", risotto: "rice", gyoza: "potsticker", dal: "lentils", pitta: "pita",
+    baguette: "french bread", lollipop: "hard candy", flapjack: "granola bar", latte: "milk", salad: "lettuce salad",
+    "beans (tin)": "baked beans", "cereal + milk": "cereal", potatoes: "potato", "pizza slice": "pizza", "fizzy drink": "soda",
+    "tuna (tin)": "tuna", "dried fruit": "raisins", "beans on toast": "baked beans", "avocado toast": "avocado", "peanut butter toast": "peanut butter sandwich",
+    "cooked breakfast": "bacon and eggs", "roast vegetables": "mixed vegetables", "pad thai": "rice noodles", "roast dinner": "roast chicken", "chicken salad": "grilled chicken salad",
+    "pasta salad": "pasta", "jacket potato with beans": "baked potato", "shepherds pie": "beef pie", "cottage pie": "beef pie", "spring rolls": "egg rolls",
+    "bread roll": "white roll", "cheese on toast": "grilled cheese", "scrambled tofu": "tofu", "sausage roll": "sausage", "sub sandwich": "sub",
+    "salmon fillet": "salmon", chocolate: "chocolate bar", "pancake with syrup": "pancakes", "peanut butter": "peanut butter, smooth", olives: "green olives",
+    "squash drink": "fruit drink" };
+  const query = (name) => QUERY[name] || name;
+  window.FoodAI = { load, read, smart, query };
 })();
