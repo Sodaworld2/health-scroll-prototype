@@ -5548,7 +5548,7 @@ setInterval(pgTutTick, 120);
 // ---- starter quests (after the tutorial), Roblox style: one goal at a time in a tracker on the world, a coin reward each ----
 const PG_QUESTS = [
   { t: 'build a 2nd toy', hint: 'open build, or walk to a + sign and tap 🔨 build', n: () => Math.min(2, pgTutBuilt().length), of: 2, c: 20 },
-  { t: 'upgrade a toy to ⭐⭐', hint: 'walk onto a toy and tap ⬆ upgrade', n: () => Object.values(wallet.pg).some((v) => v >= 2) ? 1 : 0, of: 1, c: 25 },
+  { t: 'upgrade a toy to ⭐⭐', hint: 'walk onto a toy and tap ↑ upgrade', n: () => Object.values(wallet.pg).some((v) => v >= 2) ? 1 : 0, of: 1, c: 25 },
   { t: 'play 5 times', hint: 'walk onto a toy and tap ▶ play', n: () => Math.min(5, (wallet.pgPlays || 0) - (wallet.pgQBase || 0)), of: 5, c: 20 },
   { t: 'hire your first crew capi', hint: 'crew tab: unlock a slot, then hire a capi', n: () => Math.min(1, crew().workers.length), of: 1, c: 30 },
   { t: 'say hi to your crew', hint: 'when a crew capi talks, tap ❤️ or ✋', n: () => Math.min(1, wallet.pgTalks || 0), of: 1, c: 15 },
@@ -7225,7 +7225,7 @@ function pgNearBar(view, me, force) {
   bar.innerHTML = `<div class="ab-art"><svg viewBox="0 0 100 100">${PG_ART[k2](Math.max(1, have))}</svg></div><div class="ab-txt"><b>${name}</b>${have ? stars : ''}<small>${sub}</small></div>
     <div class="ab-btns">${have ? `<button type="button" class="ab-b go" data-a="play">▶ ${PG_VERB[k2]?.[0] || 'play'}</button>` : ''}
     ${!pgVisit && have ? `<button type="button" class="ab-b" data-a="job">👷 ${ws.length ? 'job' : 'assign'}</button>` : ''}
-    ${!pgVisit && !locked && have < 3 ? `<button type="button" class="ab-b" data-a="up">${have ? '⬆ upgrade' : '🔨 build'}</button>` : ''}
+    ${!pgVisit && !locked && have < 3 ? `<button type="button" class="ab-b" data-a="up">${have ? '↑ upgrade' : '🔨 build'}</button>` : ''}
     ${!pgVisit && have && LANDMARKS.includes(k2) ? `<button type="button" class="ab-b" data-a="look">👀</button>` : ''}</div>`;
   bar.hidden = false; bar.classList.remove('pop'); void bar.offsetWidth; bar.classList.add('pop');
   bar.onclick = (e) => { e.stopPropagation(); const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
@@ -8972,7 +8972,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101185215';
+window.BUILD = '20270101191259';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
