@@ -8564,7 +8564,7 @@ function render(dir) {
     const cb = document.createElement('button');
     cb.type = 'button'; cb.className = 'capi-btn'; cb.setAttribute('aria-label', 'capi');
     const [px, py, pw] = OUTFITS.place[equipped];
-    Object.assign(cb.style, { left: px * k + 'px', top: py * k + 'px', width: pw * k + 'px', height: (400 - py) * k + 'px' });
+    Object.assign(cb.style, { left: px * k + 'px', top: py * k + 'px', width: pw * k + 'px', height: (378 - py) * k + 'px' });   // stops at his name: the name + hearts tap opens the streak page (it used to cover half of it)
     cb.onclick = playTrick;
     content.appendChild(cb);
     // 2026-12-24: outfit button right next to Capi (like Bitepal): straight to his closet
@@ -8972,7 +8972,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101145546';
+window.BUILD = '20270101185215';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
