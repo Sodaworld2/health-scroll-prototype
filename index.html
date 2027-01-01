@@ -2654,7 +2654,22 @@ const devGet = (k) => { try { return localStorage.getItem('hs-dev:' + k); } catc
 const devSet = (k, v = '1') => { try { localStorage.setItem('hs-dev:' + k, v); } catch (e) {} };
 const START_WALLET = () => ({ coins: APP_LOCKED ? 0 : 10000, mins: APP_LOCKED && devGet('gift') ? 0 : 10, stock: Object.fromEntries(Object.entries(DEALS).map(([m, d]) => [m, d.stock])) });
 let wallet = START_WALLET();
-try { wallet = { ...wallet, ...JSON.parse(localStorage.getItem('hs-wallet') || '{}') }; } catch (e) {}
+// (2027-01-01, random damaged-save test) a saved value of the wrong type is dropped, so the normal default is used instead
+// (a word where the coins should be, a number where a list should be… used to crash screens)
+function cleanSave(w) {
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return {};
+  const N = 'n', A = 'a', O = 'o', T = { coins: N, mins: N, hp: N, gems: N, freezes: N, testDays: N, unlocked: A, boosts: A, claimed: A, accounts: O, stats: O, settings: O, owned: O, stock: O, food: O, water: O, earned: O, qfriends: O, gallery: O };
+  for (const [k, t] of Object.entries(T)) if (k in w) { const v = w[k]; if (!(t === N ? Number.isFinite(v) : t === A ? Array.isArray(v) : v && typeof v === 'object' && !Array.isArray(v))) delete w[k]; }
+  for (const k of ['fine', 'foodPaid', 'acct', 'pending']) if (k in w && w[k] !== null && (typeof w[k] !== 'object' || Array.isArray(w[k]))) delete w[k];
+  for (const k of ['user', 'owner', 'refillDay', 'fvPaid', 'waterPaid']) if (k in w && w[k] !== null && typeof w[k] !== 'string') delete w[k];
+  if (w.stats) for (const [k, v] of Object.entries(w.stats)) if (k === 'days' || k === 'outfits' || k === 'frozen' ? !Array.isArray(v) : !Number.isFinite(v)) delete w.stats[k];
+  if (w.owned) for (const [k, v] of Object.entries(w.owned)) if (!Array.isArray(v)) delete w.owned[k];
+  if (w.boosts) w.boosts = w.boosts.filter((b) => b && Number.isFinite(b.mult) && Number.isFinite(b.left));
+  if (w.food) for (const [d, v] of Object.entries(w.food)) if (!Array.isArray(v) || v.some((m) => !m || !Array.isArray(m.items))) delete w.food[d];
+  if (w.settings) { for (const k of ['daily', 'coinLimit', 'kcal']) if (k in w.settings && !Number.isFinite(w.settings[k])) delete w.settings[k]; for (const k of ['apps', 'diet', 'train', 'fgoals']) if (k in w.settings && !Array.isArray(w.settings[k])) delete w.settings[k]; }
+  return w;
+}
+try { wallet = { ...wallet, ...cleanSave(JSON.parse(localStorage.getItem('hs-wallet') || '{}')) }; } catch (e) {}
 wallet.mins = Math.min(tank(), wallet.mins);
 const minsLeft = () => Math.ceil(wallet.mins - 1e-9);
 // ---- REAL Screen Time (only inside the iPhone app built with EXPO_SCREEN_TIME, see docs/SCREEN_TIME_TESTING.md) ----
@@ -8927,7 +8942,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101105408';
+window.BUILD = '20270101112454';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
