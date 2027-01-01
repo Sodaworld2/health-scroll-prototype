@@ -6,7 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Health Scroll Prototype</title>
 <meta id="nl-badge-frame"><!-- Netlify's free-site "Powered by Netlify" badge skips itself when this id exists (it covered the buttons) -->
-<style>#nl-badge-frame:not(meta), #nl-hud-frame { display: none !important; }</style>
+<style>#nl-badge-frame:not(meta), #nl-hud-frame { display: none !important; }  /* 2027-01-01 (look tests): on small phones these tags shrank under 9px, too small to read. Never under 10px now */
+  #phone .card-rar { font-size: max(10px, calc(8.5px * var(--k))) !important; }
+  #phone .ic .rar { font-size: max(10px, calc(9px * var(--k))) !important; }
+  #phone .ty-wp span { font-size: max(10px, calc(9.5px * var(--k))) !important; }
+  #phone .ty-reg-up small, #phone .ty-rbr-i small { font-size: max(10px, calc(9.5px * var(--k))) !important; }
+  #phone .hp small { font-size: max(10px, calc(10px * var(--k))) !important; }
+  /* food log: the remove × was tiny and faint */
+  .fd-row button { color: #6B7268 !important; font-size: 20px !important; width: 32px !important; height: 32px !important; flex: 0 0 32px !important; box-sizing: border-box !important; padding: 0 !important; display: inline-grid !important; place-items: center !important; }
+</style>
 <link rel="icon" href="img/app_icon_180.png">
 <link rel="apple-touch-icon" href="img/app_icon_180.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">   <!-- 2026-12-31 (Lighthouse): fonts no longer hold up the first screen -->
@@ -8961,7 +8969,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101140618';
+window.BUILD = '20270101143622';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
