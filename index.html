@@ -23,6 +23,55 @@
   .screen { position: absolute; inset: 0; }
   .screen img { display: block; width: 100%; pointer-events: none; -webkit-user-drag: none; }
   .scroll:focus { outline: none; }
+  /* 2027-01-01 (the user: "make that screen better, buttons, not just so white, more interesting"): the log-food box */
+  .modal.fda { padding: 0; overflow: hidden; background: #FFF8EC; max-height: 88%; display: flex; flex-direction: column; text-align: left; }
+  .fda-head { display: flex; align-items: center; gap: calc(10px * var(--k)); padding: calc(14px * var(--k)) calc(16px * var(--k)); background: linear-gradient(135deg, #7BCB5A, #30A46C); border-bottom: calc(1.5px * var(--k)) solid #1C2024; flex: none; }
+  .fda-head img { width: calc(54px * var(--k)); height: calc(54px * var(--k)); object-fit: contain; background: #FFF8EC; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: 50%; padding: 3px; box-sizing: border-box; animation: fdcBob 1.6s ease-in-out infinite alternate; }
+  .fda-head h2 { margin: 0; color: #fff; font-size: calc(22px * var(--k)); line-height: 1.1; text-shadow: 0 calc(2px * var(--k)) 0 #1C6B43; }
+  .fda-head p { margin: 2px 0 0; color: #F2FFE9; font: 600 calc(13px * var(--k)) Fredoka, sans-serif; }
+  .fda-body { padding: calc(12px * var(--k)) calc(14px * var(--k)) calc(14px * var(--k)); overflow-y: auto; }
+  .fda-snap { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: calc(12px * var(--k)); padding: calc(12px * var(--k)) calc(14px * var(--k)); background: #E6F4EA; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(16px * var(--k)); box-shadow: 0 calc(4px * var(--k)) 0 var(--glow, #236225); cursor: pointer; }
+  .fda .fda-snap { flex-direction: row; } .fda-snap svg { width: calc(40px * var(--k)); height: auto; flex: none; } .fda-snap span { flex: 1; } .fda-snap b { display: block; font: 700 calc(18px * var(--k)) Fredoka, sans-serif; color: #1C2024; }
+  .fda-snap small { font: 500 calc(12.5px * var(--k)) Fredoka, sans-serif; color: #4b5446; } .fda-snap > i { font: 700 calc(26px * var(--k)) Inter, sans-serif; font-style: normal; color: #30A46C; }
+  .fda-snap:active { transform: translateY(calc(3px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 var(--glow, #236225); }
+  .fda-search { display: flex; align-items: center; gap: calc(8px * var(--k)); margin-top: calc(12px * var(--k)); padding: 0 calc(12px * var(--k)); background: #fff; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(14px * var(--k)); }
+  .fda-search svg { width: calc(20px * var(--k)); flex: none; } .fda-search input { all: unset; flex: 1; min-width: 0; padding: calc(12px * var(--k)) 0; font: 600 calc(16px * var(--k)) Fredoka, sans-serif; color: #1C2024; }
+  .fda-search input::placeholder { color: #9AA096; } .fda-search:focus-within { box-shadow: 0 0 0 calc(3px * var(--k)) #7BCB5A80; }
+  .fda .fd-sug { max-height: 30vh; margin: 2px 0 0; } .fda .fd-sug:empty { display: none; } .fda .fd-sug button { font-size: calc(15px * var(--k)); }
+  .fda-lbl { display: block; margin: calc(12px * var(--k)) 0 calc(6px * var(--k)); font: 700 calc(12px * var(--k)) Fredoka, sans-serif; color: #6B7466; text-transform: uppercase; letter-spacing: .04em; }
+  .fda-quick > div { display: flex; flex-wrap: wrap; gap: calc(6px * var(--k)); }
+  .fda-q { all: unset; cursor: pointer; padding: calc(6px * var(--k)) calc(11px * var(--k)); background: #fff; border: calc(1.3px * var(--k)) solid #1C2024; border-radius: 999px; font: 600 calc(14px * var(--k)) Fredoka, sans-serif; color: #1C2024; box-shadow: 0 calc(2px * var(--k)) 0 #1C2024; }
+  .fda-q:nth-child(4n+1) { background: #FFE3E3; } .fda-q:nth-child(4n+2) { background: #FFF1C9; } .fda-q:nth-child(4n+3) { background: #DFF3FF; } .fda-q:nth-child(4n) { background: #E6F4EA; }
+  .fda-q:active { transform: translateY(calc(2px * var(--k))); box-shadow: none; } .fda-q.got { background: #30A46C !important; color: #fff; }
+  .fda .fd-picked { margin-top: calc(10px * var(--k)); display: flex; flex-direction: column; gap: calc(6px * var(--k)); } .fda .fd-picked:empty { display: none; }
+  .fda-item { display: flex !important; align-items: center; gap: calc(10px * var(--k)); padding: calc(8px * var(--k)) calc(10px * var(--k)) !important; background: #fff; border: calc(1.3px * var(--k)) solid #1C2024; border-radius: calc(12px * var(--k)); animation: fdaIn .25s cubic-bezier(.3, 1.5, .5, 1); }
+  .fda-item > i { width: calc(10px * var(--k)); align-self: stretch; border-radius: 99px; background: var(--c); border: 1px solid #1C2024; flex: none; }
+  .fda-item span { flex: 1; min-width: 0; } .fda-item b { display: block; font: 700 calc(15px * var(--k)) Fredoka, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fda-item span small { font: 500 calc(12px * var(--k)) Fredoka, sans-serif; color: #8A8F86; }
+  .fda-item em { font: 700 calc(16px * var(--k)) Fredoka, sans-serif; font-style: normal; background: #FFF1C9; border: 1px solid #1C2024; border-radius: 999px; padding: 1px calc(8px * var(--k)); white-space: nowrap; } .fda-item em small { font-size: .7em; }
+  .fda-item button { font-size: calc(20px * var(--k)) !important; }
+  @keyframes fdaIn { from { transform: scale(.85); opacity: 0; } }
+  .fda-meals { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(6px * var(--k)); margin-bottom: calc(14px * var(--k)); }
+  .fda-meal { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: calc(7px * var(--k)) 0; background: #fff; border: calc(1.3px * var(--k)) solid #1C2024; border-radius: calc(12px * var(--k)); font: 600 calc(11.5px * var(--k)) Fredoka, sans-serif; color: #1C2024; box-shadow: 0 calc(2px * var(--k)) 0 #1C2024; }
+  .fda-meal svg { width: calc(24px * var(--k)); height: calc(24px * var(--k)); } .fda-meal.on { background: #30A46C; color: #fff; box-shadow: 0 calc(2px * var(--k)) 0 var(--glow, #236225); transform: translateY(-1px); }
+  .fda-meals { margin-bottom: 0; }
+  .fda .fda-foot { margin: 0; padding: calc(10px * var(--k)) calc(14px * var(--k)) calc(14px * var(--k)); border-top: calc(1.5px * var(--k)) dashed #1C202430; flex: none; background: #FFF8EC; }
+  /* 2027-01-01: food camera (snap your food, like BitePal) */
+  .fd-inrow { display: flex; gap: calc(8px * var(--k)); align-items: stretch; } .fd-inrow input { flex: 1; min-width: 0; margin: 0; }
+  .fd-camb { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: calc(4px * var(--k)) calc(10px * var(--k)); background: #E6F4EA; border: calc(1.5px * var(--k)) solid #1C2024; border-radius: calc(12px * var(--k)); box-shadow: 0 calc(3px * var(--k)) 0 #1C2024; font: 700 calc(11px * var(--k)) Fredoka, sans-serif; color: #1C2024; cursor: pointer; }
+  .fd-camb svg { width: calc(26px * var(--k)); height: auto; } .fd-camb:active { transform: translateY(calc(2px * var(--k))); box-shadow: 0 calc(1px * var(--k)) 0 #1C2024; }
+  .fd-cam { position: absolute; inset: 0; z-index: 60; background: #111; overflow: hidden; }
+  .fd-cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fdc-frame { position: absolute; left: 14%; right: 14%; top: 24%; aspect-ratio: 1; pointer-events: none; }
+  .fdc-frame i { position: absolute; width: 18%; aspect-ratio: 1; border: 4px solid #fff; border-radius: 14px; } .fdc-frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; } .fdc-frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; } .fdc-frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; } .fdc-frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  .fdc-top { position: absolute; left: 0; right: 0; top: calc(var(--sat, 0px) + 14px); display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .fdc-x { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #1C2024; background: #fff; font: 700 24px/1 Inter, sans-serif; color: #1C2024; cursor: pointer; }
+  .fdc-hint { flex: 1; text-align: center; margin-right: 50px; font: 700 15px Fredoka, sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  .fdc-bar { position: absolute; left: 0; right: 0; bottom: calc(var(--sab, 0px) + 28px); display: flex; align-items: center; justify-content: space-around; }
+  .fdc-side { width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 2px solid #1C2024; display: grid; place-items: center; cursor: pointer; } .fdc-side svg { width: 26px; } .fdc-side input { display: none; } .fdc-side.ghost { visibility: hidden; }
+  .fdc-shut { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 5px solid #7BCB5A; box-shadow: 0 0 0 3px #1C2024; cursor: pointer; } .fdc-shut:active { transform: scale(.93); }
+  .fdc-busy { position: absolute; inset: 0; background: rgba(17,17,17,.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #fff; text-align: center; padding: 30px; font-family: Fredoka, sans-serif; }
+  .fdc-busy img { width: 110px; animation: fdcBob 1s ease-in-out infinite alternate; } .fdc-busy b { font-size: 19px; } .fdc-busy small { opacity: .75; font-size: 13px; }
+  @keyframes fdcBob { to { transform: translateY(-8px) rotate(-3deg); } }
   /* 2026-12-31 (visual test): small buttons get a bigger invisible tap area, same look */
   .nudge, .sk-go, .fd-goal { position: relative; }
   .nudge::after, .sk-go::after, .fd-goal::after { content: ''; position: absolute; inset: calc(-10px * var(--k)) calc(-6px * var(--k)); }
@@ -4501,20 +4550,39 @@ function buildFood(screen) {
   screen.appendChild(wrap);
 }
 function foodAdd() {
-  const bg = document.createElement('div'); bg.className = 'modal-bg'; let picked = [], meal = mealNow();
-  bg.innerHTML = `<div class="modal buyq fd-add" role="dialog" aria-label="log food"><h2>what did you eat?</h2><input class="set-card qn-in" type="text" maxlength="120" placeholder="e.g. 2 eggs, toast and an apple" enterkeyhint="search" autocomplete="off">
-    <div class="fd-sug"><p class="left">loading the food list…</p></div><div class="fd-picked"></div><div class="chips">${MEALS.map((m) => `<button type="button" class="chip${m === meal ? ' on' : ''}" data-m="${m}">${m}</button>`).join('')}</div>
-    <div class="mrow"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn go" type="button" disabled>log it</button></div></div>`;
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.style.setProperty('--k', k); let picked = [], meal = mealNow();
+  // quick picks: what you logged lately (newest first), topped up with everyday foods
+  const recent = []; Object.keys(wallet.food || {}).sort().reverse().slice(0, 14).forEach((d) => (wallet.food[d] || []).slice().reverse().forEach((m) => m.items.forEach((it) => { const n = it.name.split(',')[0].toLowerCase(); if (!recent.includes(n)) recent.push(n); })));
+  const quick = [...new Set([...recent, 'apple', 'banana', 'eggs', 'toast', 'pasta', 'yoghurt', 'rice', 'chicken', 'carrots', 'milk'])].slice(0, 8);
+  const MEAL_IC = { breakfast: '<path d="M3 17 H23" stroke="#1C2024" stroke-width="2.2" stroke-linecap="round"/><path d="M7 17 A6 6 0 0 1 19 17Z" fill="#F5C443" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 5 V8 M5.5 9 L7.5 11 M20.5 9 L18.5 11" stroke="#1C2024" stroke-width="2.2" stroke-linecap="round"/>',
+    lunch: '<circle cx="13" cy="13" r="5.5" fill="#F5C443" stroke="#1C2024" stroke-width="2.2"/><path d="M13 2.5 V5 M13 21 V23.5 M2.5 13 H5 M21 13 H23.5 M5.6 5.6 L7.3 7.3 M18.7 18.7 L20.4 20.4 M5.6 20.4 L7.3 18.7 M18.7 7.3 L20.4 5.6" stroke="#1C2024" stroke-width="2.2" stroke-linecap="round"/>',
+    dinner: '<path d="M17.5 3.5 A9.5 9.5 0 1 0 22.5 17 A7.5 7.5 0 0 1 17.5 3.5Z" fill="#B9A6F0" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round"/>',
+    snack: '<circle cx="13" cy="13" r="9" fill="#E9B26E" stroke="#1C2024" stroke-width="2.2"/><circle cx="9.5" cy="10" r="1.6" fill="#6B4226"/><circle cx="15.5" cy="9" r="1.4" fill="#6B4226"/><circle cx="14" cy="15.5" r="1.7" fill="#6B4226"/><circle cx="9" cy="15.5" r="1.2" fill="#6B4226"/>' };
+  bg.innerHTML = `<div class="modal fda fd-add" role="dialog" aria-label="log food">
+    <div class="fda-head"><img src="img/ob/head-sm.webp" alt=""><div><h2>what did you eat?</h2><p>snap it, type it or tap a pick</p></div></div>
+    <div class="fda-body">
+      <button type="button" class="fda-snap fd-camb" aria-label="snap your food with the camera">${CAM_SVG}<span><b>snap a photo</b><small>capi spots the food or barcode</small></span><i>›</i></button>
+      <label class="fda-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#1C2024" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="#1C2024" stroke-width="2.6" stroke-linecap="round"/></svg><input type="text" maxlength="120" placeholder="type it: 2 eggs, toast and an apple" enterkeyhint="search" autocomplete="off" aria-label="type what you ate"></label>
+      <div class="fd-sug"></div>
+      <div class="fda-quick"><span class="fda-lbl">${recent.length ? 'quick picks · your recent foods' : 'quick picks'}</span><div>${quick.map((q) => `<button type="button" class="fda-q" data-q="${esc(q)}">+ ${esc(q)}</button>`).join('')}</div></div>
+      <div class="fd-picked"></div>
+      <span class="fda-lbl">which meal?</span>
+      <div class="fda-meals">${MEALS.map((m) => `<button type="button" class="fda-meal${m === meal ? ' on' : ''}" data-m="${m}"><svg viewBox="0 0 26 26" aria-hidden="true">${MEAL_IC[m]}</svg>${m}</button>`).join('')}</div>
+    </div>
+    <div class="mrow fda-foot"><button class="mbtn ghost" type="button">cancel</button><button class="mbtn go" type="button" disabled>log it</button></div></div>`;
   const inp = bg.querySelector('input'), sug = bg.querySelector('.fd-sug'), pk = bg.querySelector('.fd-picked'), go = bg.querySelector('.go');
-  const drawPicked = () => { pk.innerHTML = picked.map((it, i) => `<div><span>${esc(it.name)} <small style="color:#8A8F86">${esc(it.amount || '')}</small></span><span>${it.kcal} kcal <button type="button" data-x="${i}" aria-label="remove">×</button></span></div>`).join('');
-    pk.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { picked.splice(+b.dataset.x, 1); drawPicked(); }); go.disabled = !picked.length; go.textContent = picked.length ? `log it · ${picked.reduce((a, x) => a + x.kcal, 0)} kcal` : 'log it'; };
+  const drawPicked = () => { pk.innerHTML = picked.map((it, i) => `<div class="fda-item" style="--c:${CAT_COL[it.cat] || '#E9B26E'}"><i></i><span><b>${esc(it.name.split(',')[0])}</b><small>${esc(it.amount || '')}</small></span><em>${it.kcal}<small> kcal</small></em><button type="button" data-x="${i}" aria-label="remove ${esc(it.name)}">×</button></div>`).join('');
+    pk.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { picked.splice(+b.dataset.x, 1); drawPicked(); }); go.disabled = !picked.length; go.textContent = picked.length ? `log ${picked.reduce((a, x) => a + x.kcal, 0)} kcal` : 'log it'; };
   const add = (item) => { const cl = dietClash(item.name); if (cl.length) toast(`heads up: ${item.name} might not be ok for ${cl.join(', ')}`); picked.push({ name: item.name, cat: item.cat, kcal: item.kcal, p: item.p, c: item.c, f: item.f, fv: item.fv || 0, amount: item.serving || item.amount }); drawPicked(); inp.value = ''; sug.innerHTML = ''; inp.focus(); };
-  const show = () => { const q = inp.value.trim(); if (!window.FoodBrain?.ready) return; if (q.length < 2) { sug.innerHTML = '<p class="left">type a food, or a whole meal and press enter</p>'; return; }
+  const show = () => { const q = inp.value.trim(); if (!window.FoodBrain?.ready) return; if (q.length < 2) { sug.innerHTML = ''; return; }
     const r = window.FoodBrain.search(q, 8); sug.innerHTML = r.length ? r.map((o, i) => `<button type="button" data-i="${i}"><span>${esc(o.item.name)}${dietClash(o.item.name).length ? `<small class="fd-warn">careful: ${dietClash(o.item.name).join(', ')}</small>` : ''}</span><small>${esc(o.amount)} · ${o.item.kcal} kcal</small></button>`).join('') : '<p class="left">capi doesn\'t know that one. try another word</p>';
     sug.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => add(r[+b.dataset.i].item)); };
   inp.oninput = show;
+  bg.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { const go2 = () => { const h = window.FoodBrain.search(b.dataset.q, 1)[0]; if (h) { add({ ...h.item, amount: h.amount }); sfx('tap'); b.classList.add('got'); } else toast("capi doesn't know that one"); };
+    if (window.FoodBrain?.ready) go2(); else loadFoodBrain().then(go2).catch(() => toast('capi needs internet to load the food list')); });
   inp.onkeydown = (e) => { if (e.key !== 'Enter' || !window.FoodBrain?.ready) return; const parts = window.FoodBrain.parse(inp.value); const known = parts.filter((x) => x.item); known.forEach((x) => add(x.item));
     const unk = parts.filter((x) => x.unknown).map((x) => x.text); if (unk.length) toast(`capi didn't know: ${unk.join(', ')}`); };
+  bg.querySelector('.fd-camb').onclick = () => foodCam((item, amount) => add({ ...item, amount: amount || item.amount || item.serving }));
   bg.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { meal = b.dataset.m; bg.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b)); });
   bg.querySelector('.ghost').onclick = () => bg.remove();
   go.onclick = () => { if (!picked.length) return; const day = foodDay(), before = foodTotals(day).fv; day.push({ meal, items: picked, t: Date.now() }); logIt('meals', 1);
@@ -4524,6 +4592,63 @@ function foodAdd() {
     saveWallet(); bg.remove(); render(0); };
   phone.appendChild(bg); setTimeout(() => inp.focus(), 60);
   loadFoodBrain().then(show).catch(() => { sug.innerHTML = '<p class="left">capi couldn\'t load the food list (no internet?). try again soon</p>'; });
+}
+// (2027-01-01, the user: "add camera to the food thing like BitePal") snap your food: a meal photo is read by a small AI that runs
+// ON the phone (food-ai.js, Apple's MobileCLIP, same as Plate Pug: nothing is uploaded); a barcode is looked up on Open Food Facts.
+const CAM_SVG = '<svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 7.5 Q3 5.5 5 5.5 H9 L11 2.5 H17 L19 5.5 H23 Q25 5.5 25 7.5 V19.5 Q25 21.5 23 21.5 H5 Q3 21.5 3 19.5Z" fill="#fff" stroke="#1C2024" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="13.5" r="4.6" fill="#7FD3F7" stroke="#1C2024" stroke-width="2.2"/><circle cx="12.6" cy="12.1" r="1.2" fill="#fff"/></svg>';
+function loadFoodAI() { if (window.FoodAI) return window.FoodAI.load(); return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'food-ai.js?v=' + BUILD; sc.onload = () => window.FoodAI.load().then(res, rej); sc.onerror = rej; document.head.appendChild(sc); }); }
+function foodCam(onFood) {
+  const f = document.createElement('div'); f.className = 'fd-cam';
+  f.innerHTML = `<video playsinline muted autoplay></video><div class="fdc-frame"><i></i><i></i><i></i><i></i></div>
+    <div class="fdc-top"><button type="button" class="fdc-x" aria-label="close camera">×</button><span class="fdc-hint">point at your food or a barcode</span></div>
+    <div class="fdc-bar"><label class="fdc-side" aria-label="pick a photo"><svg viewBox="0 0 26 22" aria-hidden="true"><rect x="2" y="2" width="22" height="18" rx="3" fill="#fff" stroke="#1C2024" stroke-width="2.2"/><path d="M4 17 L10 10 L14 14 L17 11 L22 17Z" fill="#7BCB5A" stroke="#1C2024" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="7" r="2" fill="#F5C443"/></svg><input type="file" accept="image/*"></label>
+      <button type="button" class="fdc-shut" aria-label="take the photo"></button><span class="fdc-side ghost"></span></div>`;
+  phone.appendChild(f);
+  const video = f.querySelector('video'), hint = f.querySelector('.fdc-hint'); let stream = null, loop = 0, done = false;
+  const stop = () => { clearInterval(loop); stream?.getTracks().forEach((t) => t.stop()); stream = null; };
+  const close = () => { done = true; stop(); f.remove(); };
+  f.querySelector('.fdc-x').onclick = close;
+  const shrink = (src, w, h) => { const c = document.createElement('canvas'), sc = Math.min(1, 900 / Math.max(w, h)); c.width = Math.round(w * sc); c.height = Math.round(h * sc); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
+  const read = async (canvas) => {
+    stop(); const busy = document.createElement('div'); busy.className = 'fdc-busy';
+    busy.innerHTML = `<img src="img/capi/cheer.webp" alt=""><b>capi is looking at your food…</b><small>the first time, capi downloads its food eyes (about 20 MB)</small>`; f.appendChild(busy);
+    try {
+      await Promise.all([loadFoodAI(), loadFoodBrain()]);
+      const seen = await window.FoodAI.read(canvas), top = seen.filter((x, i) => i === 0 || x.sure > .15).slice(0, 3);
+      const hits = top.map((x) => window.FoodBrain.search(x.name, 1)[0]).filter(Boolean);
+      if (done) return; close();
+      if (!hits.length) { sfx('no'); toast("capi can't spot any food. try closer in good light, or type it"); return; }
+      hits.forEach((h) => onFood(h.item, h.amount)); sfx('check');
+      toast(`capi thinks: ${hits.map((h) => h.item.name.split(',')[0].toLowerCase()).join(', ')}. fix it with × if it's wrong`);
+    } catch (e) { busy.remove(); toast('capi needs internet the first time to learn foods. try typing it'); }
+  };
+  f.querySelector('input').onchange = (e) => { const file = e.target.files[0]; if (!file) return; const img = new Image(); img.onload = () => read(shrink(img, img.width, img.height)); img.src = URL.createObjectURL(file); };
+  f.querySelector('.fdc-shut').onclick = () => { if (!stream || !video.videoWidth) { f.querySelector('input').click(); return; } sfx('tap'); read(shrink(video, video.videoWidth, video.videoHeight)); };
+  const barcode = async (code) => {
+    if (done) return; stop(); hint.textContent = `looking up ${code}…`;
+    try {
+      const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_quantity,serving_size,categories_tags`).then((x) => x.json());
+      const p = r.product, n = p?.nutriments; if (!p || !n || n['energy-kcal_100g'] == null) throw new Error('missing');
+      const g = +p.serving_quantity > 0 ? +p.serving_quantity : 100, per = (v) => Math.round((+v || 0) * g / 100 * 10) / 10;
+      const name = [p.product_name || 'product', p.brands?.split(',')[0]].filter(Boolean).join(', ');
+      close(); sfx('check');
+      onFood({ name, cat: 'snack', kcal: Math.round((+n['energy-kcal_100g'] || 0) * g / 100), p: per(n.proteins_100g), c: per(n.carbohydrates_100g), f: per(n.fat_100g), fv: (p.categories_tags || []).some((c) => /fruit|vegetable/.test(c)) ? 1 : 0 }, p.serving_size || `${g} g`);
+      toast(`found it: ${name.toLowerCase()}`);
+    } catch (e) { if (done) return; sfx('no'); hint.textContent = "capi couldn't find that barcode. snap the food or type it"; }
+  };
+  (async () => {
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); if (done) { stop(); return; } video.srcObject = stream; await video.play().catch(() => {}); }
+    catch (e) { hint.textContent = 'no camera: pick a photo instead'; return; }
+    let detect = null;
+    if ('BarcodeDetector' in window) { try { const bd = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); detect = async () => (await bd.detect(video))[0]?.rawValue; } catch (e) {} }
+    if (!detect) { try { if (!window.ZXing) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      const Z = window.ZXing, hints = new Map([[Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]]]), rd = new Z.MultiFormatReader(); rd.setHints(hints);
+      const c = document.createElement('canvas');
+      detect = async () => { if (!video.videoWidth) return null; c.width = 640; c.height = Math.round(640 * video.videoHeight / video.videoWidth); c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+        try { return rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText(); } catch (e) { return null; } }; } catch (e) { return; } }
+    let busy = false;
+    loop = setInterval(async () => { if (busy || !stream) return; busy = true; try { const code = await detect(); if (code && code.length >= 8) barcode(code); } catch (e) {} busy = false; }, 650);
+  })();
 }
 function buildMyStuff(screen) {
   const wrap = document.createElement('div'); wrap.className = 'set stuff'; wrap.style.setProperty('--k', k);
@@ -8802,7 +8927,7 @@ render(0);
 // ---- always the newest version: phones keep an old copy of the page (Expo Go / Safari cache).
 // BUILD is stamped by tools/bump-prototype.sh on every update, and version.txt says what's newest.
 // The helper files load with the build in their name, so they're never an old copy either.
-window.BUILD = '20270101002351';
+window.BUILD = '20270101100411';
 ['lib/lottie_light.min.js', 'pose-counter.js', 'pose-cam.js', 'exercise-coach.js', 'emoji-icons.js'].forEach((f) => document.write(`<script src="${f}?v=${BUILD}"><\/script>`));
 // 2026-12-28: inside the app Health Scroll keeps a full copy of itself on the phone (sw.js), so it opens with no internet.
 // Then the copy updates itself: a new build downloads in the background and the page swaps over when it's ready.
